@@ -6,17 +6,18 @@
     "bf1293b5f553b191": 1980
   },
   "images": 276,
-  "key": "732b9f49ddaf542a0cc382d0bda83b00b68a27c8d460071e365c80d4a170db92",
+  "key": "66bf03bad9924273e8f2c21924903c6686495c3549d3c4412f5e22542c781b50",
   "parts": {
+    "access": "98a6a6d5fb77429f32678d0c298ba4a3d0b983e0ea7d4dc2e30cd51f7e8cb120",
     "config": "5e86ba2c6ab130f79620a37d253de9431bde96577a17625e0a19ef8be5427a97",
     "families": "2f42c3bf96b20d7c974a3c810ad7e7ce9b52f76360144e8a8ef181dd19c4158e",
     "inputs": "76d149c7c893d76030c5076fceb14f2f49dad29cfd1123954dae673a8fd9e9b7",
     "manifest": "8819d9ce474136508453df6b1e2b37aecd34678ce4e70ed303e1faf61989c77a",
     "schema": 2,
-    "tool": "dd278e9caf52f9f2d16ae664fb4bc4cbd85504de5b77a7bd00e2d288f4ad8819",
+    "tool": "625cfbab42756a413a6aa7f718cfad0a079bd69b069913de94406c3209589449",
     "toolchain": "GNU objdump (GNU Binutils for Debian) 2.44; dwarfdump /usr/bin/dwarfdump [Mar 24 2025 07:54:16 (libdwarf 1.11.1 dwarfdump 1.11.1)]; pyelftools 0.32; pefile 2024.8.26; capstone 5.0.6"
   },
-  "resolved_sites": 73779,
+  "resolved_sites": 73789,
   "root_files": 181,
   "rows": {
     "binaries": 276,
@@ -24,24 +25,20 @@
     "ioctls": 92,
     "mmio": 67,
     "spec-registers": 0,
-    "tokens": 270,
+    "tokens": 271,
     "ucode": 247
   },
   "schema": 2,
   "scope_report": [],
   "sha256": {
-    "binaries.jsonl": "a2df8f134d2df598c5455384515952c257817bd0b55518ab19fc7c430f0a81a8",
+    "binaries.jsonl": "c7dea44ef77a2dea02211b97d83fb413691381bee35f609eece0c6d81bd8510e",
     "families-check.jsonl": "b4534928ed341e3d3cfda6b8a8fb610d309184c3f6ef9ae6eef30ffde3beb4e4",
-    "functions.jsonl": "6add18b114ecf337fd5597fd0b6caf8a7f33a2a316d5dd635cca15f63947277d",
-    "ioctls.jsonl": "b4d3965c75ccdadc27138734d48c7e4d33b90a8083f4ca2458e13c93795c028e",
-    "mmio.jsonl": "8b3d414bcd52044e1842ef6070fed2afd884ba078d4d31b315a509063f00cbfd",
+    "functions.jsonl": "73b1be16044718ee48bfc4384f817b2758bd23c0cbe50656e3255ad63b715ad7",
+    "ioctls.jsonl": "84c14e5070717c965ef0eba701a1c79a0a00f3849f21bda9511bd98ad7c1e136",
+    "mmio.jsonl": "a825812aa8aea1bc6c2d13c21eeaf95a414fcf96747554333996d6fa8234049d",
     "spec-registers.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "tokens.jsonl": "cf33ec12eaf9b8ccbc8d974ecf601bde8f95f92e04215b3a50986eab017d354a",
+    "tokens.jsonl": "f902c941ff795ae38a0e1f2decbf76311bb10999045fd1abc4d737e083b78987",
     "ucode.jsonl": "7addd661b59b07538c470a534629578fdc45f6ce696125cbf6addd45f996de00"
   },
-  "truncated": [],
-  "unresolved_by_window": {
-    "board": 56
-  },
-  "unresolved_sites": 56
+  "truncated": []
 }

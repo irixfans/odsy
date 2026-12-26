@@ -174,8 +174,8 @@
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":173,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":174,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#words-re-read-against-the-shipped-code","grade":"understood","row":175,"section":"Words re-read against the shipped code","state":"Done"}
-{"doc":"devices/buzz/words.md#edge-flag-words-stored-to-the-fifo","grade":"understood","row":176,"section":"Edge-flag words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":177,"section":"Sequencer register words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#edge-flag-words-stored-to-the-fifo","grade":"located","row":176,"section":"Edge-flag words stored to the FIFO","state":"Partial"}
+{"doc":"devices/buzz/words.md#edge-flag-words-stored-to-the-fifo","grade":"understood","row":177,"section":"Edge-flag words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":178,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":179,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":180,"section":"Sequencer register words stored to the FIFO","state":"Done"}
@@ -187,25 +187,25 @@
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":186,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":187,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":188,"section":"Sequencer register words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#vertex-position-words-stored-to-the-fifo","grade":"understood","row":189,"section":"Vertex-position words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":189,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#vertex-position-words-stored-to-the-fifo","grade":"understood","row":190,"section":"Vertex-position words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#vertex-position-words-stored-to-the-fifo","grade":"understood","row":191,"section":"Vertex-position words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#vertex-position-words-stored-to-the-fifo","grade":"understood","row":192,"section":"Vertex-position words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#vertex-position-words-stored-to-the-fifo","grade":"understood","row":193,"section":"Vertex-position words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#vertex-position-words-stored-to-the-fifo","grade":"understood","row":194,"section":"Vertex-position words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":195,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
+{"doc":"devices/buzz/words.md#vertex-position-words-stored-to-the-fifo","grade":"understood","row":195,"section":"Vertex-position words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":196,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
-{"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":197,"section":"Attribute-form words that carry other state","state":"Done"}
+{"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":197,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
 {"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":198,"section":"Attribute-form words that carry other state","state":"Done"}
-{"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":199,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
+{"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":199,"section":"Attribute-form words that carry other state","state":"Done"}
 {"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":200,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
 {"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":201,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
-{"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":202,"section":"Attribute-form words that carry other state","state":"Done"}
-{"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":203,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
+{"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":202,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
+{"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":203,"section":"Attribute-form words that carry other state","state":"Done"}
 {"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":204,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
 {"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":205,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
 {"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":206,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
-{"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":207,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#constant-words-and-operands-the-kernel-builds-that-match-no-word-family","grade":"understood","row":207,"section":"Constant words and operands the kernel builds that match no word family","state":"Done"}
 {"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":208,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":209,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":210,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
@@ -220,7 +220,7 @@
 {"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":219,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":220,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":221,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":222,"section":"Colour and index words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#normal-and-texture-coordinate-words-stored-to-the-fifo","grade":"understood","row":222,"section":"Normal and texture-coordinate words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":223,"section":"Colour and index words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":224,"section":"Colour and index words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":225,"section":"Colour and index words stored to the FIFO","state":"Done"}
@@ -236,7 +236,7 @@
 {"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":235,"section":"Colour and index words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":236,"section":"Colour and index words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":237,"section":"Colour and index words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":238,"section":"Material words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#colour-and-index-words-stored-to-the-fifo","grade":"understood","row":238,"section":"Colour and index words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":239,"section":"Material words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":240,"section":"Material words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":241,"section":"Material words stored to the FIFO","state":"Done"}
@@ -244,7 +244,7 @@
 {"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":243,"section":"Material words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":244,"section":"Material words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":245,"section":"Material words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":246,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#material-words-stored-to-the-fifo","grade":"understood","row":246,"section":"Material words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":247,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":248,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":249,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
@@ -260,11 +260,12 @@
 {"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":259,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":260,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":261,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":262,"section":"Attribute-form words that carry other state","state":"Done"}
+{"doc":"devices/buzz/words.md#scratch-colour-words-stored-to-the-fifo","grade":"understood","row":262,"section":"Scratch-colour words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":263,"section":"Attribute-form words that carry other state","state":"Done"}
-{"doc":"devices/buzz/words.md#slot-16-default-words-stored-to-the-fifo","grade":"understood","row":264,"section":"Slot-16 default words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#attribute-form-words-that-carry-other-state","grade":"understood","row":264,"section":"Attribute-form words that carry other state","state":"Done"}
 {"doc":"devices/buzz/words.md#slot-16-default-words-stored-to-the-fifo","grade":"understood","row":265,"section":"Slot-16 default words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#slot-16-default-words-stored-to-the-fifo","grade":"understood","row":266,"section":"Slot-16 default words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#slot-16-default-words-stored-to-the-fifo","grade":"understood","row":267,"section":"Slot-16 default words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#words-that-are-not-board-commands","grade":"understood","row":268,"section":"Words that are not board commands","state":"Done"}
+{"doc":"devices/buzz/words.md#slot-16-default-words-stored-to-the-fifo","grade":"understood","row":268,"section":"Slot-16 default words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#words-that-are-not-board-commands","grade":"understood","row":269,"section":"Words that are not board commands","state":"Done"}
+{"doc":"devices/buzz/words.md#words-that-are-not-board-commands","grade":"understood","row":270,"section":"Words that are not board commands","state":"Done"}

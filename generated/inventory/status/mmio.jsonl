@@ -22,7 +22,7 @@
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":21,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":22,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":23,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
-{"doc":"devices/board/README.md#cold-read","grade":"named-only","row":24,"section":"Cold read","state":"To do"}
+{"doc":"generated/inventory/access.jsonl","grade":"located","row":24,"section":"w4=0x0, 2 sites","state":"Partial"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"located","row":25,"section":"System block (0x1000 to 0x10d4)","state":"Partial"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"located","row":26,"section":"System block (0x1000 to 0x10d4)","state":"Partial"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"located","row":27,"section":"System block (0x1000 to 0x10d4)","state":"Partial"}

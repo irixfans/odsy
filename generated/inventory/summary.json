@@ -1,5 +1,5 @@
 {
-  "checklist_key": "732b9f49ddaf542a0cc382d0bda83b00b68a27c8d460071e365c80d4a170db92",
+  "checklist_key": "66bf03bad9924273e8f2c21924903c6686495c3549d3c4412f5e22542c781b50",
   "functions_in": [
     {
       "address_unknown": 0,
@@ -3998,25 +3998,24 @@
       "audited_sample": 8,
       "done": 57,
       "grades": {
-        "located": 9,
-        "named-only": 1,
+        "located": 10,
+        "named-only": 0,
         "no-software-dependency": 0,
         "understood": 57,
         "undocumented": 0
       },
       "out_of_scope": 0,
-      "partial": 9,
+      "partial": 10,
       "pct_done": "85.1",
       "pct_mentioned": "100.0",
-      "pct_partial_or_done": "98.5",
+      "pct_partial_or_done": "100.0",
       "reused": 0,
       "rows": 67,
       "table": "mmio",
       "templated": 0,
-      "to_do": 1,
+      "to_do": 0,
       "understood_distinct": 57,
-      "understood_with_open": 7,
-      "unresolved_sites": 56
+      "understood_with_open": 7
     },
     {
       "audited_date": "2026-11-01",
@@ -4024,19 +4023,19 @@
       "audited_sample": 20,
       "done": 268,
       "grades": {
-        "located": 1,
+        "located": 2,
         "named-only": 1,
         "no-software-dependency": 13,
         "understood": 255,
         "undocumented": 0
       },
       "out_of_scope": 0,
-      "partial": 1,
-      "pct_done": "99.3",
+      "partial": 2,
+      "pct_done": "98.9",
       "pct_mentioned": "100.0",
       "pct_partial_or_done": "99.6",
       "reused": 0,
-      "rows": 270,
+      "rows": 271,
       "table": "tokens",
       "templated": 0,
       "to_do": 1,
