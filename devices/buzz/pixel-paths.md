@@ -105,6 +105,17 @@ A reading of the X server routine that sends the upload would make the command-s
 
 **Open**: is word 4 bits 15:13 what governs the field size of a DMA upload, and does the board consult the selected pixel mode for a DMA upload at all? The answer is **inferred** to be that word 4 governs. If it does, the uploaded icon matches its file. If the pixel mode governs the field size, it does not. The routes tried are the command stream above and the header and pixel-mode builders in this chapter. The discriminating test is a readback on a real V12: `XGetImage` of a 24-bit upload made straight after a colour-index select, compared byte for byte with the source file. The same upload without the select is the control. A readback that matches the source points to word 4. A readback that differs in a regular pattern, such as two-byte fields where the source has four, points to the pixel mode. [open-questions.md](../../questions/README.md) carries the entry.
 
+### Direct DMA texture uploads omit block 0x017 and distinguish 2-byte formats in word 7
+
+Disassembly of `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so` (`GetBoardInfo` 0x0d965310, `__glOdysseyRenderFunc_DownloadColor` 0x0d9a3db0 and `__glOdysseyImageMovePixelsDMAtoGfx` 0x0d9b9e20) shows that large direct texture uploads never send block 0x017 ahead of the DMA descriptor, and rely on word 7 to separate packed 2-byte formats:
+
+- **Established (PIO-to-DMA threshold).** `GetBoardInfo` initialises `context + 0x19dd8` to `0x9c40` (40,000 bytes, store at 0x0d9653a4), overridable by `GL_ODY_DMA_DRAW_PIXELS_THRESHOLD` (string at 0x0dae8270, `getenv`/`atoi` at 0x0d9655fc to 0x0d965624), and sets `context + 0x19dcf` to 1 unless `GL_ODY_ENABLE_DIRECT_DMA` (0x0dae8298) starts with `'n'` (0x0d96562c to 0x0d965650). In `__glOdysseyImageMovePixelsDMAtoGfx`, `width * height * host_bpp` is compared against `context + 0x19dd8` (0x0d9ba0d4 to 0x0d9ba0f8) and the host row stride against `src_width * host_bpp` (0x0d9ba11c to 0x0d9ba12c).
+- **Established (direct texture upload branches).** For a non-window destination (description byte +8 clear, as for texture levels) called with transfer flag 0 (`$s4 = 0`, which `__glOdysseyRenderFunc_DownloadColor` passes at 0x0d9a5360 and 0x0d9a571c):
+  - When `total_bytes < 40,000` (for example 64 x 64 or 128 x 128 16-bit texture levels, 8,192 or 32,768 bytes) or `row_stride < row_bytes`, execution falls through to 0x0d9ba134, sets the PIO flag (`0x1d0($sp) = 1`) and forces `$s4 = 1` in the branch delay slot at 0x0d9ba180 (`0x0d9ba13c` -> `0x0d9bb330` -> `0x0d9ba17c` -> `0x0d9bb33c` -> `0x0d9bb20c`). With `$s4 = 1`, 0x0d9ba5ec falls into the transfer-path set-up: it calls `__glOdysseyImageCalcPixelModeFields` (0x0d9ba754), raises dirty bit 0x200000 (block 0x017, 0x0d9ba764 to 0x0d9ba77c), validates state, and streams the level via `SendPixelsAsUserPIO` (block 0x170).
+  - When `total_bytes >= 40,000` and `row_stride >= row_bytes` (for example 256 x 256 or 512 x 512 16-bit levels, 131,072 or 524,288 bytes), 0x0d9ba12c branches to 0x0d9baf9c (`0x1d0($sp) = 0`), then `0x0d9bb5ec` -> `0x0d9bb33c` -> `0x0d9bb20c`, leaving `$s4 = 0`. At 0x0d9ba5ec (`beqz $s4, 0x0d9bafbc`) it skips the entire raster-state save and pixel-mode set-up (no `__glOdysseyImageCalcPixelModeFields`, no block 0x017) and proceeds via 0x0d9bb004 -> 0x0d9bb664 -> 0x0d9bb780 straight to `__glOdysseyAssignToPMObj` (0x0d9bb7e0) with word 7 bit 27 clear, so the kernel's `odsyDMAOps` takes its plain path (block 0x258 `0x00120000`, then `odsyDMAOp`) with no block 0x017 sent to the board.
+- **Established (header words and kernel flags).** `__glOdysseyImageMovePixelsDMAtoGfx` puts the destination pixel class (`dest + 0x34`) into `MMxfr` flags bits 23:16 (0x0d9bb7b8 to 0x0d9bb7e4), which `odsy_pmm.o` records only in software memory-object byte 18 (`kernel.md`); neither `odsy_pmm.o` nor `odsy_dma.o` reads byte 18 back when building DMA entries. On the board-facing header, every 2-byte texture target (L8, A8, I8, L12, A12, I12, LA8, RGBA 4/4/4/4 and RGBA 5/5/5/1) carries the same word 4 (`0x80001000`: front bit 31, bit 12 set, write field 0, pixel-size code 0, field codes (0, 0)). For `GL_RGB5_A1` uploaded from `GL_RGBA`/`GL_UNSIGNED_SHORT_5_5_5_1`, word 4 is `0x80001000` and word 7 is `0x320000eb` (bpp code 0 = 2 bytes, format `0xb` RGBA, type `7` `US_5_5_5_1`, expand 0).
+- **Inferred (board behaviour).** Because the library omits block 0x017 on every direct DMA texture upload at or above 40,000 bytes and sends an identical word 4 (`0x80001000`) for all 2-byte texture classes, the board cannot consult the previously selected pixel mode (block 0x017) to decide the upload's destination packing; word 4's pixel/field size bits together with word 7's format, type and expand codes determine how the texels are packed so that a subsequent texture read under the level descriptor's format index (such as index 13 for 5/5/5/1 vs index 12 for 4/4/4/4 vs index 4 for L8 vs index 11 for LA8) matches the uploaded data. Direct confirmation of the board's behaviour when block 0x017 disagrees with word 4/word 7 remains hardware-only.
+
 ## Board-to-host table
 
 - **`__glOdysseyImageCalcXferReadParams`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so` (0x0d9bf200, 3324 bytes), **established**, read in
@@ -326,10 +337,11 @@ word and a colour word with the same class and code come from different parts of
     pair `0x16c` is **inferred** (scratch class 12 set at 0xd98f8b0), and a FIFO trace of it and of the `ABGR_EXT`/`INT` draw
     would settle it. A test should cover a texture-object destination, an `ALPHA` or `LUMINANCE_ALPHA` source (alpha goes
     through the pass) and a `LUMINANCE` source with positive L (the spread).
-  - So the word 7 low bytes seen in traces decode as format
+  - So the word 7 low bits seen in traces decode as format
     plus type: 0x41 index bytes, 0x42 luminance bytes, 0x48 luminance-alpha bytes, 0x49 RGB
     bytes, 0x4b RGBA bytes, 0x4c ABGR bytes, 0x61 16-bit index, 0x6b RGBA shorts, 0x6c ABGR
-    shorts and 0x16c ABGR bytes into a 12-bit drawable.
+    shorts, 0xcb RGBA `US_4_4_4_4`, 0xeb RGBA `US_5_5_5_1`, 0x10b RGBA `UI_10_10_10_2` and
+    0x16c ABGR bytes into a 12-bit drawable.
 
 ## Zoom and pixel transfer
 
