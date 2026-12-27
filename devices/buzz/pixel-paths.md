@@ -505,6 +505,7 @@ value above 0xff and a non-index source into an index window and reading both ba
   **established** for the bodies, **inferred** for the chain from `odsyCopyWindow`). That copy runs inside the
   board, so it is neither a host readback nor a general-rasteriser draw; whether the board's copy engine shares the
   raster unit's pipeline is **unknown**.
+- **Overlapping X copies are cut up in software.** `odsyDoBitBltSS..BB` (0x17142a0) reorders the rectangle list by the sign of the move, and `odsyCopyRectSingleBuffer..F` (0x16bada0) tests each rectangle for overlap with its source in y and in x (around 0x16baf20) and then sends it as several `0x2031` copies, the far side first. **established** for the test and the split. The piece sizes were not fully traced; one path sets 32 pixels wide by 16 or 32 rows whatever the move, so a piece can still overlap its own source. What the board does with a single overlapping copy is **unknown**: copying a ramp over itself by one pixel each way and reading it back would settle it. A driver that cannot test should cut pieces no larger than the move, or copy through a scratch area.
 
 ## Pixel-buffer swap state, depth and stencil by burst, and the zoom rectangle
 
