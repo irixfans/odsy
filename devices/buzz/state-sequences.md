@@ -1,5 +1,7 @@
 # GL state as command words: what the validate sends per feature
 
+Also searched as: VPro, Odyssey, `odsy`, BUZZ, V6, V8, V10, V12, OpenGL state, state blocks, validate, `__glOdysseyValidateHardware`, clear sequence, `glBegin` primitive types, matrix load, light and material words, stencil, blend, fog, depth and clip plane words.
+
 Release IRIX 6.5.30m, N32 `libGLcore.so` (IP30ODSY32, decompilation and listings in `software/opengl/`), run where noted under `retools/tools/odsy/glcore_probe.py`, which shows what the shipped code stores and nothing about the board. Labels: **established** (the setter or validator read in full), **inferred** (including probe runs, which show what the shipped code stores), **unknown**. The three labels are those of [AGENTS.md](../../AGENTS.md). A grade on a field says what the library does with it; "board meaning" is inferred or unknown unless a published document says more, because the board never reads its state back. Block ids and shadow offsets are those of [tokens.md](tokens.md) and [README.md](README.md) section 8; words are written as the 32-bit value stored to the command window, counts as `block/operands`. Written for a driver author who builds the same state from NT's OpenGL 1.1 state.
 
 ## How every state block is sent
@@ -19,11 +21,11 @@ Release IRIX 6.5.30m, N32 `libGLcore.so` (IP30ODSY32, decompilation and listings
 5. The kernel form, chosen when the capability word at context +0x7b70 has bit 4 set (the default) and the clear's width times height is at least the threshold at context +0x19dd4: 10,000 pixels when the board kind at +0x16a70 is 0 and 160,000 otherwise, replaced by the integer in the environment variable `GL_ODY_FAST_CLEAR_THRESHOLD` when it is set (`ody_context.c`, `ody_clear.c`; **established**). The rest of the kernel-fill test (descriptor bits, write masks, whether depth and stencil are cleared together) is listed in [raster.md](raster.md), "The select word before a clear". The kernel routine is `gfP_OdsyClearBuffer` ([driver-functions.md](../../software/kernel/driver-functions.md), private ioctl 14); it sends, per clip rectangle and 16-row band `0x00014400`, 10, `0x8f80a92f` with the same ten operands, `0x00014001`, and a settle group.
 6. Restore: blocks 0x015, 0x020, 0x01f and the saved masks and enables are sent again from the saved shadows.
 
-**inferred:** a driver may skip the kernel form; the library's own fallback is the user form. Board meaning of the opcodes `0x144` and `0x12f`: routines 324 and 303 of the microcode ([ucode/buzz_routines.md](../../software/ucode/buzz_routines.md)); what they write is **unknown**.
+**inferred:** a driver may skip the kernel form; the library's own fallback is the user form. Opcodes `0x144` and `0x12f` are microcode routines 324 and 303, which lay the ten operands out as the vertex words of a rectangle ([ucode/buzz_routines.md](../../software/ucode/buzz_routines.md), **inferred**).
 
 ## Points, lines, triangles (`0x00014400` and `0x00014001`)
 
-- **established.** A primitive is `0x00014400` with an operand 0 for points, 1 for lines, 4 for triangles, 7 for quads (and 10 for the rectangle form the clear and X module use), the vertex attribute and position words, then `0x00014001`. The soft-clip renderers send 0, 1 and 4 for points, lines and triangles (`__glOdysseySoftClipRenderPoint`, `...Triangle`). **inferred** for the remaining numbers: 2 line loop, 3 line strip, 5 triangle strip, 6 fan, 8 quad strip, 9 polygon, because the kernel's restart walkers `restorePoints` to `restoreRect` are indexed 0 to 10 in that order and the numbers equal the GL primitive enumerants.
+- **established.** A primitive is `0x00014400` with the GL primitive enumerant as its operand, then the vertex attribute and position words, then `0x00014001`. `__glOdyim_Begin` (N32, 0x0d9c84e0) sends the mode unchanged for 0 (points) to 9 (polygon) and raises `GL_INVALID_ENUM` for 10 or more. For `GL_LINE_LOOP` it also sets a context flag that makes `__glOdyim_End` send a settle group. Type 10 is the image rectangle that the clear and the X module use ([software-expectations.md](software-expectations.md#primitive-types-and-pixel-chunks-the-x-server-sends)). What the board does above 10 is **unknown: no shipped software sends it**.
 - **established.** Each vertex sends the attribute words that changed ([words.md](words.md), [tokens.md](tokens.md)) and then the position word (`0x8080c800` + 2 integers, `0x8080cc03` + 3 floats and so on). **inferred:** the position word starts the vertex's transform, so attributes must precede it. Colour, normal, texture coordinate, edge flag and index words persist until changed.
 - Lines and points: width and size in block 0x04a, stipple in 0x048, smoothing in 0x004 bits 0 to 3 ([tokens.md](tokens.md)).
 
@@ -34,7 +36,9 @@ Release IRIX 6.5.30m, N32 `libGLcore.so` (IP30ODSY32, decompilation and listings
 
 ## Matrices, viewport, scissor (`__glOdysseyValidateMatrix*`, `ody_xform.c`)
 
-**established** for the words and indexes; the 16 values are floats the library computes and the layout of each block's words is **unknown** ([tokens.md](tokens.md) "Sequencer register words"):
+**established** for the words and indexes. The 16 values are floats the library computes.
+
+Word order: word 4r + c of a combined, modelview or texture block is taken from byte 16c + 4r of the library's matrix record (`__glOdysseyValidateMatrixMV` 0x0d9e3610, `__glOdysseyValidateMatrixTex` 0x0d9e3a20, **established**). The record holds OpenGL's column-major load order, so the block carries the mathematical rows: words 0 to 3 are row 0, and a translation is words 3, 7 and 11 (**inferred**; the combined matrix's row 2 under `glOrtho` below agrees). The normal block sends only 12 computed values, three rows of four from record +0x58, all multiplied by one factor: 1.1415927 (0x3f921fb6) when `GL_NORMALIZE` is on, else 1 / length of the floats at record +0x78 to +0x80 when `GL_RESCALE_NORMAL` is on, else 1 (`__glOdysseyValidateMatrixNorm` 0x0d9e3780, **established**; which enable sets which bit is from `__glOdyim_Enable`). Its last four words come from context +0x9648 to +0x9654, which that routine does not write (**established**); no other store to them was found, so they are **inferred** to hold what context allocation left.
 
 | Board table index (register 0x34) | Content | Sent as |
 |---|---|---|
@@ -47,16 +51,29 @@ Release IRIX 6.5.30m, N32 `libGLcore.so` (IP30ODSY32, decompilation and listings
 - **established** (`__glOdysseyValidateMatrixComb`, N32 `libGLcore.so` 0xd9e2f90, 6.5.30m, the stores at 0xd9e314c to 0xd9e32cc read in full). The four words at index 16 are formed in double precision and narrowed, word k = C0 x P[3][k] - C1 x P[2][k] (k = 0 to 3), where P is the 16-float matrix at +0xb0 of the record at context +0x7414 (element 4k + r is P[r][k], so the loads are +0xb8/+0xbc, +0xc8/+0xcc, +0xd8/+0xdc and +0xe8/+0xec) and C0, C1 are the doubles at context +0x165f8 and +0x16600 (the projection's depth terms, [raster.md](raster.md) "Depth range"). Row 2 of index 0 is built from the same two quantities: `A_k x T + S x B_k`, with A_k the word above before narrowing, B_k = C3 x P[2][k] - C2 x P[3][k] (C2, C3 at +0x16608 and +0x16610), and S, T doubles built from the viewport words at +0x6c8 and +0x6cc and the eye distances n and f. So the index-16 block is not the clip z row. A second path, taken when two floats of the record at +0x741c equal the narrowed C0 and C1 (0xd9e3194 to 0xd9e31b4), rebuilds words 2 and 3 and row 2's last two words from the record at +0x7414 instead (the stores at 0xd9e3180 to 0xd9e3290 read in full). It takes the record's own 4x4 at +0 rather than the one at +0xb0, the same elements 10, 11, 14 and 15 (offsets +0x28, +0x2c, +0x38, +0x3c; Q[2][2], Q[3][2], Q[2][3], Q[3][3]), and first mixes each pair as u = C3 x Q[3][k] + C1 x Q[2][k], v = C2 x Q[3][k] + C0 x Q[2][k]. The first path's formulas then run on (u, v) in place of (P[3][k], P[2][k]), and the cross terms cancel: with D = C0 x C3 - C1 x C2, index-16 word k is D x Q[3][k] and row 2's word k is T x D x Q[3][k] + S x D x Q[2][k], for k = 2 and 3. The arithmetic is **established**. That the pair of floats it tests are the matrix elements the constants were built from, so that the path applies when the record at +0x741c is the projection that C0 and C1 came from, is **inferred**.
 - **inferred** (a guest run of this library on a 128 x 128 window with identity matrices, not a read of the code; **Unverified** beyond the formula above): index 0 carried `64 0 0 64 / 0 -64 0 63.99609375 / 0 0 S S / 0 0 0 1` with S = 2^32 - 2^14 (the single 0x4f7fffc0), so the x and y rows map clip space to window pixels with y running down from the window's top and a 1/256 pixel bias on y, and the index-16 words were `-0 -0 -0 1`. The same viewport under `glOrtho(-1, 1, -1, 1, -1, 1)` gave row 2 = `-0 -0 S -S` with fourth index-16 word -1, and under `glFrustum(-1, 1, -1, 1, 1, 3)` row 2 = `0 0 3S 3S` over a row 3 of `0 0 -1 0` with fourth word -3. For these three runs, the sign of the fourth index-16 word times c[2] / c[3], with c the index-0 matrix applied to the object-space vertex (x, y, z, 1), reproduces the GL window depth in units of 2S (the single 0x4fffffc0, also the library's clear-depth scale); that is a fit to three points, not a derivation.
 - **established.** The shadow positions of the same words are index + 0 (combined), +16, then modelview at 20, normal at 36, texture at 52 (context +0x9588 + 4 x position); the kernel's replay reads the shadow in that order and sends each block with the board index above (`odsyRestoreXform`: 36 from `H + 6752`, 52 from `H + 6816`, 20 from `H + 6880`). So the board's table order is combined, extra, texture, modelview, normal, and [README.md](README.md) section 4's "so `H + 6672 + 4*a` is table word a" holds for the combined block and the four extra words only.
-- **unknown.** Why the normal matrix's index select omits bit 15 in the library while the kernel's replay of the same index sets it. Both reach the same register; no shipped behaviour differs.
-- **Scissor and window.** Block 0x01d (two operands: x range then y range, low limit in the upper 12-bit field, [tokens.md](tokens.md)); window origin and clip in blocks 0x04b (four rectangles), 0x017 (the pixel mode and window descriptor; fields in [measured.md](measured.md#5-block-0x017-the-pixel-mode-and-its-status-word)) and registers 0x608 to 0x60f ([opengl/opengl.md](../../software/opengl/opengl.md) "The clip push"). Fields of 0x017, 0x04b-reset and 0x608 to 0x60f: **unknown** beyond that page.
+- **unknown: no shipped software or published source depends on it.** Why the normal matrix's index select omits bit 15 in the library while the kernel's replay of the same index sets it. **inferred** that both reach the same register. Routes tried: the sequencer word form ([ucode/buzz_isa.md](../../software/ucode/buzz_isa.md)), the library senders and the kernel replay.
+- **Scissor and window.** Block 0x01d (two operands: x range then y range, low limit in the upper 12-bit field, [tokens.md](tokens.md)); window origin and clip in blocks 0x04b (four rectangles), 0x017 (the pixel mode and window descriptor; fields in [measured.md](measured.md#5-block-0x017-the-pixel-mode-and-its-status-word)) and registers 0x608 to 0x60f ([opengl/opengl.md](../../software/opengl/opengl.md) "The clip push"). 0x04b is laid out in [tokens.md](tokens.md). What the board does with registers 0x608 to 0x60f is **unknown**; a board capture of the FIFO at a swap would show the values and a readback their effect.
 
 ## Lights and materials (`ody_lighting.c`)
 
 - **established.** Light n (n below 8: the colour memory holds 24 entries, three per light) is written when dirty:
-  - parameter record: `0x31008000 | enc(16 n)` (register 0x31 = parameter-memory light base), `0x9080bda2`, 16 words: three words from light state +0x40, +0x44 and +0x48 scaled by one over their length, three words that are the negated normalised sum of that vector and (0, 0, 1), one word computed from them and the light state (not decoded), three words copied from the light's attenuation constants (light state +0x68, +0x6c, +0x70), three words of the normalised spot direction negated, then the negated cosine of the cutoff angle (1.0 when the cutoff field equals the no-spot constant), the negated spot exponent (0 in that case), and the constant `0x4a800000` (2^22). The GL meaning of each word is **inferred** from the light state field it copies; the board's use is **unknown**.
-  - colour records: `0x32008000 | enc(3 n + k)` (register 0x32 = colour-unit address), `0x8e809015`, four floats, for k = 1 (light state +0x10), 2 (+0x20) and 0 (+0x00), which are the diffuse, specular and ambient colours if the light state keeps the GL order (**inferred**); in colour-index mode the first word of record 0 is replaced by the negated product of two already-sent words. Entry 24 holds the light-model ambient: `ValidateLighting` sends `0x32008000 | enc(24)`, `0x8e809015` and four words (context +0xa1b4 to +0xa1c0) after setting register 0x29.
+  - parameter record: `0x31008000 | enc(16 n)` (register 0x31 = parameter-memory light base), `0x9080bda2`, 16 words (`ValidateLight`, N32 0x0d9c2ae0, **established** as arithmetic). The position is the eye-space position `p` at light state +0x40 with `w` at +0x4c:
+
+    | Words | Directional light (w = 0) | Positional light |
+    |---|---|---|
+    | 0 to 2 | p / length(p) | p / w |
+    | 3 to 5 | -h / length(h), h = p / length(p) + (0, 0, 1) | 0 |
+    | 6 | dot(p / length(p), h / length(h)) | 0 |
+    | 7 to 9 | constant, linear, quadratic attenuation (+0x68, +0x6c, +0x70) | same |
+    | 10 to 12 | -spot direction / its length (+0x50) | same |
+    | 13 | 1.0 if w = 0 or the cutoff (+0x64) is 180, else -cos(cutoff) | same |
+    | 14 | 0 if w = 0 or the cutoff is 180, else -exponent (+0x60) | same |
+    | 15 | `0x4a800000` (2^22) | same |
+
+    Words are numbered from 0, as [ucode/buzz_routines.md](../../software/ucode/buzz_routines.md) numbers them; that page reads how each lighting routine uses them (**inferred** there). Word 6 has 3.0 added for one of the fragment-light records, not for the OpenGL vertex lights.
+  - colour records: `0x32008000 | enc(3 n + k)` (register 0x32 = colour-unit address), `0x8e809015`, four floats, for k = 1 (light state +0x10, diffuse), 2 (+0x20, specular) and 0 (+0x00, ambient); the offsets are where `__glim_Lightfv` (0x0da247d0) stores those parameters (**established**). In colour-index mode the first word of record 0 is replaced by the negated product of two already-sent words. Entry 24 holds the light-model ambient: `ValidateLighting` sends `0x32008000 | enc(24)`, `0x8e809015` and four words (context +0xa1b4 to +0xa1c0) after setting register 0x29.
   - **established.** Light enables and kinds are not sent as blocks: they choose the microcode program (the key of `AddProgram`, [ucode/buzz_routines.md](../../software/ucode/buzz_routines.md) "The program key": one nibble per light of local, directional, attenuated and spot). The program words are registers 0x29, 0x2a, 0x2c, 0x33 and the entry list ([ucode/buzz_isa.md](../../software/ucode/buzz_isa.md)).
-- **established.** Material colours are attribute words in slots 6 to 13, four floats each, `0xc680d02f`, `0xc780d030`, `0xc880d031`, `0xc980d032` (front: ambient, diffuse, specular, emission, **inferred**) and `0xca80d035`, `0xcb80d036`, `0xcc80d037`, `0xcd80d038` (back). Defaults sent by `__glOdysseyInitLighting`: ambient 0.2, 0.2, 0.2, 1; diffuse 0.8, 0.8, 0.8, 1; specular and emission 0, 0, 0, 1 for both sides, after `0xc18093ff` (0, 0, 1, 1) and `0xc180cc19` (0, 0, 1); then register 0x31 index 240 and 244 with `0x908091bb` and four zeros each. Shininess is slots 448 and 544 of the save record (front and back, [driver-functions.md](../../software/kernel/driver-functions.md) `odsyRestoreVB`); the words `glMaterial` sends for it: `ApplyParameterF` sends `0x908091ea` with t and -t of each face, t the square root of the shininess limited to 2.5 ([ucode/buzz_isa.md](../../software/ucode/buzz_isa.md), the shininess entry; **established**).
+- **established.** Material colours are attribute words in slots 6 to 13, four floats each, `0xc680d02f`, `0xc780d030`, `0xc880d031`, `0xc980d032` (front: ambient, diffuse, specular, emission) and `0xca80d035`, `0xcb80d036`, `0xcc80d037`, `0xcd80d038` (back, same order), as `ApplyParameterF` builds them ([libglcore-odyssey-builds.md](../../software/opengl/libglcore-odyssey-builds.md)). Defaults sent by `__glOdysseyInitLighting`: ambient 0.2, 0.2, 0.2, 1; diffuse 0.8, 0.8, 0.8, 1; specular and emission 0, 0, 0, 1 for both sides, after `0xc18093ff` (0, 0, 1, 1) and `0xc180cc19` (0, 0, 1); then register 0x31 index 240 and 244 with `0x908091bb` and four zeros each. Shininess is slots 448 and 544 of the save record (front and back, [driver-functions.md](../../software/kernel/driver-functions.md) `odsyRestoreVB`); the words `glMaterial` sends for it: `ApplyParameterF` sends `0x908091ea` with t and -t of each face, t the square root of the shininess limited to 2.5 ([ucode/buzz_isa.md](../../software/ucode/buzz_isa.md), the shininess entry; **established**).
 - **established.** Block 0x004 bit 11 two-sided lighting, bit 12 flat shading; `GL_LIGHT_MODEL_LOCAL_VIEWER` and `GL_NORMALIZE` select program, not a block.
 
 ## Texture
@@ -69,8 +86,26 @@ Release IRIX 6.5.30m, N32 `libGLcore.so` (IP30ODSY32, decompilation and listings
   - Operand 0 bits 5:0 = destination factor code, bits 12:6 = source factor code, bits 15:13 = equation.
   - Factor codes (six bits; the source field also has 0x40 for `GL_SRC_ALPHA_SATURATE`): ZERO 0x00, ONE 0x08, the other pixel's colour 0x10 (`GL_DST_COLOR` for the source, `GL_SRC_COLOR` for the destination), `GL_SRC_ALPHA` 0x18, `GL_DST_ALPHA` 0x20, `GL_CONSTANT_COLOR` 0x28, `GL_CONSTANT_ALPHA` 0x30; one-minus forms 0x38 (other colour), 0x39 (source alpha), 0x3a (destination alpha), 0x3b (constant colour), 0x3c (constant alpha). The setter stores nothing for a source `GL_SRC_COLOR` or `GL_ONE_MINUS_SRC_COLOR`, or for a destination `GL_DST_COLOR`, `GL_ONE_MINUS_DST_COLOR` or `GL_SRC_ALPHA_SATURATE` (the combinations GL itself does not allow).
   - Equation codes: `GL_FUNC_ADD` 0, `GL_MIN` 1, `GL_MAX` 2, logic operation 5, `GL_FUNC_SUBTRACT` 6, `GL_FUNC_REVERSE_SUBTRACT` 7 (bits 15:13). The logic-operation form uses block 0x022 for the operation (the comment on `BUZZ_REG_CONSTCOLOR` in [BUZZ.h](BUZZ.h)).
-  - Operands 1 and 2: the constant colour, four components scaled by 4096 with 1.0 as 4095, packed in 12-bit fields at bits 23:12 and 11:0 of each word (`__glOdyim_BlendColorEXT`); which component sits where: **inferred** the same order as the fog colour (red and green in operand 1, blue and alpha in operand 2).
-- **unknown:** rounding of the blend arithmetic, the meaning of the other bits of operand 0.
+  - Operands 1 and 2: the constant colour, four components scaled by 4096 with 1.0 as 4095, packed in 12-bit fields: red in bits 23:12 and green in 11:0 of operand 1, blue in 23:12 and alpha in 11:0 of operand 2 (`__glOdyim_BlendColorEXT`, 0x0d95f100, read in full; each value truncated, 4095 for 1.0 and above).
+- **unknown:** rounding of the blend arithmetic ([blend-residue-fit.md](blend-residue-fit.md)); a board readback of 8-bit and 12-bit blends would settle it. The library writes no bits of operand 0 above 15; their meaning is **unknown: no shipped software or published source depends on it**, except the X server's bit 9 form ([tokens.md](tokens.md)).
+
+## Alpha test, culling, polygons, lines and the other raster state
+
+Each of these is one block, sent by the same dirty-bit path. Field layouts, sources and grades are in [tokens.md](tokens.md#raster-state-blocks-and-their-fields).
+
+| State | Where it goes |
+|---|---|
+| alpha test | enable 0x004 bit 14; block 0x01e: function (enumerant - 0x200) in bits 14:12, reference x 4096 (1.0 as 4095) in 11:0 |
+| culling, front face | 0x004 bit 8 enable, bit 9 cull back, bit 10 cull front, bit 23 front is clockwise |
+| polygon mode | block 0x015: front mode bits 3:2, back 1:0 (enumerant - 0x1b00) |
+| polygon offset | enables 0x004 bits 5 (point), 6 (line), 7 (fill); block 0x058, signed depth steps in bits 24:0 ([raster.md](raster.md#polygon-offset)) |
+| logic op | enable 0x004 bit 19 (index) or 20 (colour); block 0x022 bits 3:0 = enumerant - 0x1500 |
+| dither, flat shading | 0x004 bits 18 and 12 |
+| line width, point size | block 0x04a, two operands of size x 128; smoothing enables 0x004 bits 0 (point) and 1 (line) |
+| line and polygon stipple | enables 0x004 bits 3 and 4; block 0x048 (pattern, factor - 1); blocks 0x03f, 0x04e, 0x04f |
+| scissor | block 0x01d, x range then y range, low limit in bits 23:12, high in 11:0 |
+| user clip planes | 0x005 bits 2:0, a thermometer code; each plane is `0x31008000 \| enc(0x120 + 4j)`, `0x908091bb`, four floats in eye coordinates ([software-expectations.md](software-expectations.md)) |
+| texture-coordinate generation planes | `0x31008000 \| enc(0x100 + 4k)`, `0x908091bb`, four floats; k = 0 to 3 is S, T, R, Q (indexes **established** in `ody_texgen.s`, the letters **inferred** from their order) |
 
 ## Fog
 
@@ -79,8 +114,35 @@ Release IRIX 6.5.30m, N32 `libGLcore.so` (IP30ODSY32, decompilation and listings
 ## Stencil
 
 - **established.** Enable: block 0x004 bit 15 (only with a stencil buffer). Block 0x01f, one operand, from `__glOdyim_StencilFunc` (0x0d95d830) and `__glOdyim_StencilOp` (0x0d95da60): bits 7:0 reference (clamped to 0 up to the stencil depth's maximum), bits 15:8 compare mask (masked to the stencil depth), bits 27:25 function (the enumerant minus 0x200: NEVER 0 to ALWAYS 7), bits 24:22 stencil-fail operation, bits 21:19 depth-fail operation, bits 18:16 depth-pass operation. Operation codes: `GL_KEEP` 0, `GL_ZERO` 1, `GL_REPLACE` 2, `GL_INCR` 3, `GL_DECR` 4, `GL_INVERT` 5. The write mask is block 0x052 bits 19:12. Clear value: the reference of the clear packet above.
-- **inferred** that the pairing of the three operation fields with fail, depth-fail and depth-pass follows the order of the setter's arguments; no run on the board confirms it.
+- **established** (software): the first argument of `glStencilOp` goes to bits 24:22, the second to 21:19, the third to 18:16. **inferred** that the board applies them as OpenGL does: stencil fail, depth fail, depth pass.
 
 ## What would settle the unknowns
 
-The field meanings flagged unknown need either a published description of the blocks (none held) or the board-side microcode that consumes each block ([ucode/buzz_routines.md](../../software/ucode/buzz_routines.md) "How a command word reaches a routine"): a disassembly of the routine each id reaches names which operand bits it reads. The ids 0x01a, 0x01b, 0x016, 0x021, 0x01f and 0x017 are not among the eight routine opcodes of that page, so they are handled outside the sequencer and their fields cannot be read from the microcode.
+The board-side field meanings flagged unknown need either a published description of the blocks (none held) or the board-side microcode that consumes each block ([ucode/buzz_routines.md](../../software/ucode/buzz_routines.md) "How a command word reaches a routine"): a disassembly of the routine each id reaches names which operand bits it reads. The ids 0x01a, 0x01b, 0x016, 0x021, 0x01f and 0x017 are not among the eight routine opcodes of that page, so they are handled outside the sequencer and their fields cannot be read from the microcode.
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Register map](README.md#8-register-map); this page names each block beside its GL state |
+| reset values | [Reset values of drawing state](README.md#reset-values-of-drawing-state); [the fresh-context stream](fresh-context.md) |
+| bring-up sequence | [Bring-up sequence](README.md#bring-up-sequence); [fresh-context.md](fresh-context.md) |
+| interrupts | Not applicable: these sends raise no interrupt; see [interrupts](README.md#6-interrupt-sources-routing-and-the-handlers) |
+| DMA and descriptor formats | [Texture](#texture) points to the upload path; [pixel transfer headers](pixel-paths.md#the-header) |
+| byte order | [Byte order of 64-bit stores](README.md#12-byte-order-of-64-bit-stores-to-the-fifo-ports); this page writes 32-bit values |
+| error behaviour | [Error behaviour](README.md#error-behaviour); GL errors are raised on the host and send nothing |
+| timing and ordering | [How every state block is sent](#how-every-state-block-is-sent) |
+| revision differences | [V6 and V8 against V10 and V12](README.md#13-v6-and-v8-against-v10-and-v12); this page reads one IP30 N32 library |
+| software expectations | The whole page; also [software-expectations.md](software-expectations.md) |
+| pixel formats and arithmetic | [Blending](#blending), [Depth](#depth), [numeric-formats.md](numeric-formats.md) |
+| algorithms | [Matrices](#matrices-viewport-scissor-__glodysseyvalidatematrix-ody_xformc), [Lights and materials](#lights-and-materials-ody_lightingc), [raster rules](raster.md#rules) |
+| errata and driver workarounds | [Errata and driver workarounds](README.md#errata-and-driver-workarounds) |
+| board wiring | Not applicable: command words only; see [crossbar identity](README.md#crossbar-widget-identity-referencescodelinux) |
+
+Checklist: complete
+
+## Cold read
+
+Last read at f5f5ae8b4916 on 2026-12-28 against `sgi-odyssey` (QEMU `sgi-origami` b9ee65669ee1, engine at iris fork 2ae6ead2513c). The model's light-record word places, blend-constant order, stencil fields, matrix row order and register 0x31 indexes agree with this page. Added from the read: matrix word order, the light record's words, blend-constant component order, primitive enumerants, material word order, and the alpha, cull, polygon, scissor, clip-plane and texture-generation words.
+
+Hardware-only: fog and blend arithmetic, the order in which it applies the stencil operations, how it applies clip planes, the never-used slot's reset values and registers 0x608 to 0x60f.
