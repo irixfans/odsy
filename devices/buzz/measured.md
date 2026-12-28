@@ -2,7 +2,11 @@
 
 This chapter collects findings that come from running software rather than
 reading it, kept apart from the software-derived chapters so each claim's
-evidence stays visible. Two kinds of evidence appear, and every item names
+evidence stays visible.
+
+Also searched as: VPro V10 readback measurements, Odyssey pixel mode and status word (block 0x017), display mode word (0x2900), write mask (0x452) and plane mask (0x1023), DMA header word 4 field offsets, copy block 0x2031, signed texture upload, smoothed line coverage, glDrawPixels depth, FRONT_AND_BACK, piglit, MMxfr.
+
+Two kinds of evidence appear, and every item names
 its kind:
 
 - **measured (V10)**: on a real Octane2 (IP30, two R14000, V10 board
@@ -55,7 +59,9 @@ replicated along the minor axis, square points). Antialiased lines do not:
 the board ends a line at its endpoint pixel at full coverage (no fade past
 the end), and its coverage across the line is not the pixel's area (a
 width-1 line centred at y = 9.6 gives 219 and 42 of 255 in rows 9 and 10;
-the area would give 230 and 26).
+the area would give 230 and 26). The board's coverage law is **unknown**;
+line readbacks at known subpixel offsets over a recorded background would
+settle it ([raster-reference.md](raster-reference.md#line-and-point-rules)).
 
 ## 3. Signed texel uploads
 
@@ -70,6 +76,8 @@ the area would give 230 and 26).
   then block 0x017 selecting 0x16f000 (word 2 0x080024d0), block 0x03b
   with scale 0x2000 and bias 1 on all four channels (2.0 and 1/4096 in the
   3.12 layout), and a rectangle copy of 4 x 4 from 0x16b000 to 0x16f000.
+  Sections 4 and 10 give the two images as 0x16b800 and 0x16f800, 0x800 units
+  higher. The notes do not record why; nothing depends on the absolute address.
   `__glOdysseyImageChainAddOpAcceptSignedDataFromHost` and
   `__glOdysseyImageMovePixelsTexture` are not called (dbx breakpoints, on
   6.5.30m in IRIS and on 6.5.22 on the V10 alike).
@@ -80,11 +88,12 @@ the area would give 230 and 26).
   bytes as signed (c / 128) and the 0x03b scale doubles them, with the
   bias too small to show at 8 bits and the store clamping at zero.
 - **measured (V10):** unsigned bytes arrive unchanged except 0x80, which
-  reads back as 0x81.
+  reads back as 0x81. Why: **unknown**; a readback of every byte value of an
+  unsigned upload on a board would give the rule.
 
 ## 4. The frame buffer the driver configures (traced, driver in IRIS)
 
-Display FIFO stores decoded with the header layout of `PBJ.h` section 1:
+Display FIFO stores decoded with the header layout of [`PBJ.h`](../pbj/PBJ.h) section 1:
 
 | When | 0x2801 (first region) | 0x2800 (second region) | 0x2807 pitch | 0x2809 depth |
 |---|---|---|---|---|
@@ -106,10 +115,10 @@ region, at 0x142000, is followed by the first texture allocation at 0x16b000:
 0x29000 units, of which 0x28000 are 2 bytes a pixel over 1280 x 1024, the
 overlay and window-id buffer `odsyConfigFb` places after the pixels. Block
 0x017 selects it with word 2 0x20080080, which is what libGLcore computes for a
-level-1 colour-index visual (section 5). How the bytes of one pixel hold its
-fields: **unknown**; nothing the host can read shows it (no CPU window onto
-board memory is known; data moves only through the board's DMA and copies,
-which convert).
+level-1 colour-index visual (section 5). Where each window's fields sit in a
+pixel is in section 8 (**inferred**). The bytes inside a field are not: no
+CPU window onto board memory is known, and data moves only through the
+board's DMA and copies, which convert.
 
 Block 0x017 as the software sends it (traced): word 0 is 0x2000 for
 nearly every GL and X drawing operation (the first region), 0x142000 for
@@ -167,9 +176,9 @@ The make-current build of word 2 (**read**):
 | Bits | Content |
 |---|---|
 | 31 | written by the clear path, no window case seen |
-| 29 | set and cleared by the context validation, set in most of the traced GL draws |
+| 29 | set and cleared by the context validation, set in most of the traced GL draws; constant in the text port's mode word, and read as USE_CLEAR (below) |
 | 27 | SCRATCH_BUFFER (**inferred** by its behaviour): off-screen: set by the texture-target and image paths; when clear, make-current and swap send the window-clip reset (blocks 0x041, 0x04b, 0x040) |
-| 23 | the swap's transient bit (`display/README.md`) |
+| 23 | the swap's transient bit ([display notes](../display/README.md)) |
 | 22 | set when bits 12:10 are 3 |
 | 21 | from the make-current reply |
 | 20 | seen only in the scratch image select (0x08104851) |
@@ -179,6 +188,8 @@ The make-current build of word 2 (**read**):
 | 9:7 | PIXEL_FMT, from the table above (the overlay's B format is 1) |
 | 6:4 | FIELD_FMT, from the table above (index 0) |
 | 0 | seen only in the scratch image select |
+
+**Text port words. established:** `ODSY_SET_GC` in the IP30 kernel's `odsy_tport.o` and the same code in the IP30 PROM (flash 0x64304 to 0x64378) build this word from a per-format record, over a constant bit 29: FB_DEPTH into bits 15:13, PIXEL_INDEX into 19, WIN_DEPTH into 12:10, PIXEL_FMT into 9:7 and FIELD_FMT into 6:4. This matches the library's positions. The 6.5.7 standalone text port sets USE_CLEAR (commented as enabling filled rectangles) and SCRATCH_BUFFER on its word. **inferred**, weakly: bit 29 is USE_CLEAR, since it is the one flag the shipped text port sets and it fills rectangles; the X server's solid fill also sets it exactly for the GC functions that do not read the destination ([software-expectations.md](software-expectations.md#id-plane-writes-and-copies)). The shipped text port sets no scratch bit, unlike 6.5.7. A header naming the bit positions would settle both.
 
 **What the select operand 0xa0804850 does before a full-window clear (not a write-disable).** It is the drawing select 0x20004850 with bits 31 and 23 added by `__glOdysseyClear` for the fill; it names the same buffer, origin and stride, so it does not turn the colour planes off and it is not a depth-only or stencil-only form. Bit 23 asks for the block fill that `0x8f80a92f` makes (**inferred** from the library pairing); bit 31's effect is **unknown**. A model that clears colour on this select matches the library's intent; a stream that keeps every panel after each clear (the stored simulator frames) is not explained by this select, and the reason is unknown (would be settled by the simulator's clear handling or a board readback after a panelled stream). Details follow.
 
@@ -261,8 +272,11 @@ The DMA word 4 carries the pixel size in bits 19:16 and the field size in bits
   on, 0x00f00000), bits 19:12 the stencil mask, bits 11:0 the index mask.
   These are logical enables, one a channel, and say nothing about stored bit
   positions.
-- Block 0x1023 (four operands), the plane mask, shifted left 12 as the model
-  reads it. Values seen in an X start and GL runs: 0x00ff0ff0 0x00ff0ff0,
+- Block 0x1023 (four operands), the plane mask. The operands are the colour
+  write mask for red and green, for blue and alpha, the depth write mask and
+  the stencil write mask (**established**, the names in the IRIX 6.5.7
+  standalone text port's set-up, which sends all ones in all four). The X
+  server sends a GC plane mask shifted left 12 in the first operand. Values seen in an X start and GL runs: 0x00ff0ff0 0x00ff0ff0,
   0x00ffffff 0x00ffffff, 0x00f00f00 0x00f00f00, and for the window-id writes
   0x000f8000, 0x00007000, 0x000ff000 and 0xfffff000 (with second operand 1).
   **inferred:** the colour masks are 12-bit fields, two a word (R and G, then
@@ -311,7 +325,9 @@ A 4:4:4:4 window (PIXEL_FMT 3) has 2-byte colours at 6-7 and 4-5 and depth
 8-byte window in a 16-byte frame buffer uses the first 8 bytes, which is
 why windows of either size share one frame buffer. **unknown:** how the
 24 bits of depth and 8 of stencil divide their 4-byte field, how a 12-bit
-colour packs its 8 bytes, and the pixel order inside a tile.
+colour packs its 8 bytes, and the pixel order inside a tile. Only a raw read
+of board memory on a board would settle these (the paths below); no shipped
+software depends on them.
 
 ### Raw paths to board memory that could settle the rest
 
@@ -339,7 +355,10 @@ map group) from the current word, which fixes the boundaries. The
 V12 with a 16-byte frame buffer, split as bits 24:13 in four 3-bit groups
 (window pixel size, colour field size in 2-byte units, buffer A's colour
 offset, buffer B's colour offset, the last three in 2-byte units) and bits
-12:9 the display format:
+12:9 the display format. The size group is in 8-byte units (1 is 8 bytes, 2 is
+16), and the field, A and B groups count 2-byte units (**inferred**: the split
+reproduces the offsets of section 8, and the kernel's mask 0xfe001fff clears
+exactly bits 24:13, [`DISPLAY.h`](../display/DISPLAY.h) section 2):
 
 | Bits 24:13 | Size, field, A, B | Mode ids | The library's field offsets (section 8) |
 |---|---|---|---|
@@ -351,9 +370,13 @@ offset, buffer B's colour offset, the last three in 2-byte units) and bits
 
 Display formats (bits 12:9), **inferred** from the visuals bound to each id
 (`odsyVisualPrivs`): 0xc RGB 4 bits, 0xb RGB 5, 0xa RGB 8, 0x9 RGB 10, 0x6
-RGB 12, 0xf and 0x8 CI8, 0xe, 0x3 and 0x7 CI12. Bit 0 is set on the
-second (stereo) id of the 8-, 12- and 15-bit visuals. Bits 2:1 are both set
-on every TrueColor mode. Bit 30 is a software flag the kernel turns into the
+RGB 12, 0xf and 0x8 CI8, 0xe, 0x3 and 0x7 CI12. The 6.5.7 standalone code
+sets its CI8 display format on the text port and the shipped text port word
+carries 0xf. Bit 0 is set on ids 14 to 19, the second ids of the 8-, 12- and
+15-bit visuals; reading it as the stereo flag is **inferred**, weakly
+([`DISPLAY.h`](../display/DISPLAY.h) section 2 reads ids 18 and 19 as
+double-buffered). Bits 2:1 are both set on the TrueColor modes of ids 8 to 12
+and 18 to 22. Bit 30 is a software flag the kernel turns into the
 window's displayed-buffer bit (BUZZ 0x10c4/0x10cc); bits 31:25 are
 otherwise not written (the high bytes seen on unused ids are stack data).
 
@@ -362,9 +385,17 @@ word, the window's displayed bit picks A or B, and the word gives the
 field's place, size and format. The two layouts the model checks both ways
 (the X root, 0x005215a6, and a double-buffered 8:8:8:8 window with depth,
 0x009655a6) put the colour exactly where the drawing side's pixel mode
-writes it. **unknown:** the A/B polarity of the displayed bit (the model
-shows A while it is clear), stereo placement in 1-unit fields, and what
-separates the CI codes.
+writes it. **inferred:** a clear displayed bit shows A, from the pairing of the
+set port 0x10c4 and clear port 0x10cc ([board page](../board/interrupts-fifo-reset.md#the-retrace-handler-and-0x10d4)).
+**Stereo. inferred:** a second id's 2-unit field holds both eyes. The drawing
+side (section 8) puts a 2-byte stereo colour at units 3 (left) and 2 (right)
+in front and 1 and 0 behind in an 8-byte window, and at 7, 6 and 3, 2 in a
+16-byte one; the second ids' mode words read 2-unit fields at offsets 2 and 0,
+and 6 and 2, which are exactly those left and right pairs. (Id 14 has a 1-unit
+field and does not fit.) The two CI8 codes and three CI12 codes differ by
+which visual takes each id
+([`DISPLAY.h`](../display/DISPLAY.h) section 2). **unknown:** what the back end
+does differently for them; only scan-out on a board would show it.
 
 Overlay mode word (0x2920 + id): bits 7:3 the colour map group, bit 1
 opaque (inferred), bit 0 enable.
@@ -432,7 +463,7 @@ board:
   returns the stencil values drawn. **inferred:** the read header is the
   class-0 form whose field codes are (0,0), which the X module and
   libGLcore also use for a colour-index read of an index window
-  (`opengl/opengl.md`); the window's display mode separates them.
+  ([opengl.md](../../software/opengl/opengl.md)); the window's display mode separates them.
 - **Image pixels take the fragment operations (measured).**
   `gl-1.0-drawpixels-depth-test` passes: a pixel drawn by glDrawPixels at
   raster depth 1.0 under GL_LESS over a stored 0.5 is discarded.
@@ -496,7 +527,39 @@ GL_ALWAYS, reading the depth back after each.
 | 0.5, depth test off | 0, 1 | 0 | 1.0 (left alone) |
 
 The box carries normalised-device z as 4294950912 x (1 + z); the board
-applies the depth range (`opengl/opengl.md`, "The raster position and the
-depth of a glDrawPixels image"). A rectangle drawn at z 0 reads back
+applies the depth range ([opengl.md](../../software/opengl/opengl.md#the-raster-position-and-the-depth-of-a-gldrawpixels-image)). A rectangle drawn at z 0 reads back
 0.5000010 too.
 
+## Behaviour checklist
+
+This chapter holds run-time findings, so most answers live in the sibling pages.
+
+| Section | Answer |
+|---|---|
+| register map | [Register map](README.md#8-register-map) |
+| reset values | [Reset values of drawing state](README.md#reset-values-of-drawing-state) |
+| bring-up sequence | [Bring-up sequence](README.md#bring-up-sequence) |
+| interrupts | [Interrupt sources, routing and the handlers](README.md#6-interrupt-sources-routing-and-the-handlers) |
+| DMA and descriptor formats | [Copy block 0x2031](#10-the-copy-block-0x2031-from-a-raw-recording-traced-driver-in-iris) and [pixel transfer headers](pixel-paths.md#the-header) |
+| byte order | [Byte order of 64-bit stores to the FIFO ports](README.md#12-byte-order-of-64-bit-stores-to-the-fifo-ports) |
+| error behaviour | [Error behaviour](README.md#error-behaviour) |
+| timing and ordering | [Timing and ordering](README.md#timing-and-ordering) |
+| revision differences | [V6 and V8 against V10 and V12](README.md#13-v6-and-v8-against-v10-and-v12); the readings here are one V10 board |
+| software expectations | [piglit on a V10 and in IRIS](#11-piglit-on-a-v10-and-in-iris-measured-v10-traced-driver-in-iris) and [software-expectations.md](software-expectations.md) |
+| pixel formats and arithmetic | [Pixel mode](#5-block-0x017-the-pixel-mode-and-its-status-word), [texel storage](#6-texel-storage-precision-measured-v10-traced-selects), [field places](#8-where-a-windows-fields-sit-in-the-pixel-read-libglcore) and [display mode word](#9-the-main-display-mode-word-places-each-windows-colour-read-live-values) |
+| algorithms | [Raster rules](raster.md#rules) and [aliased lines and points](#2-aliased-lines-and-points-measured-v10) |
+| errata and driver workarounds | [Errata and driver workarounds](README.md#errata-and-driver-workarounds) |
+| board wiring | Not applicable: these are drawing and scan-out findings; wiring is on the [BUZZ page](README.md#crossbar-widget-identity-referencescodelinux) |
+
+Checklist: complete
+
+## Cold read
+
+Last read at ffccaa18c375 on 2026-12-28: 7 gaps fixed, 7 hardware-only, 6 model approximations listed below. The model is `sgi-odyssey` (QEMU `sgi-origami` b9ee65669ee1, engine crate at iris fork 2ae6ead2513c). Fixed: the plane mask operand names, the display mode word's size unit, the displayed-bit polarity, the text port's mode word and bit 29, stereo scan-out, the grade of mode bit 0, and dangling page references. Hardware-only: the unsigned 0x80 readback rule, the coverage law of smoothed lines, the effect of select bit 31, the depth and stencil split, 12-bit colour packing, pixel order in a tile and the difference between the colour-index display codes.
+
+- Aliased lines: the model samples at the column centre; this page measured diamond exit on a V10, and whether the two rules are one is unknown.
+- Smoothed lines: the model applies a table taken from a V10 to every product; this page holds only two readings of it.
+- Select bits 23, 29 and 31: the model's pixel-mode decode ignores them; this page infers 23 asks for the block fill and leaves 31 unknown.
+- Tiles and depth: the model stores tiles and pixels in row-major order and puts depth in the top three bytes of its field, stencil in the last.
+- Stereo: the model folds right-eye bits onto the left eye.
+- Unsigned 0x80: the model has no rule that reads it back as 0x81.
