@@ -111,7 +111,7 @@ Checklist: complete
 
 ## Cold read
 
-Last read at ffccaa183e82 on 2026-12-28, against QEMU `sgi-origami` b9ee65669ee1 (VPro engine from the iris fork at 2ae6ead2513c): 5 gaps fixed (one-byte packing, rows starting in mid-word, box orientation, header word 2, row order by DMA). The model was read, not run.
+Last read at ffccaa18c375 on 2026-12-28, against QEMU `sgi-origami` b9ee65669ee1 (VPro engine from the iris fork at 2ae6ead2513c): 5 gaps fixed (one-byte packing, rows starting in mid-word, box orientation, header word 2, row order by DMA). The model was read, not run.
 
 Hardware-only:
 
