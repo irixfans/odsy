@@ -2,13 +2,14 @@
 unit = "board"
 prefix = "ODSY"
 title = "VPro (Odyssey) graphics board: widget identity, board"
-doc = "Board identity on the crossbar, the register positions of the board window, and the identity, strap and memory-configuration words."
+doc = "Offsets and word layouts for the VPro (Odyssey, BUZZ, V6, V8, V10, V12) board window: crossbar widget header, straps, SDRAM configuration, interrupts, flow control, FIFO ports and context save. Constants named BOARD_* are offsets from the start of the window unless the description says otherwise. How each is used is in [board-registers.md](board-registers.md); the checklist and cold read are on the [board page](README.md); the bits of the flags word (0x1014) and status word 0 (0x1064) are the FLAGS_ and STATUS0_ macros of the hand-written [BUZZ](../buzz/README.md) header. Most BUZZ internal registers are not listed because no shipped code names them."
 from = "odsy binary analysis of the shipped kernel board routines"
 public_from = ["odsy binary analysis"]
 
 [words.HOST_FLOW_MODE]
 width = 32
 grade = "established"
+doc = "Not a board register: the flow-control mode register of the Octane host chip (HEART), at HOST_FLOW_MODE_OFFSET from the HEART base. Bit 8 + n enables processor n, and the two-bit field at 10 + 2n holds n."
 
 [words.HOST_FLOW_MODE.fields]
 owner_cpu1 = { bits = [13, 12], grade = "established" }
@@ -55,6 +56,7 @@ expect = { bit29 = 1, group = 0x179, enables = 7, addr_hi = 0x123 }
 [words.MASTER_ID]
 width = 32
 grade = "established"
+doc = "The word board reset stores at BOARD_MASTER_ID_A (0x4014). BOARD_MASTER_ID_B (0x4044) has another layout, with the id in bits 7:4."
 
 [words.MASTER_ID.fields]
 bit24 = { bits = [24, 24], grade = "established" }
@@ -70,6 +72,7 @@ expect = { code = 18, bit18 = 1, master = 3, bit24 = 1 }
 [words.SDRAM_CFG]
 width = 32
 grade = "inferred"
+doc = "SDRAM configuration (0x1004). Reset stores the host widget id and the strap's size, bank and latency codes, pulses the reset bit and sets the enable bit last."
 
 [words.SDRAM_CFG.fields]
 host_id = { bits = [22, 19], grade = "established" }
@@ -104,6 +107,7 @@ cas2 = { value = 1, grade = "established" }
 [words.STATS_CTL]
 width = 32
 grade = "established"
+doc = "Statistics control (0x402c), built from a user argument by the performance-statistics ioctl. Reset stores 0."
 
 [words.STATS_CTL.fields]
 fixed_top = { bits = [31, 31], grade = "established" }
@@ -121,10 +125,11 @@ expect = { fixed_mid = 1, fixed_top = 1 }
 [words.STRAP]
 width = 32
 grade = "inferred"
+doc = "The levels and straps word read at BOARD_LEVELS_STRAPS (0x106c). The two level fields count doublewords waiting in the display FIFO and in the front end's input FIFO."
 
 [words.STRAP.fields]
 board_rev = { bits = [27, 24], grade = "established" }
-command_level = { bits = [15, 7], grade = "inferred" }
+command_level = { bits = [15, 7], grade = "established" }
 display_level = { bits = [6, 0], grade = "established" }
 
 [words.STRAP.fields.sdram_size]
@@ -161,6 +166,7 @@ expect = { sdram_size = 2, banks = 1, cas = 0, board_rev = 1 }
 [words.WIDGET_CONTROL]
 width = 32
 grade = "established"
+doc = "Widget control (0x24). The link reset clears it, so the driver restores it with the widget number in bits 3:0."
 
 [words.WIDGET_CONTROL.fields]
 credit = { bits = [15, 12], grade = "established" }
@@ -173,6 +179,7 @@ expect = { big_endian = 1, credit = 4 }
 [words.WIDGET_ID]
 width = 32
 grade = "inferred"
+doc = "Widget identification (0x4). Bits 31:28 are the revision type; part 0xc013 and manufacturer 0x23 follow the crossbar layout."
 
 [words.WIDGET_ID.fields]
 variant = { bits = [31, 31], grade = "inferred" }
@@ -183,74 +190,110 @@ value = 0xa0000000
 kind = "example"
 expect = { variant = 1, revision = 2 }
 
+[words.INTR_VECTOR]
+width = 32
+grade = "established"
+doc = "The four interrupt vectors the kernel stores at BOARD_INTR_VECTOR (0x1054)."
+
+[words.INTR_VECTOR.fields]
+sync = { bits = [31, 24], grade = "established" }
+retrace = { bits = [23, 16], grade = "established" }
+dma = { bits = [15, 8], grade = "established" }
+flag = { bits = [7, 0], grade = "established" }
+
+[[words.INTR_VECTOR.tests]]
+value = 0x04030201
+kind = "example"
+expect = { flag = 1, dma = 2, retrace = 3, sync = 4 }
+
+[words.FLOW_CONFIG]
+width = 32
+grade = "established"
+doc = "Flow-control configuration (0x1074), stored by the kernel and never read back. Field names are those of the IRIX standalone diagnostic library; what the board does with them is not shown."
+
+[words.FLOW_CONFIG.fields]
+mode = { bits = [24, 23], grade = "established", doc = "0 disabled, 1 Octane host chip, 2 and 3 other host modes" }
+display_enable = { bits = [21, 21], grade = "established" }
+dest_id = { bits = [20, 17], grade = "established" }
+credit_tnum = { bits = [16, 12], grade = "established" }
+bypass = { bits = [11, 11], grade = "established" }
+coherent = { bits = [10, 10], grade = "established" }
+timeout = { bits = [9, 0], grade = "established", doc = "ticks; IRIX writes 200" }
+
+[[words.FLOW_CONFIG.tests]]
+value = 0x9180c8
+kind = "example"
+expect = { mode = 1, dest_id = 8, credit_tnum = 24, timeout = 200 }
+
 [constants]
-BOARD_ABORT = { value = 0x100c, grade = "inferred" }
-BOARD_BUFFER_B_CLEAR = { value = 0x10cc, grade = "established" }
-BOARD_BUFFER_B_SET = { value = 0x10c4, grade = "inferred" }
-BOARD_BUFFER_B_STATE = { value = 0x10d4, grade = "inferred" }
-BOARD_CMD_FIFO_PORT = { value = 0x110000, grade = "established" }
-BOARD_CMD_WINDOW_2 = { value = 0x120000, grade = "inferred" }
-BOARD_CTX_SAVE_ADDR_HI = { value = 0x4004, grade = "established" }
-BOARD_CTX_SAVE_ADDR_LO = { value = 0x400c, grade = "established" }
-BOARD_CTX_SAVE_PORT = { value = 0x118000, grade = "established" }
-BOARD_DIAG_ADDR_HI = { value = 0x404c, grade = "inferred" }
-BOARD_DIAG_ADDR_LO = { value = 0x4054, grade = "inferred" }
-BOARD_DIAG_MODE = { value = 0x405c, grade = "inferred" }
-BOARD_DISPLAY_FIFO_PORT = { value = 0x400000, grade = "established" }
-BOARD_DISPLAY_ID_POS = { value = 0x23380c, grade = "established" }
-BOARD_DISPLAY_ID_VERSION_MASK = { value = 0x7, grade = "established" }
-BOARD_ERR_ADDR_HI = { value = 0x14, grade = "established" }
-BOARD_ERR_ADDR_LO = { value = 0x1c, grade = "established" }
-BOARD_ERR_COMMAND = { value = 0x44, grade = "established" }
-BOARD_FLAGS = { value = 0x1014, grade = "established" }
-BOARD_FLAG_CLEAR = { value = 0x101c, grade = "inferred" }
-BOARD_FLAG_INTR_DISABLE = { value = 0x103c, grade = "established" }
-BOARD_FLAG_INTR_ENABLE = { value = 0x1034, grade = "established" }
-BOARD_FLOW_CLEAR = { value = 0x1084, grade = "established" }
-BOARD_FLOW_CONFIG = { value = 0x1074, grade = "established" }
-BOARD_FLOW_OFF = { value = 0x107c, grade = "inferred" }
-BOARD_INTR_CTL_HI = { value = 0x1044, grade = "established" }
-BOARD_INTR_CTL_LO = { value = 0x104c, grade = "established" }
-BOARD_INTR_DEST_HI = { value = 0x34, grade = "established" }
-BOARD_INTR_DEST_LO = { value = 0x3c, grade = "established" }
-BOARD_INTR_HEADER = { value = 0x105c, grade = "inferred" }
-BOARD_INTR_VECTOR = { value = 0x1054, grade = "established" }
-BOARD_LEVELS_STRAPS = { value = 0x106c, grade = "established", doc = "offset and loads read from code; FIFO levels in bits 15:0, strap byte in bits 31:24; the hardware name of the register is unknown" }
-BOARD_MASTER_ID_A = { value = 0x4014, grade = "established" }
-BOARD_MASTER_ID_B = { value = 0x4044, grade = "established" }
-BOARD_REQ_TIMEOUT = { value = 0x2c, grade = "established" }
-BOARD_REQ_TIMEOUT_BITS = { value = 0x14, grade = "established" }
-BOARD_REQ_TIMEOUT_MASK = { value = 0xfffff, grade = "established" }
-BOARD_SCAN_ADDR_HI = { value = 0x109c, grade = "established", doc = "label only" }
-BOARD_SCAN_ADDR_LO = { value = 0x10a4, grade = "established", doc = "label only" }
-BOARD_SCAN_CONFIG = { value = 0x108c, grade = "established", doc = "label only" }
-BOARD_SCAN_GO = { value = 0x10ac, grade = "established", doc = "label only" }
-BOARD_SDRAM_CONFIG = { value = 0x1004, grade = "established", doc = "offset and the reset routine stores read from code; the SDRAM-controller role is inferred" }
-BOARD_SHADOW_ADDR_HI = { value = 0x4034, grade = "established" }
-BOARD_SHADOW_ADDR_LO = { value = 0x403c, grade = "established" }
-BOARD_STARTUP_PROBE_POS = { value = 0x201594, grade = "established" }
-BOARD_STARTUP_PROBE_VALUE = { value = 0x3d0046, grade = "established" }
-BOARD_STATS_ADDR_HI = { value = 0x401c, grade = "established" }
-BOARD_STATS_ADDR_LO = { value = 0x4024, grade = "established" }
-BOARD_STATS_CONTROL = { value = 0x402c, grade = "established" }
-BOARD_STATUS0 = { value = 0x1064, grade = "established" }
-BOARD_SWAP_TIMING = { value = 0x10bc, grade = "inferred" }
-BOARD_SWAP_TRIGGER = { value = 0x10b4, grade = "inferred" }
-BOARD_WIDGET_CONTROL = { value = 0x24, grade = "established" }
-BOARD_WIDGET_ID = { value = 0x4, grade = "established" }
-BOARD_WIDGET_STATUS = { value = 0xc, grade = "established" }
-BOARD_XBAR_INTR_CONFIG = { value = 0x5c, grade = "inferred" }
-HOST_FLOW_MODE_OFFSET = { value = 0x40, grade = "established" }
-MASTER_ID_CODE_VALUE = { value = 0x12, grade = "established" }
-PIO_WINDOW_BYTES = { value = 0x401000, grade = "established" }
-REV_TYPE_B_BIAS = { value = 0x8, grade = "established" }
-RGBA12_MIN_MEMORY_MB = { value = 0x80, grade = "established" }
-STATS_CTL_FIXED_BITS = { value = 0x88000000, grade = "established" }
-WIDGET_ID_TYPE_A_FIRST = { value = 0x1, grade = "established" }
-WIDGET_ID_TYPE_A_LAST = { value = 0x3, grade = "established" }
-WIDGET_ID_TYPE_B_FIRST = { value = 0x9, grade = "established" }
-WIDGET_ID_TYPE_B_LAST = { value = 0xf, grade = "established" }
-WIDGET_ID_TYPE_MASK = { value = 0xf, grade = "established" }
-WIDGET_ID_TYPE_SHIFT = { value = 0x1c, grade = "established" }
-WIDGET_MFR = { value = 0x23, grade = "established" }
-WIDGET_PART = { value = 0xc013, grade = "established" }
+BOARD_ABORT = { value = 0x100c, grade = "inferred", doc = "Abort and reset, write only. IRIX writes 0x200 on newer Crossbow revisions, else 0x16d followed by 0" }
+BOARD_BUFFER_B_CLEAR = { value = 0x10cc, grade = "established", doc = "Write: one bit per window id, show buffer A" }
+BOARD_BUFFER_B_SET = { value = 0x10c4, grade = "inferred", doc = "Write: one bit per window id, show buffer B" }
+BOARD_BUFFER_B_STATE = { value = 0x10d4, grade = "inferred", doc = "Read once per retrace: the buffer each window id shows" }
+BOARD_CMD_FIFO_PORT = { value = 0x110000, grade = "established", doc = "Command FIFO, 32 or 64-bit stores at this one address" }
+BOARD_CMD_WINDOW_2 = { value = 0x120000, grade = "inferred", doc = "Second command-word window, used by the OpenGL library only" }
+BOARD_CTX_SAVE_ADDR_HI = { value = 0x4004, grade = "established", doc = "Context-save buffer physical address, bits 47:32" }
+BOARD_CTX_SAVE_ADDR_LO = { value = 0x400c, grade = "established", doc = "Context-save buffer physical address, bits 31:0" }
+BOARD_CTX_SAVE_PORT = { value = 0x118000, grade = "established", doc = "Context-save request, one 64-bit store: (7 << 40) | (slot << 16) | 1" }
+BOARD_DIAG_ADDR_HI = { value = 0x404c, grade = "inferred", doc = "Only ever stored 0 at reset; diagnostic-region role is a reading from position" }
+BOARD_DIAG_ADDR_LO = { value = 0x4054, grade = "inferred", doc = "Only ever stored 0 at reset; low half of BOARD_DIAG_ADDR_HI by position" }
+BOARD_DIAG_MODE = { value = 0x405c, grade = "inferred", doc = "Only ever stored 0 at reset; role unknown" }
+BOARD_DISPLAY_FIFO_PORT = { value = 0x400000, grade = "established", doc = "Display back-end FIFO, 64-bit stores of header and data" }
+BOARD_DISPLAY_ID_POS = { value = 0x23380c, grade = "established", doc = "Read at init; bits 2:0 are the PB&J version" }
+BOARD_DISPLAY_ID_VERSION_MASK = { value = 0x7, grade = "established", doc = "Mask for the version at BOARD_DISPLAY_ID_POS, not an offset" }
+BOARD_ERR_ADDR_HI = { value = 0x14, grade = "established", doc = "Crossbar error address, upper word, read" }
+BOARD_ERR_ADDR_LO = { value = 0x1c, grade = "established", doc = "Crossbar error address, lower word, read" }
+BOARD_ERR_COMMAND = { value = 0x44, grade = "established", doc = "Crossbar error command; the error handler reads it, then stores 0" }
+BOARD_FLAGS = { value = 0x1014, grade = "established", doc = "Interrupt flags, read and write; IRIX writes it only to set flag 9 and to clear flag 11 by read-modify-write" }
+BOARD_FLAG_CLEAR = { value = 0x101c, grade = "inferred", doc = "Write one to clear flags" }
+BOARD_FLAG_INTR_DISABLE = { value = 0x103c, grade = "established", doc = "Write: clear flag interrupt enables" }
+BOARD_FLAG_INTR_ENABLE = { value = 0x1034, grade = "established", doc = "Flag interrupt enable mask, read; writes set bits (that they only set is inferred)" }
+BOARD_FLOW_CLEAR = { value = 0x1084, grade = "established", doc = "Flow-control clear, pulsed 0, 1, 0" }
+BOARD_FLOW_CONFIG = { value = 0x1074, grade = "established", doc = "Flow-control configuration, write; layout FLOW_CONFIG" }
+BOARD_FLOW_OFF = { value = 0x107c, grade = "inferred", doc = "Flow control off: 1 at detach, 0 at attach" }
+BOARD_INTR_CTL_HI = { value = 0x1044, grade = "established", doc = "Destination upper word for flag, DMA, retrace and sync interrupts; layout INTR_CTL_HI" }
+BOARD_INTR_CTL_LO = { value = 0x104c, grade = "established", doc = "Lower 32 address bits of that destination" }
+BOARD_INTR_DEST_HI = { value = 0x34, grade = "established", doc = "Destination of the crossbar error interrupt, upper word: vector, target, address 47:32" }
+BOARD_INTR_DEST_LO = { value = 0x3c, grade = "established", doc = "Destination of the crossbar error interrupt, address 31:0" }
+BOARD_INTR_HEADER = { value = 0x105c, grade = "inferred", doc = "Three INTR_GROUP copies at bits 9:0, 19:10 and 29:20" }
+BOARD_INTR_VECTOR = { value = 0x1054, grade = "established", doc = "Four vectors; layout INTR_VECTOR" }
+BOARD_LEVELS_STRAPS = { value = 0x106c, grade = "established", doc = "Read only: straps in bits 31:24, FIFO levels in bits 15:0 (layout STRAP); the hardware name is unknown" }
+BOARD_MASTER_ID_A = { value = 0x4014, grade = "established", doc = "Write once at reset; layout MASTER_ID" }
+BOARD_MASTER_ID_B = { value = 0x4044, grade = "established", doc = "Write once at reset: id in bits 7:4, bits 16, 15:14 and 3:2 set" }
+BOARD_NIC_CONTROL = { value = 0x10dc, grade = "established", doc = "One-wire control of the board identity part, read and write on Octane hosts: pulse width in bits 19:10, sample offset 9:2, done 1, level 0 (the two field positions are inferred)." }
+BOARD_REQ_TIMEOUT = { value = 0x2c, grade = "established", doc = "Crossbar request timeout; only the Fuel and Tezro PROM diagnostic touches it" }
+BOARD_REQ_TIMEOUT_BITS = { value = 0x14, grade = "established", doc = "Width of BOARD_REQ_TIMEOUT in bits, not an offset" }
+BOARD_REQ_TIMEOUT_MASK = { value = 0xfffff, grade = "established", doc = "Implemented bits of BOARD_REQ_TIMEOUT, not an offset" }
+BOARD_SCAN_ADDR_HI = { value = 0x109c, grade = "established", doc = "PROM label only (SCAN_ADDR_HI); stored 0 at reset" }
+BOARD_SCAN_ADDR_LO = { value = 0x10a4, grade = "established", doc = "PROM label only (SCAN_ADDR_LO); stored 0 at reset" }
+BOARD_SCAN_CONFIG = { value = 0x108c, grade = "established", doc = "PROM label only (SCAN_CONFIG); stored 0 at reset" }
+BOARD_SCAN_GO = { value = 0x10ac, grade = "established", doc = "PROM label only (SCAN_GO); stored 0 at reset" }
+BOARD_SDRAM_CONFIG = { value = 0x1004, grade = "established", doc = "SDRAM configuration, write; layout SDRAM_CFG. The SDRAM-controller role is inferred" }
+BOARD_SHADOW_ADDR_HI = { value = 0x4034, grade = "established", doc = "Host region the board is thought to write (software sync), address bits 47:32" }
+BOARD_SHADOW_ADDR_LO = { value = 0x403c, grade = "established", doc = "The same region, address bits 31:0" }
+BOARD_STARTUP_PROBE_POS = { value = 0x201594, grade = "established", doc = "Read by IRIX before the microcode load" }
+BOARD_STARTUP_PROBE_VALUE = { value = 0x3d0046, grade = "established", doc = "Value IRIX requires there after sending command word 0x00010046, else it skips the load" }
+BOARD_STATS_ADDR_HI = { value = 0x401c, grade = "established", doc = "Statistics region address, bits 47:32" }
+BOARD_STATS_ADDR_LO = { value = 0x4024, grade = "established", doc = "Statistics region address, bits 31:0" }
+BOARD_STATS_CONTROL = { value = 0x402c, grade = "established", doc = "Statistics control, write; layout STATS_CTL" }
+BOARD_STATUS0 = { value = 0x1064, grade = "established", doc = "Status word 0, read only" }
+BOARD_SWAP_TIMING = { value = 0x10bc, grade = "inferred", doc = "Write: one bit per window id, swap-timing select" }
+BOARD_SWAP_TRIGGER = { value = 0x10b4, grade = "inferred", doc = "Write: one bit per window id, request a buffer swap" }
+BOARD_WIDGET_CONTROL = { value = 0x24, grade = "established", doc = "Widget control; layout WIDGET_CONTROL" }
+BOARD_WIDGET_ID = { value = 0x4, grade = "established", doc = "Widget identification, read; layout WIDGET_ID" }
+BOARD_WIDGET_STATUS = { value = 0xc, grade = "established", doc = "Crossbar widget status: bit 8 response time-out, 7 address error, 6 packet format error" }
+BOARD_XBAR_INTR_CONFIG = { value = 0x5c, grade = "inferred", doc = "Crossbar interrupt configuration, write" }
+HOST_FLOW_MODE_OFFSET = { value = 0x40, grade = "established", doc = "Offset in the HEART register block, not in the board window" }
+MASTER_ID_CODE_VALUE = { value = 0x12, grade = "established", doc = "Value of the code field of MASTER_ID" }
+PIO_WINDOW_BYTES = { value = 0x401000, grade = "established", doc = "Bytes of the window the IRIX kernel maps; OpenBSD maps 0x410000" }
+REV_TYPE_B_BIAS = { value = 0x8, grade = "established", doc = "Subtracted from a type B revision nibble" }
+RGBA12_MIN_MEMORY_MB = { value = 0x80, grade = "established", doc = "Board memory, in MB, from which the driver offers 12-bit RGBA" }
+STATS_CTL_FIXED_BITS = { value = 0x88000000, grade = "established", doc = "Bits the driver always sets in STATS_CTL" }
+WIDGET_ID_TYPE_A_FIRST = { value = 0x1, grade = "established", doc = "First revision nibble of type A" }
+WIDGET_ID_TYPE_A_LAST = { value = 0x3, grade = "established", doc = "Last revision nibble of type A" }
+WIDGET_ID_TYPE_B_FIRST = { value = 0x9, grade = "established", doc = "First revision nibble of type B" }
+WIDGET_ID_TYPE_B_LAST = { value = 0xf, grade = "established", doc = "Last revision nibble of type B" }
+WIDGET_ID_TYPE_MASK = { value = 0xf, grade = "established", doc = "Mask of the revision nibble after shifting" }
+WIDGET_ID_TYPE_SHIFT = { value = 0x1c, grade = "established", doc = "Shift of the revision nibble in the word at BOARD_WIDGET_ID" }
+WIDGET_MFR = { value = 0x23, grade = "established", doc = "Crossbar manufacturer number" }
+WIDGET_PART = { value = 0xc013, grade = "established", doc = "Crossbar part number" }

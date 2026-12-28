@@ -1,11 +1,82 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "1d2ef51800c5e2aab4031c7c48fc005d9be51ca8fba99aa901d0072567d86d79",
+ "input_sha256": "5497967db5c742db2c249778fcd17f1426be4f9a5aed18c2f306b4d996a71e9f",
  "schema": "defs-flat/1",
  "source": "devices/board/registers.toml",
  "profile": "public",
  "rows": [
+  {
+   "unit": "board",
+   "kind": "word",
+   "name": "FLOW_CONFIG",
+   "width": 32,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "FLOW_CONFIG.mode",
+   "hi": 24,
+   "lo": 23,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "FLOW_CONFIG.display_enable",
+   "hi": 21,
+   "lo": 21,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "FLOW_CONFIG.dest_id",
+   "hi": 20,
+   "lo": 17,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "FLOW_CONFIG.credit_tnum",
+   "hi": 16,
+   "lo": 12,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "FLOW_CONFIG.bypass",
+   "hi": 11,
+   "lo": 11,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "FLOW_CONFIG.coherent",
+   "hi": 10,
+   "lo": 10,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "FLOW_CONFIG.timeout",
+   "hi": 9,
+   "lo": 0,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
   {
    "unit": "board",
    "kind": "word",
@@ -127,6 +198,50 @@
    "hi": 0,
    "lo": 0,
    "grade": "inferred",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "word",
+   "name": "INTR_VECTOR",
+   "width": 32,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "INTR_VECTOR.sync",
+   "hi": 31,
+   "lo": 24,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "INTR_VECTOR.retrace",
+   "hi": 23,
+   "lo": 16,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "INTR_VECTOR.dma",
+   "hi": 15,
+   "lo": 8,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "field",
+   "name": "INTR_VECTOR.flag",
+   "hi": 7,
+   "lo": 0,
+   "grade": "established",
    "from": "odsy binary analysis of the shipped kernel board routines"
   },
   {
@@ -476,7 +591,7 @@
    "name": "STRAP.command_level",
    "hi": 15,
    "lo": 7,
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped kernel board routines"
   },
   {
@@ -842,6 +957,15 @@
    "kind": "constant",
    "name": "BOARD_MASTER_ID_B",
    "value": 16452,
+   "count": 1,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped kernel board routines"
+  },
+  {
+   "unit": "board",
+   "kind": "constant",
+   "name": "BOARD_NIC_CONTROL",
+   "value": 4316,
    "count": 1,
    "grade": "established",
    "from": "odsy binary analysis of the shipped kernel board routines"

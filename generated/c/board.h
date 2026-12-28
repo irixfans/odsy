@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 1d2ef51800c5e2aab4031c7c48fc005d9be51ca8fba99aa901d0072567d86d79 */
+/* input sha256 5497967db5c742db2c249778fcd17f1426be4f9a5aed18c2f306b4d996a71e9f */
 /* VPro (Odyssey) graphics board: widget identity, board */
 #ifndef ODSY_GEN_H
 #define ODSY_GEN_H
@@ -10,6 +10,41 @@
 #include <stdint.h>
 
 
+/*
+ * Flow-control configuration (0x1074), stored by the kernel and never read
+ * back. Field names are those of the IRIX standalone diagnostic library; what
+ * the board does with them is not shown.
+ */
+/* word FLOW_CONFIG: 32 bits; odsy binary analysis of the shipped kernel board
+ * routines */
+#define ODSY_FLOW_CONFIG_WIDTH                       32 /* established */
+#define ODSY_FLOW_CONFIG_MODE_SHIFT                  23 /* established */
+#define ODSY_FLOW_CONFIG_MODE_MASK                   0x3u
+#define ODSY_FLOW_CONFIG_MODE_INPLACE (ODSY_FLOW_CONFIG_MODE_MASK << ODSY_FLOW_CONFIG_MODE_SHIFT)
+#define ODSY_FLOW_CONFIG_DISPLAY_ENABLE_SHIFT        21 /* established */
+#define ODSY_FLOW_CONFIG_DISPLAY_ENABLE_MASK         0x1u
+#define ODSY_FLOW_CONFIG_DISPLAY_ENABLE_INPLACE (ODSY_FLOW_CONFIG_DISPLAY_ENABLE_MASK << ODSY_FLOW_CONFIG_DISPLAY_ENABLE_SHIFT)
+#define ODSY_FLOW_CONFIG_DEST_ID_SHIFT               17 /* established */
+#define ODSY_FLOW_CONFIG_DEST_ID_MASK                0xfu
+#define ODSY_FLOW_CONFIG_DEST_ID_INPLACE (ODSY_FLOW_CONFIG_DEST_ID_MASK << ODSY_FLOW_CONFIG_DEST_ID_SHIFT)
+#define ODSY_FLOW_CONFIG_CREDIT_TNUM_SHIFT           12 /* established */
+#define ODSY_FLOW_CONFIG_CREDIT_TNUM_MASK            0x1fu
+#define ODSY_FLOW_CONFIG_CREDIT_TNUM_INPLACE (ODSY_FLOW_CONFIG_CREDIT_TNUM_MASK << ODSY_FLOW_CONFIG_CREDIT_TNUM_SHIFT)
+#define ODSY_FLOW_CONFIG_BYPASS_SHIFT                11 /* established */
+#define ODSY_FLOW_CONFIG_BYPASS_MASK                 0x1u
+#define ODSY_FLOW_CONFIG_BYPASS_INPLACE (ODSY_FLOW_CONFIG_BYPASS_MASK << ODSY_FLOW_CONFIG_BYPASS_SHIFT)
+#define ODSY_FLOW_CONFIG_COHERENT_SHIFT              10 /* established */
+#define ODSY_FLOW_CONFIG_COHERENT_MASK               0x1u
+#define ODSY_FLOW_CONFIG_COHERENT_INPLACE (ODSY_FLOW_CONFIG_COHERENT_MASK << ODSY_FLOW_CONFIG_COHERENT_SHIFT)
+#define ODSY_FLOW_CONFIG_TIMEOUT_SHIFT               0 /* established */
+#define ODSY_FLOW_CONFIG_TIMEOUT_MASK                0x3ffu
+#define ODSY_FLOW_CONFIG_TIMEOUT_INPLACE (ODSY_FLOW_CONFIG_TIMEOUT_MASK << ODSY_FLOW_CONFIG_TIMEOUT_SHIFT)
+
+/*
+ * Not a board register: the flow-control mode register of the Octane host chip
+ * (HEART), at HOST_FLOW_MODE_OFFSET from the HEART base. Bit 8 + n enables
+ * processor n, and the two-bit field at 10 + 2n holds n.
+ */
 /* word HOST_FLOW_MODE: 32 bits; odsy binary analysis of the shipped kernel
  * board routines */
 #define ODSY_HOST_FLOW_MODE_WIDTH                    32 /* established */
@@ -67,6 +102,29 @@
 #define ODSY_INTR_GROUP_BARRIER_MASK                 0x1u
 #define ODSY_INTR_GROUP_BARRIER_INPLACE (ODSY_INTR_GROUP_BARRIER_MASK << ODSY_INTR_GROUP_BARRIER_SHIFT)
 
+/*
+ * The four interrupt vectors the kernel stores at BOARD_INTR_VECTOR (0x1054).
+ */
+/* word INTR_VECTOR: 32 bits; odsy binary analysis of the shipped kernel board
+ * routines */
+#define ODSY_INTR_VECTOR_WIDTH                       32 /* established */
+#define ODSY_INTR_VECTOR_SYNC_SHIFT                  24 /* established */
+#define ODSY_INTR_VECTOR_SYNC_MASK                   0xffu
+#define ODSY_INTR_VECTOR_SYNC_INPLACE (ODSY_INTR_VECTOR_SYNC_MASK << ODSY_INTR_VECTOR_SYNC_SHIFT)
+#define ODSY_INTR_VECTOR_RETRACE_SHIFT               16 /* established */
+#define ODSY_INTR_VECTOR_RETRACE_MASK                0xffu
+#define ODSY_INTR_VECTOR_RETRACE_INPLACE (ODSY_INTR_VECTOR_RETRACE_MASK << ODSY_INTR_VECTOR_RETRACE_SHIFT)
+#define ODSY_INTR_VECTOR_DMA_SHIFT                   8 /* established */
+#define ODSY_INTR_VECTOR_DMA_MASK                    0xffu
+#define ODSY_INTR_VECTOR_DMA_INPLACE (ODSY_INTR_VECTOR_DMA_MASK << ODSY_INTR_VECTOR_DMA_SHIFT)
+#define ODSY_INTR_VECTOR_FLAG_SHIFT                  0 /* established */
+#define ODSY_INTR_VECTOR_FLAG_MASK                   0xffu
+#define ODSY_INTR_VECTOR_FLAG_INPLACE (ODSY_INTR_VECTOR_FLAG_MASK << ODSY_INTR_VECTOR_FLAG_SHIFT)
+
+/*
+ * The word board reset stores at BOARD_MASTER_ID_A (0x4014). BOARD_MASTER_ID_B
+ * (0x4044) has another layout, with the id in bits 7:4.
+ */
 /* word MASTER_ID: 32 bits; odsy binary analysis of the shipped kernel board
  * routines */
 #define ODSY_MASTER_ID_WIDTH                         32 /* established */
@@ -83,6 +141,11 @@
 #define ODSY_MASTER_ID_CODE_MASK                     0xffffu
 #define ODSY_MASTER_ID_CODE_INPLACE (ODSY_MASTER_ID_CODE_MASK << ODSY_MASTER_ID_CODE_SHIFT)
 
+/*
+ * SDRAM configuration (0x1004). Reset stores the host widget id and the strap's
+ * size, bank and latency codes, pulses the reset bit and sets the enable bit
+ * last.
+ */
 /* word SDRAM_CFG: 32 bits; odsy binary analysis of the shipped kernel board
  * routines */
 #define ODSY_SDRAM_CFG_WIDTH                         32 /* inferred */
@@ -112,6 +175,10 @@
 #define ODSY_SDRAM_CFG_CAS_CAS3                      0 /* established */
 #define ODSY_SDRAM_CFG_CAS_CAS2                      1 /* established */
 
+/*
+ * Statistics control (0x402c), built from a user argument by the
+ * performance-statistics ioctl. Reset stores 0.
+ */
 /* word STATS_CTL: 32 bits; odsy binary analysis of the shipped kernel board
  * routines */
 #define ODSY_STATS_CTL_WIDTH                         32 /* established */
@@ -137,6 +204,11 @@
 #define ODSY_STATS_CTL_SIZE_EXP_MASK                 0xfu
 #define ODSY_STATS_CTL_SIZE_EXP_INPLACE (ODSY_STATS_CTL_SIZE_EXP_MASK << ODSY_STATS_CTL_SIZE_EXP_SHIFT)
 
+/*
+ * The levels and straps word read at BOARD_LEVELS_STRAPS (0x106c). The two
+ * level fields count doublewords waiting in the display FIFO and in the front
+ * end's input FIFO.
+ */
 /* word STRAP: 32 bits; odsy binary analysis of the shipped kernel board
  * routines */
 #define ODSY_STRAP_WIDTH                             32 /* inferred */
@@ -160,13 +232,17 @@
 #define ODSY_STRAP_BOARD_REV_SHIFT                   24 /* established */
 #define ODSY_STRAP_BOARD_REV_MASK                    0xfu
 #define ODSY_STRAP_BOARD_REV_INPLACE (ODSY_STRAP_BOARD_REV_MASK << ODSY_STRAP_BOARD_REV_SHIFT)
-#define ODSY_STRAP_COMMAND_LEVEL_SHIFT               7 /* inferred */
+#define ODSY_STRAP_COMMAND_LEVEL_SHIFT               7 /* established */
 #define ODSY_STRAP_COMMAND_LEVEL_MASK                0x1ffu
 #define ODSY_STRAP_COMMAND_LEVEL_INPLACE (ODSY_STRAP_COMMAND_LEVEL_MASK << ODSY_STRAP_COMMAND_LEVEL_SHIFT)
 #define ODSY_STRAP_DISPLAY_LEVEL_SHIFT               0 /* established */
 #define ODSY_STRAP_DISPLAY_LEVEL_MASK                0x7fu
 #define ODSY_STRAP_DISPLAY_LEVEL_INPLACE (ODSY_STRAP_DISPLAY_LEVEL_MASK << ODSY_STRAP_DISPLAY_LEVEL_SHIFT)
 
+/*
+ * Widget control (0x24). The link reset clears it, so the driver restores it
+ * with the widget number in bits 3:0.
+ */
 /* word WIDGET_CONTROL: 32 bits; odsy binary analysis of the shipped kernel
  * board routines */
 #define ODSY_WIDGET_CONTROL_WIDTH                    32 /* established */
@@ -177,6 +253,10 @@
 #define ODSY_WIDGET_CONTROL_BIG_ENDIAN_MASK          0x1u
 #define ODSY_WIDGET_CONTROL_BIG_ENDIAN_INPLACE (ODSY_WIDGET_CONTROL_BIG_ENDIAN_MASK << ODSY_WIDGET_CONTROL_BIG_ENDIAN_SHIFT)
 
+/*
+ * Widget identification (0x4). Bits 31:28 are the revision type; part 0xc013
+ * and manufacturer 0x23 follow the crossbar layout.
+ */
 /* word WIDGET_ID: 32 bits; odsy binary analysis of the shipped kernel board
  * routines */
 #define ODSY_WIDGET_ID_WIDTH                         32 /* inferred */
@@ -221,6 +301,7 @@
 #define ODSY_BOARD_LEVELS_STRAPS                     0x106cu /* established */
 #define ODSY_BOARD_MASTER_ID_A                       0x4014u /* established */
 #define ODSY_BOARD_MASTER_ID_B                       0x4044u /* established */
+#define ODSY_BOARD_NIC_CONTROL                       0x10dcu /* established */
 #define ODSY_BOARD_REQ_TIMEOUT                       0x2cu /* established */
 #define ODSY_BOARD_REQ_TIMEOUT_BITS                  0x14u /* established */
 #define ODSY_BOARD_REQ_TIMEOUT_MASK                  0xfffffu /* established */

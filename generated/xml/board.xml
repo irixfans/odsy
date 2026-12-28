@@ -2,9 +2,9 @@
 <!-- generated from devices/board/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 1d2ef51800c5e2aab4031c7c48fc005d9be51ca8fba99aa901d0072567d86d79 -->
+<!-- input sha256 5497967db5c742db2c249778fcd17f1426be4f9a5aed18c2f306b4d996a71e9f -->
 <genxml unit="board" prefix="ODSY" title="VPro (Odyssey) graphics board: widget identity, board" from="odsy binary analysis of the shipped kernel board routines">
-  <doc>Board identity on the crossbar, the register positions of the board window, and the identity, strap and memory-configuration words.</doc>
+  <doc>Offsets and word layouts for the VPro (Odyssey, BUZZ, V6, V8, V10, V12) board window: crossbar widget header, straps, SDRAM configuration, interrupts, flow control, FIFO ports and context save. Constants named BOARD_* are offsets from the start of the window unless the description says otherwise. How each is used is in [board-registers.md](board-registers.md); the checklist and cold read are on the [board page](README.md); the bits of the flags word (0x1014) and status word 0 (0x1064) are the FLAGS_ and STATUS0_ macros of the hand-written [BUZZ](../buzz/README.md) header. Most BUZZ internal registers are not listed because no shipped code names them.</doc>
   <enum name="sdram_cfg_size">
     <value name="mb32" value="0" grade="established"/>
     <value name="mb64" value="1" grade="established"/>
@@ -32,7 +32,24 @@
     <value name="cas3" value="0" grade="established"/>
     <value name="cas2" value="1" grade="established"/>
   </enum>
+  <struct name="FLOW_CONFIG" size="4" grade="established" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>Flow-control configuration (0x1074), stored by the kernel and never read back. Field names are those of the IRIX standalone diagnostic library; what the board does with them is not shown.</doc>
+    <field name="mode" start="23" size="2" type="uint" grade="established"/>
+    <field name="display_enable" start="21" size="1" type="uint" grade="established"/>
+    <field name="dest_id" start="17" size="4" type="uint" grade="established"/>
+    <field name="credit_tnum" start="12" size="5" type="uint" grade="established"/>
+    <field name="bypass" start="11" size="1" type="uint" grade="established"/>
+    <field name="coherent" start="10" size="1" type="uint" grade="established"/>
+    <field name="timeout" start="0" size="10" type="uint" grade="established"/>
+    <test value="0x9180c8" kind="example">
+      <expect field="mode" value="1"/>
+      <expect field="dest_id" value="8"/>
+      <expect field="credit_tnum" value="24"/>
+      <expect field="timeout" value="200"/>
+    </test>
+  </struct>
   <struct name="HOST_FLOW_MODE" size="4" grade="established" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>Not a board register: the flow-control mode register of the Octane host chip (HEART), at HOST_FLOW_MODE_OFFSET from the HEART base. Bit 8 + n enables processor n, and the two-bit field at 10 + 2n holds n.</doc>
     <field name="owner_cpu1" start="12" size="2" type="uint" grade="established"/>
     <field name="owner_cpu0" start="10" size="2" type="uint" grade="established"/>
     <field name="attach_cpu1" start="9" size="1" type="uint" grade="established"/>
@@ -68,7 +85,21 @@
       <expect field="target" value="5"/>
     </test>
   </struct>
+  <struct name="INTR_VECTOR" size="4" grade="established" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>The four interrupt vectors the kernel stores at BOARD_INTR_VECTOR (0x1054).</doc>
+    <field name="sync" start="24" size="8" type="uint" grade="established"/>
+    <field name="retrace" start="16" size="8" type="uint" grade="established"/>
+    <field name="dma" start="8" size="8" type="uint" grade="established"/>
+    <field name="flag" start="0" size="8" type="uint" grade="established"/>
+    <test value="0x4030201" kind="example">
+      <expect field="flag" value="1"/>
+      <expect field="dma" value="2"/>
+      <expect field="retrace" value="3"/>
+      <expect field="sync" value="4"/>
+    </test>
+  </struct>
   <struct name="MASTER_ID" size="4" grade="established" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>The word board reset stores at BOARD_MASTER_ID_A (0x4014). BOARD_MASTER_ID_B (0x4044) has another layout, with the id in bits 7:4.</doc>
     <field name="bit24" start="24" size="1" type="uint" grade="established"/>
     <field name="master" start="20" size="4" type="uint" grade="established"/>
     <field name="bit18" start="18" size="1" type="uint" grade="established"/>
@@ -81,6 +112,7 @@
     </test>
   </struct>
   <struct name="SDRAM_CFG" size="4" grade="inferred" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>SDRAM configuration (0x1004). Reset stores the host widget id and the strap's size, bank and latency codes, pulses the reset bit and sets the enable bit last.</doc>
     <field name="host_id" start="19" size="4" type="uint" grade="established"/>
     <field name="enable" start="8" size="1" type="uint" grade="inferred"/>
     <field name="reset" start="5" size="1" type="uint" grade="inferred"/>
@@ -89,6 +121,7 @@
     <field name="cas" start="1" size="1" type="sdram_cfg_cas" grade="established"/>
   </struct>
   <struct name="STATS_CTL" size="4" grade="established" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>Statistics control (0x402c), built from a user argument by the performance-statistics ioctl. Reset stores 0.</doc>
     <field name="fixed_top" start="31" size="1" type="uint" grade="established"/>
     <field name="fixed_mid" start="27" size="1" type="uint" grade="established"/>
     <field name="select" start="8" size="3" type="uint" grade="established"/>
@@ -102,11 +135,12 @@
     </test>
   </struct>
   <struct name="STRAP" size="4" grade="inferred" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>The levels and straps word read at BOARD_LEVELS_STRAPS (0x106c). The two level fields count doublewords waiting in the display FIFO and in the front end's input FIFO.</doc>
     <field name="sdram_size" start="30" size="2" type="strap_sdram_size" grade="established"/>
     <field name="banks" start="29" size="1" type="strap_banks" grade="established"/>
     <field name="cas" start="28" size="1" type="strap_cas" grade="established"/>
     <field name="board_rev" start="24" size="4" type="uint" grade="established"/>
-    <field name="command_level" start="7" size="9" type="uint" grade="inferred"/>
+    <field name="command_level" start="7" size="9" type="uint" grade="established"/>
     <field name="display_level" start="0" size="7" type="uint" grade="established"/>
     <test value="0xa1000000" kind="example">
       <expect field="sdram_size" value="2"/>
@@ -116,6 +150,7 @@
     </test>
   </struct>
   <struct name="WIDGET_CONTROL" size="4" grade="established" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>Widget control (0x24). The link reset clears it, so the driver restores it with the widget number in bits 3:0.</doc>
     <field name="credit" start="12" size="4" type="uint" grade="established"/>
     <field name="big_endian" start="9" size="1" type="uint" grade="established"/>
     <test value="0x4200" kind="vector">
@@ -124,6 +159,7 @@
     </test>
   </struct>
   <struct name="WIDGET_ID" size="4" grade="inferred" from="odsy binary analysis of the shipped kernel board routines">
+    <doc>Widget identification (0x4). Bits 31:28 are the revision type; part 0xc013 and manufacturer 0x23 follow the crossbar layout.</doc>
     <field name="variant" start="31" size="1" type="uint" grade="inferred"/>
     <field name="revision" start="28" size="3" type="uint" grade="inferred"/>
     <test value="0xa0000000" kind="example">
@@ -165,6 +201,7 @@
   <constant name="BOARD_LEVELS_STRAPS" value="0x106c" grade="established"/>
   <constant name="BOARD_MASTER_ID_A" value="0x4014" grade="established"/>
   <constant name="BOARD_MASTER_ID_B" value="0x4044" grade="established"/>
+  <constant name="BOARD_NIC_CONTROL" value="0x10dc" grade="established"/>
   <constant name="BOARD_REQ_TIMEOUT" value="0x2c" grade="established"/>
   <constant name="BOARD_REQ_TIMEOUT_BITS" value="0x14" grade="established"/>
   <constant name="BOARD_REQ_TIMEOUT_MASK" value="0xfffff" grade="established"/>

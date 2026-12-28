@@ -1,13 +1,87 @@
 // @generated from devices/board/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 1d2ef51800c5e2aab4031c7c48fc005d9be51ca8fba99aa901d0072567d86d79
+// input sha256 5497967db5c742db2c249778fcd17f1426be4f9a5aed18c2f306b4d996a71e9f
 // VPro (Odyssey) graphics board: widget identity, board
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-/// (established)
+/// Flow-control configuration (0x1074), stored by the kernel and never read back. Field names are those of the IRIX standalone diagnostic library; what t (established)
+pub mod flow_config {
+    pub const WIDTH: u32 = 32;
+    pub mod mode { // bits 24:23, established
+        pub const SHIFT: u32 = 23;
+        pub const MASK: u32 = 0x3;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod display_enable { // bits 21:21, established
+        pub const SHIFT: u32 = 21;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod dest_id { // bits 20:17, established
+        pub const SHIFT: u32 = 17;
+        pub const MASK: u32 = 0xf;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod credit_tnum { // bits 16:12, established
+        pub const SHIFT: u32 = 12;
+        pub const MASK: u32 = 0x1f;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod bypass { // bits 11:11, established
+        pub const SHIFT: u32 = 11;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod coherent { // bits 10:10, established
+        pub const SHIFT: u32 = 10;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod timeout { // bits 9:0, established
+        pub const SHIFT: u32 = 0;
+        pub const MASK: u32 = 0x3ff;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+}
+/// Not a board register: the flow-control mode register of the Octane host chip (HEART), at HOST_FLOW_MODE_OFFSET from the HEART base. Bit 8 + n enables  (established)
 pub mod host_flow_mode {
     pub const WIDTH: u32 = 32;
     pub mod owner_cpu1 { // bits 13:12, established
@@ -129,7 +203,51 @@ pub mod intr_group {
         }
     }
 }
-/// (established)
+/// The four interrupt vectors the kernel stores at BOARD_INTR_VECTOR (0x1054). (established)
+pub mod intr_vector {
+    pub const WIDTH: u32 = 32;
+    pub mod sync { // bits 31:24, established
+        pub const SHIFT: u32 = 24;
+        pub const MASK: u32 = 0xff;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod retrace { // bits 23:16, established
+        pub const SHIFT: u32 = 16;
+        pub const MASK: u32 = 0xff;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod dma { // bits 15:8, established
+        pub const SHIFT: u32 = 8;
+        pub const MASK: u32 = 0xff;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod flag { // bits 7:0, established
+        pub const SHIFT: u32 = 0;
+        pub const MASK: u32 = 0xff;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+}
+/// The word board reset stores at BOARD_MASTER_ID_A (0x4014). BOARD_MASTER_ID_B (0x4044) has another layout, with the id in bits 7:4. (established)
 pub mod master_id {
     pub const WIDTH: u32 = 32;
     pub mod bit24 { // bits 24:24, established
@@ -173,7 +291,7 @@ pub mod master_id {
         }
     }
 }
-/// (inferred)
+/// SDRAM configuration (0x1004). Reset stores the host widget id and the strap's size, bank and latency codes, pulses the reset bit and sets the enable b (inferred)
 pub mod sdram_cfg {
     pub const WIDTH: u32 = 32;
     pub mod host_id { // bits 22:19, established
@@ -313,7 +431,7 @@ pub mod sdram_cfg {
         }
     }
 }
-/// (established)
+/// Statistics control (0x402c), built from a user argument by the performance-statistics ioctl. Reset stores 0. (established)
 pub mod stats_ctl {
     pub const WIDTH: u32 = 32;
     pub mod fixed_top { // bits 31:31, established
@@ -387,7 +505,7 @@ pub mod stats_ctl {
         }
     }
 }
-/// (inferred)
+/// The levels and straps word read at BOARD_LEVELS_STRAPS (0x106c). The two level fields count doublewords waiting in the display FIFO and in the front e (inferred)
 pub mod strap {
     pub const WIDTH: u32 = 32;
     pub mod sdram_size { // bits 31:30, established
@@ -510,7 +628,7 @@ pub mod strap {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod command_level { // bits 15:7, inferred
+    pub mod command_level { // bits 15:7, established
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1ff;
         pub const fn get(v: u32) -> u32 {
@@ -531,7 +649,7 @@ pub mod strap {
         }
     }
 }
-/// (established)
+/// Widget control (0x24). The link reset clears it, so the driver restores it with the widget number in bits 3:0. (established)
 pub mod widget_control {
     pub const WIDTH: u32 = 32;
     pub mod credit { // bits 15:12, established
@@ -555,7 +673,7 @@ pub mod widget_control {
         }
     }
 }
-/// (inferred)
+/// Widget identification (0x4). Bits 31:28 are the revision type; part 0xc013 and manufacturer 0x23 follow the crossbar layout. (inferred)
 pub mod widget_id {
     pub const WIDTH: u32 = 32;
     pub mod variant { // bits 31:31, inferred
@@ -613,6 +731,7 @@ pub const BOARD_INTR_VECTOR: u32 = 0x1054; // established
 pub const BOARD_LEVELS_STRAPS: u32 = 0x106c; // established
 pub const BOARD_MASTER_ID_A: u32 = 0x4014; // established
 pub const BOARD_MASTER_ID_B: u32 = 0x4044; // established
+pub const BOARD_NIC_CONTROL: u32 = 0x10dc; // established
 pub const BOARD_REQ_TIMEOUT: u32 = 0x2c; // established
 pub const BOARD_REQ_TIMEOUT_BITS: u32 = 0x14; // established
 pub const BOARD_REQ_TIMEOUT_MASK: u32 = 0xfffff; // established
