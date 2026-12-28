@@ -1,7 +1,7 @@
 // @generated from devices/display/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 8ac6543e28bbd71599a841c4505ead90eb9e8e0d178d65efbcdcf8f58d7559ff
+// input sha256 3d76834f172bdaabe076606efa126423e3a5b317a88b3a60d1aa5cf3bbab488b
 // VPro (Odyssey) display registers (publish-safe subset)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -163,7 +163,7 @@ pub mod vtg_ctl {
         }
     }
 }
-/// Timing generator initial-state word. The driver reads it back once at start-up as its shadow and clears bit 5 of the shadow to blank the screen. The l (established)
+/// Timing generator initial-state word, one bit per timing signal in the numbering of [the signal table](README.md#which-signal-a-line-table-low-byte-bit (established)
 pub mod vtg_init_state {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2482;
@@ -178,7 +178,7 @@ pub mod vtg_init_state {
         }
     }
 }
-/// Timing generator channel-enable word. Blanking clears the three bits of mask 0x23 (bits 5, 1 and 0) in the driver's shadow of it and unblanking sets t (established)
+/// Timing generator signal-enable word, one bit per timing signal; bits 0 to 20 are the 21 signals of [the signal table](README.md#which-signal-a-line-ta (established)
 pub mod vtg_chan_en {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2483;
@@ -249,7 +249,7 @@ pub mod cursor_pos {
 pub mod cursor_ctl {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2581;
-    pub mod toggle { // bits 5:5, unknown
+    pub mod toggle { // bits 5:5, inferred
         pub const SHIFT: u32 = 5;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -259,7 +259,7 @@ pub mod cursor_ctl {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod dual_head { // bits 4:4, unknown
+    pub mod dual_head { // bits 4:4, inferred
         pub const SHIFT: u32 = 4;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -279,7 +279,7 @@ pub mod cursor_ctl {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod crosshair { // bits 2:2, unknown
+    pub mod crosshair { // bits 2:2, inferred
         pub const SHIFT: u32 = 2;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -378,7 +378,7 @@ pub mod datapath_ctl {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod bit6 { // bits 6:6, unknown
+    pub mod bit6 { // bits 6:6, inferred
         pub const SHIFT: u32 = 6;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -424,7 +424,7 @@ pub mod dac_data {
         }
     }
 }
-/// Written once per timing load from a word of the timing structure that sits next to the DAC and data-path words. What it controls is unknown. (established)
+/// Written once per timing load from a word of the timing structure that the format files call their SM control; the field diagnostic's analog-output tes (established)
 pub mod aux_ctl {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2680;
@@ -574,7 +574,7 @@ pub mod gen_pattern_hi_hi {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x27c3;
 }
-/// Genlock low-going sync pattern, low bits; same scan-type grouping as the high-going pattern, values in the display notes. (established)
+/// Genlock low-going sync pattern, low bits; same scan-type grouping as the high-going pattern, values in the same genlock table. (established)
 pub mod gen_pattern_lo_lo {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x27c4;
@@ -784,7 +784,7 @@ pub mod gen_clocking {
         }
     }
 }
-/// Genlock control. The timing load writes the structure's word here after enabling the genlock interrupt source, and the genlock handler continues only  (established)
+/// Genlock control. A change of lock raises the flags interrupt ([genlock interrupt](video-sync-hooks.md)). The timing load writes the structure's word h (established)
 pub mod genlock_ctl {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x27cc;
@@ -997,12 +997,12 @@ pub mod mode_table {
         }
     }
 }
-/// Colour-map unit configuration. Start-up writes 0; the timing load stores a flag bit of the timing load, the same flag it stores to the second scan con (inferred)
+/// Colour-map unit configuration (the name is inferred from its position after the mode table). Start-up writes 0; the timing load stores the format's fi (inferred)
 pub mod cmap_unit_ctl {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2929;
 }
-/// Red, green and blue overrides of the colour-map unit, in that order. Start-up writes 0 to each. (inferred)
+/// Three words start-up zeroes. That they are the colour-map unit's red, green and blue overrides is inferred from store order alone; a published registe (inferred)
 pub mod cmap_override {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x292a;

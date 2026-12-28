@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 8ac6543e28bbd71599a841c4505ead90eb9e8e0d178d65efbcdcf8f58d7559ff */
+/* input sha256 3d76834f172bdaabe076606efa126423e3a5b317a88b3a60d1aa5cf3bbab488b */
 /* VPro (Odyssey) display registers (publish-safe subset) */
 #ifndef DISPLAY_GEN_H
 #define DISPLAY_GEN_H
@@ -18,7 +18,8 @@
  * diagnostic reference steps the red, green and blue index to 8191 and
  * calls that the maximum size, and the line table begins where the map
  * ends. No X visual declares more than 4096 entries. Bits 31:30 are never
- * set by any shipped writer. The driver waits for the display FIFO to
+ * set by any shipped writer; a read-back of an entry written with them set
+ * would show whether they exist. The driver waits for the display FIFO to
  * drain before a textport write; the X server path loads runs of entries
  * as multi-word FIFO packets of the retrace-synchronised kind.
  */
@@ -44,13 +45,16 @@
  * Video timing line table, up to 2048 16-bit entries, two per word with
  * the even entry in the low half. A line type is a run of entries ending
  * at the first entry with bit 15 set. Bits 14:8 of a timed entry are a
- * duration in pixel clocks; an entry that follows a timed entry whose
- * low-byte bit 7 is clear is an event and takes no time. With that rule
+ * duration in pixel clocks. Bit 7 of a timed entry's low byte is clear
+ * when an event entry follows it; the event takes no time. With that rule
  * every line type of the 71 shipped formats sums to its line total. Bits
- * 6:0 of a timed entry's low byte are the levels of seven timing-generator
- * outputs (vertical interrupt, swap-ready lock, end of line, host-interface
- * vertical update, monitor blank, end of field, source request) and bit 7
- * is the event-follows flag; what an event entry does is unknown. The
+ * 6:0 of a timed entry's low byte are the levels of timing signals 14 to
+ * 20 and an event entry holds the other fourteen, signals 0 to 6 in bits
+ * 6:0 and 7 to 13 in bits 14:8, which apply from the start of the timed
+ * entry before it. The signals are numbered and named in [the signal
+ * table](README.md#which-signal-a-line-table-low-byte-bit-drives); what
+ * the board does with each is unknown, and a capture of the video and
+ * sync outputs while one table bit is changed would settle it. The
  * loader zeroes the whole table (1024 words) before it sends a new one.
  */
 /* line_table: w32, space display_regs, reset unknown; odsy binary analysis of
@@ -101,7 +105,9 @@
  * Video timing generator control word. The loader writes 1 after the
  * clock is programmed, which holds the generator in reset while the tables
  * load, then the timing structure's control word (with 0x42 ORed in for an
- * external-sync timing). The genlock handler clears and sets bit 1 here as
+ * external-sync timing). The structure's word is 0x1f0 in all 71 shipped
+ * formats; the format rules put a frame-reset delay in bits 21:9, zero
+ * there (inferred). The genlock handler clears and sets bit 1 here as
  * the lock state changes (set while locked, inferred from the handler's
  * two branches).
  */
@@ -113,10 +119,12 @@
 #define DISPLAY_VTG_CTL_LOCKED_INPLACE (DISPLAY_VTG_CTL_LOCKED_MASK << DISPLAY_VTG_CTL_LOCKED_SHIFT)
 
 /*
- * Timing generator initial-state word. The driver reads it back once at
- * start-up as its shadow and clears bit 5 of the shadow to blank the
- * screen. The loader writes the timing structure's initial-state word
- * here.
+ * Timing generator initial-state word, one bit per timing signal in the
+ * numbering of [the signal
+ * table](README.md#which-signal-a-line-table-low-byte-bit-drives).
+ * The driver reads it back once at start-up as its shadow and clears bit 5,
+ * the DAC composite blank, to blank the screen. The loader writes the
+ * timing structure's initial-state word here.
  */
 /* vtg_init_state: rw32, space display_regs, reset unknown; odsy binary analysis
  * of the shipped display driver */
@@ -126,11 +134,14 @@
 #define DISPLAY_VTG_INIT_STATE_BLANK_GATE_INPLACE (DISPLAY_VTG_INIT_STATE_BLANK_GATE_MASK << DISPLAY_VTG_INIT_STATE_BLANK_GATE_SHIFT)
 
 /*
- * Timing generator channel-enable word. Blanking clears the three bits of
- * mask 0x23 (bits 5, 1 and 0) in the driver's shadow of it and unblanking
+ * Timing generator signal-enable word, one bit per timing signal; bits 0
+ * to 20 are the 21 signals of [the signal
+ * table](README.md#which-signal-a-line-table-low-byte-bit-drives).
+ * Blanking clears bits 5, 1 and 0 (DAC composite blank, monitor vertical
+ * sync and monitor horizontal sync) in the driver's shadow and unblanking
  * sets them again; the timing load writes the structure's word with the
- * driver's own bit 5 kept. The names are ours: what each bit gates is
- * unknown.
+ * driver's own bit 5 kept. The built-in timing enables every signal but
+ * number 6.
  */
 /* vtg_chan_en: rw32, space display_regs, reset unknown; odsy binary analysis of
  * the shipped display driver */
@@ -148,7 +159,9 @@
 /*
  * Cursor image block A, 128 words. A 32 by 32 cursor at 4 bits a pixel is
  * 512 bytes, which is this block. Each pixel indexes the cursor colour
- * table; index 15 has no entry and what it shows is unknown. Pixel i of a
+ * table; index 15 has no entry, and what it shows is unknown until a test
+ * glyph is displayed on a board. A value k from 1 to 14 shows colour word k
+ * and 0 shows word 0 where block B makes it visible (inferred). Pixel i of a
  * row, from the left, is nibble i mod 8 of word i div 8, from bit 0; a
  * hex dump of the words looks mirrored. The shipped driver names this
  * block the glyph plane and block B the alpha plane.
@@ -164,8 +177,10 @@
  * and y minus the hotspot y in the low half (read as signed 16-bit values:
  * inferred). The kernel sends it as a
  * display-FIFO record of type 3 when bit 2 of the cursor control word is
- * clear and type 7 when it is set (display.md, cursor). Whether a type 7
- * update takes effect at once or at the next frame is unknown.
+ * clear and type 7 when it is set ([cursor
+ * requests](README.md#kernel-cursor-request)).
+ * Whether a type 7 update takes effect at once or at the next frame is
+ * unknown; a capture of a cursor moved in mid-frame would settle it.
  */
 /* cursor_pos: w32, space display_regs, reset unknown; odsy binary analysis of
  * the shipped display driver */
@@ -208,20 +223,22 @@
  * before each send), and the only bit 1 the code sets is in its own mirror of
  * the word after a send. So bit 0 is the enable
  * (inferred) and bit 1 is set by the firmware textport alone (meaning unknown).
+ * The unknown bits would be settled by a published description of the word, or
+ * by video output with each bit set alone.
  */
 /* cursor_ctl: w32, space display_regs, reset unknown; odsy binary analysis of
  * the shipped display driver */
 #define DISPLAY_CURSOR_CTL_OFFSET                    0x2581u /* established */
-#define DISPLAY_CURSOR_CTL_TOGGLE_SHIFT              5 /* unknown */
+#define DISPLAY_CURSOR_CTL_TOGGLE_SHIFT              5 /* inferred */
 #define DISPLAY_CURSOR_CTL_TOGGLE_MASK               0x1u
 #define DISPLAY_CURSOR_CTL_TOGGLE_INPLACE (DISPLAY_CURSOR_CTL_TOGGLE_MASK << DISPLAY_CURSOR_CTL_TOGGLE_SHIFT)
-#define DISPLAY_CURSOR_CTL_DUAL_HEAD_SHIFT           4 /* unknown */
+#define DISPLAY_CURSOR_CTL_DUAL_HEAD_SHIFT           4 /* inferred */
 #define DISPLAY_CURSOR_CTL_DUAL_HEAD_MASK            0x1u
 #define DISPLAY_CURSOR_CTL_DUAL_HEAD_INPLACE (DISPLAY_CURSOR_CTL_DUAL_HEAD_MASK << DISPLAY_CURSOR_CTL_DUAL_HEAD_SHIFT)
 #define DISPLAY_CURSOR_CTL_FIELD_SEQ_SHIFT           3 /* unknown */
 #define DISPLAY_CURSOR_CTL_FIELD_SEQ_MASK            0x1u
 #define DISPLAY_CURSOR_CTL_FIELD_SEQ_INPLACE (DISPLAY_CURSOR_CTL_FIELD_SEQ_MASK << DISPLAY_CURSOR_CTL_FIELD_SEQ_SHIFT)
-#define DISPLAY_CURSOR_CTL_CROSSHAIR_SHIFT           2 /* unknown */
+#define DISPLAY_CURSOR_CTL_CROSSHAIR_SHIFT           2 /* inferred */
 #define DISPLAY_CURSOR_CTL_CROSSHAIR_MASK            0x1u
 #define DISPLAY_CURSOR_CTL_CROSSHAIR_INPLACE (DISPLAY_CURSOR_CTL_CROSSHAIR_MASK << DISPLAY_CURSOR_CTL_CROSSHAIR_SHIFT)
 #define DISPLAY_CURSOR_CTL_BIT1_SHIFT                1 /* unknown */
@@ -234,7 +251,8 @@
 /*
  * Cursor colour table, 15 words for pixel values 0 to 14, in the colour-
  * map entry format. Software shifts an 8-bit value into the top eight bits
- * of each 10-bit field, leaving the low two bits zero.
+ * of each 10-bit field, leaving the low two bits zero. No shipped writer
+ * sets bits 31:30.
  */
 /* cursor_colors: w32, space display_regs, reset unknown; odsy binary analysis
  * of the shipped display driver */
@@ -258,7 +276,8 @@
  * Cursor image block B, 64 words: 2 bits a pixel, the alpha plane that
  * decides where the cursor shows. Alpha 3 is an opaque cursor pixel and 0
  * transparent (inferred from the one shipped arrow image). Alpha 1 and 2
- * have no known fixed meaning.
+ * have no known meaning; a test cursor using them on a board would settle
+ * it. A row is two words, sixteen pixels each, the leftmost in bits 1:0.
  */
 /* cursor_image_b: w32, space display_regs, reset unknown; odsy binary analysis
  * of the shipped display driver */
@@ -270,7 +289,10 @@
  * Data-path control of the display chip. The timing load writes the
  * structure's word here and sets bit 7 when bit 6 of that word is set. The
  * blanking routine reads it back. The role is inferred from the order of
- * the driver's stores; bit meanings beyond the two named are unknown.
+ * the driver's stores; the word is the format file's data-path control. Bit
+ * 6 is set in exactly the six stereo formats (stereo enable, inferred). Bit
+ * meanings are unknown; a published display-chip register list would settle
+ * them.
  */
 /* datapath_ctl: rw32, space display_regs, reset unknown; odsy binary analysis
  * of the shipped display driver */
@@ -278,7 +300,7 @@
 #define DISPLAY_DATAPATH_CTL_BIT7_SHIFT              7 /* unknown */
 #define DISPLAY_DATAPATH_CTL_BIT7_MASK               0x1u
 #define DISPLAY_DATAPATH_CTL_BIT7_INPLACE (DISPLAY_DATAPATH_CTL_BIT7_MASK << DISPLAY_DATAPATH_CTL_BIT7_SHIFT)
-#define DISPLAY_DATAPATH_CTL_BIT6_SHIFT              6 /* unknown */
+#define DISPLAY_DATAPATH_CTL_BIT6_SHIFT              6 /* inferred */
 #define DISPLAY_DATAPATH_CTL_BIT6_MASK               0x1u
 #define DISPLAY_DATAPATH_CTL_BIT6_INPLACE (DISPLAY_DATAPATH_CTL_BIT6_MASK << DISPLAY_DATAPATH_CTL_BIT6_SHIFT)
 
@@ -287,7 +309,9 @@
  * diagnostic's analog-output test writes it with a monitor attached, then
  * reads the three comparator bits of the DAC control register: a channel at
  * full scale reads 0 and a channel at zero reads 1, whatever the other two
- * carry. Reading as the DAC's input is inferred from that test.
+ * carry. Reading as the DAC's input is inferred from that test. Where the
+ * comparators switch between those two inputs is unknown; intermediate
+ * inputs on a board would settle it.
  */
 /* dac_data: w32, space display_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
@@ -303,8 +327,10 @@
 #define DISPLAY_DAC_DATA_R_INPLACE (DISPLAY_DAC_DATA_R_MASK << DISPLAY_DAC_DATA_R_SHIFT)
 
 /*
- * Written once per timing load from a word of the timing structure that
- * sits next to the DAC and data-path words. What it controls is unknown.
+ * Written once per timing load from a word of the timing structure that the
+ * format files call their SM control; the field diagnostic's analog-output
+ * test writes 0x00020000. What it controls is unknown; a published
+ * display-chip register list would settle it.
  */
 /* aux_ctl: w32, space display_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
@@ -314,7 +340,8 @@
  * DAC control. Blanking sets bit 0; the DAC-gain routine sets or clears
  * bit 1 with a read-modify-write; the timing load writes the structure's
  * DAC word. That bit 0 blanks is established by the routine; the polarity
- * of the gain bit is not known, so its name is inferred. Bits 6:4 are the
+ * of the gain bit is not known (the analog levels with it set and clear
+ * would settle it), so its name is inferred. Bits 6:4 are the
  * red, green and blue comparator outputs the field diagnostic reads (the
  * published diagnostic reference names them as the comparator bits of this
  * register).
@@ -381,7 +408,7 @@
  * Genlock high-going sync pattern, low bits. The shipped value depends on
  * the format's scan type (one value for scan type 1, one for types 3 to 5,
  * two for two-field broadcast formats at 30 and 25 Hz); the values are in the
- * display notes.
+ * [genlock table](video-sync-hooks.md).
  */
 /* gen_pattern_hi_lo: w32, space display_regs, reset unknown; odsy binary
  * analysis of the shipped display driver */
@@ -397,7 +424,7 @@
 
 /*
  * Genlock low-going sync pattern, low bits; same scan-type grouping as the
- * high-going pattern, values in the display notes.
+ * high-going pattern, values in the same genlock table.
  */
 /* gen_pattern_lo_lo: w32, space display_regs, reset unknown; odsy binary
  * analysis of the shipped display driver */
@@ -512,7 +539,9 @@
 #define DISPLAY_GEN_CLOCKING_CLOCKING_INPLACE (DISPLAY_GEN_CLOCKING_CLOCKING_MASK << DISPLAY_GEN_CLOCKING_CLOCKING_SHIFT)
 
 /*
- * Genlock control. The timing load writes the structure's word here after
+ * Genlock control. A change of lock raises the flags interrupt
+ * ([genlock interrupt](video-sync-hooks.md)).
+ * The timing load writes the structure's word here after
  * enabling the genlock interrupt source, and the genlock handler continues
  * only when bit 6 is set, which reads as a genlock-enabled flag (inferred).
  * While the clock is being reprogrammed
@@ -540,9 +569,10 @@
 /*
  * Genlock status, read only. The handler returns if bit 0 is clear. Bit 1
  * selects the branch that reprograms the clock part: set takes the "lost"
- * branch, clear the "got" one. The handler's own message calls bit 0 the
- * generator state; what bit 1 means beyond selecting the branch is unknown,
- * so the name valid is a guess.
+ * branch, clear the "got" one. With bit 0 clear the handler logs an invalid
+ * generator state, hence the name valid (inferred). Whether bit 1 is more
+ * than the lost indication the handler takes it for is unknown; a published
+ * description of the genlock block would settle it.
  */
 /* genlock_status: r32, space display_regs, reset unknown; odsy binary analysis
  * of the shipped display driver */
@@ -558,24 +588,38 @@
  * Display-mode table: one mode word per display id. The kernel's start-up
  * writes 40 words, ids 0 to 39 (32 main, 8 overlay); the X module's tables
  * carry ids 0 to 23 and 32 to 36, and a guest program wrote id 37, so the
- * upper bound beyond 39 is unknown. Type-7 (retrace-
+ * upper bound beyond 39 is unknown (a published register list would settle
+ * it). The id comes per pixel from the window-id buffer: the main id is bits
+ * 7:3 of the id byte and the overlay id bits 2:0
+ * ([id plane
+ * writes](../buzz/software-expectations.md#id-plane-writes-and-copies)).
+ * A colour-map group g is the 256 lookup entries from g x 256; a 12-bit
+ * colour-index mode uses group 0 and the 4096 entries from it. Type-7 (retrace-
  * synchronised) FIFO writes. Ids below 32 are the window ids that double-
  * buffer; bit 30 of the caller's mode is a software buffer flag the kernel
  * strips before the write. For ids below 32 the colour-map group is bits
  * 8:4, for ids from 32 up it is bits 7:3, and bit 0 of an overlay-range word
  * reads as the overlay enable (inferred from the one guest
- * program that writes them, where it is set; no board read shows it). Bits 12:9
- * are a four-bit display
+ * program that writes them, where it is set; no board read shows it). Bit 1
+ * of an overlay word is set by the X module for every layer but one and is
+ * read as opaque (inferred); overlay pixel 0 is transparent (inferred). Bits
+ * 12:9 are a four-bit display
  * format: 0xc, 0xb, 0xa, 0x9 and 0x6 are RGB at 4, 5, 8, 10 and 12 bits a
  * channel, 0xf and 0x8 are 8-bit colour index and 0xe, 0x3 and 0x7 12-bit
  * colour index. The codes are established as values and their mapping to
  * width is inferred from which visual each table row serves. Bits 24:13
- * are four 3-bit groups placing the colour in the board pixel (inferred).
+ * are four 3-bit groups placing the colour in the board pixel (inferred):
+ * from the top, the pixel size in 8-byte units, the colour field size in
+ * 2-byte units, and the offsets of buffer 0's and buffer 1's fields in
+ * 2-byte units. Bits 3:0 are 6 on single-buffered TrueColor modes, 7 on the
+ * double-buffered ones, 1 on ids 14 to 17 and 0 elsewhere.
  * Colour-map
  * group 26 appears on every TrueColor mode and is read as the gamma map. A
  * published driver sets two bits among 31:25 (bits 31 and 28) in the one
- * word it writes to all entries; no shipped mode word has either set and
- * what they do is unknown.
+ * word it writes to all entries; no shipped mode word has either set. What
+ * those bits, bits 3:0 and the 8-bit and 12-bit index code variants do is
+ * unknown; scan-out of a known image on a board with each changed would
+ * settle it.
  */
 /* mode_table: w32, space display_regs, reset unknown; odsy binary analysis of
  * the shipped display driver */
@@ -610,17 +654,20 @@
 #define DISPLAY_MODE_TABLE_LOW_CODE_INPLACE (DISPLAY_MODE_TABLE_LOW_CODE_MASK << DISPLAY_MODE_TABLE_LOW_CODE_SHIFT)
 
 /*
- * Colour-map unit configuration. Start-up writes 0; the timing load stores
- * a flag bit of the timing load, the same flag it stores to the second
- * scan configuration register in generated/c/pbj.h.
+ * Colour-map unit configuration (the name is inferred from its position
+ * after the mode table). Start-up writes 0; the timing load stores the
+ * format's field-sequential flag, as it does to
+ * [scan_cfg_c](../pbj/registers.md#register-scan_cfg_c). What it controls is
+ * unknown; a published display-chip register list would settle it.
  */
 /* cmap_unit_ctl: w32, space display_regs, reset unknown; odsy binary analysis
  * of the shipped display driver */
 #define DISPLAY_CMAP_UNIT_CTL_OFFSET                 0x2929u /* inferred */
 
 /*
- * Red, green and blue overrides of the colour-map unit, in that order.
- * Start-up writes 0 to each.
+ * Three words start-up zeroes. That they are the colour-map unit's red,
+ * green and blue overrides is inferred from store order alone; a published
+ * register list would settle what they do.
  */
 /* cmap_override: w32, space display_regs, reset unknown; odsy binary analysis
  * of the shipped display driver */
