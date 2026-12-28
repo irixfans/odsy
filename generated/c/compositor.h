@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 efd8c50311b4ef776ff3e513f1ef670f39a3eaff452d368f4a4634b1ce7f2648 */
+/* input sha256 6b6cde868d441460be29cf8ecfd254ca2437a24b3f9966d96dfafb0fd5925d44 */
 /* VPro (Odyssey) compositor chip: register numbers */
 #ifndef CCX_GEN_H
 #define CCX_GEN_H

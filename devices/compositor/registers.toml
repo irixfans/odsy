@@ -4,6 +4,7 @@ prefix = "CCX"
 title = "VPro (Odyssey) compositor chip: register numbers"
 from = "odsy analysis of the compositor diagnostic table in the shipped tools"
 public_from = ["odsy analysis of the compositor diagnostic table"]
+doc = "Register numbers of CCX, the main logic chip of the VPro (Odyssey) compositor, which SGI sold as the Scalable Graphics Compositor. Also searched as: CCX register numbers, `CCX_regs`, `sting` register constants, compositor.h. CCX answers at two-wire address bytes 0xaa (write) and 0xab (read) and its registers are 32 bits wide; the transfer and byte order are in [register access on the wire](compositor-behaviour.md#where-it-sits-and-how-it-is-reached). Bit layouts, reset values, the CTX and CHIC numbers and register 0x51, which this table omits, are in [the register tables](compositor-registers.md), with the [behaviour checklist](compositor-registers.md#behaviour-checklist). Cold read of this page with the QEMU model (b9ee65669ee1, which has no compositor) at bcad6c7e: nothing more is missing than the hardware-only gaps listed in that page's [cold read](compositor-registers.md#cold-read)."
 
 [constants]
 ATPG_FIRST_PIXEL = { value = 0x5c, grade = "established", doc = "established (read-write), default 0x3fffffff" }

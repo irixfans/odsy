@@ -2,8 +2,9 @@
 <!-- generated from devices/compositor/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 efd8c50311b4ef776ff3e513f1ef670f39a3eaff452d368f4a4634b1ce7f2648 -->
+<!-- input sha256 6b6cde868d441460be29cf8ecfd254ca2437a24b3f9966d96dfafb0fd5925d44 -->
 <genxml unit="compositor" prefix="CCX" title="VPro (Odyssey) compositor chip: register numbers" from="odsy analysis of the compositor diagnostic table in the shipped tools">
+  <doc>Register numbers of CCX, the main logic chip of the VPro (Odyssey) compositor, which SGI sold as the Scalable Graphics Compositor. Also searched as: CCX register numbers, `CCX_regs`, `sting` register constants, compositor.h. CCX answers at two-wire address bytes 0xaa (write) and 0xab (read) and its registers are 32 bits wide; the transfer and byte order are in [register access on the wire](compositor-behaviour.md#where-it-sits-and-how-it-is-reached). Bit layouts, reset values, the CTX and CHIC numbers and register 0x51, which this table omits, are in [the register tables](compositor-registers.md), with the [behaviour checklist](compositor-registers.md#behaviour-checklist). Cold read of this page with the QEMU model (b9ee65669ee1, which has no compositor) at bcad6c7e: nothing more is missing than the hardware-only gaps listed in that page's [cold read](compositor-registers.md#cold-read).</doc>
   <constant name="ATPG_FIRST_PIXEL" value="0x5c" grade="established"/>
   <constant name="ATPG_OP_MODE" value="0x5d" grade="established"/>
   <constant name="ATPG_RAMP" value="0x5e" grade="established"/>
