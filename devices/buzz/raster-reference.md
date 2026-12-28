@@ -1,6 +1,6 @@
 # Raster arithmetic reference
 
-Also searched as: VPro, Odyssey, `odsy`, BUZZ, V6 to V12, `f32` against `f64`, fixed-point against double raster, vertex snap, mipmap level of detail, lighting precision.
+Also searched as: VPro, Odyssey, `odsy`, BUZZ, V6 to V12, `f32` against `f64`, fixed-point against double raster, vertex snap, subpixel precision, line antialiasing, diamond exit, flat shading, provoking vertex, fragment order, mipmap level of detail, lighting precision.
 
 What the RE corpus and the manuals show about the arithmetic BUZZ itself uses, one stage at a time, for a reader who is building a model and needs to know which numbers are evidence. It adds no new finding: each row points at the page that holds the evidence ([raster.md](raster.md), [numeric-formats.md](numeric-formats.md), [tokens.md](tokens.md), [BUZZ.h](BUZZ.h), [measured.md](measured.md), [published-sources.md](../../references/documents/published-sources.md)). It gives no implementation advice.
 
@@ -10,9 +10,11 @@ What the RE corpus and the manuals show about the arithmetic BUZZ itself uses, o
 - **inferred**: a reasoned reading, a partial fit, or what the shipped driver encodes or assumes (a register layout, a clamp, a conversion). The last shows what software sends, not what the board does with it. The row gives the reasoning.
 - **unknown**: no held evidence.
 
-Clean-room note: every row rests on shipped binaries (6.5.30m N32 `libGLcore.so` and the kernel driver, with their line tables), the diagnostics package, published patents and manuals, and V10 and simulator runs recorded in this repository. No row rests on the 6.5.7 source readings that some pages cite (the pixel-mode block and frame-buffer layout in [measured.md](measured.md)), and no IRIX source was opened for this page. "Source line" in the cited pages means the line table of the 6.5.30m binary.
+Clean-room note: every row rests on shipped binaries (6.5.30m N32 `libGLcore.so` and the kernel driver, with their line tables), the diagnostics package, published patents and manuals, and V10 and simulator runs recorded in this repository. No row rests on the 6.5.7 source readings that some pages cite (the pixel-mode block and frame-buffer layout in [measured.md](measured.md)). The IRIX 6.5.5 and 6.5.7 source trees have no Odyssey GL driver and no raster arithmetic: their Odyssey code is the kernel and standalone side (textport, set-up, power-on test). "Source line" in the cited pages means the line table of the 6.5.30m binary.
 
-The replay counts below come from runs made with the diagnostics package linked under `root/` (see "Replay results" below). The held root has only `usr/diags/compositor` of that package, so the counts are quoted here, not reproduced.
+Rows that cite the iris record mean the V10 notes under `clanker/odyssey/` in the iris emulator fork (github.com/jamesbraid/iris, commit 2ae6ead2513c). They record runs on a real V10 whose captures are not saved beside them, so what only they show is **inferred**.
+
+The replay counts below come from runs made with the diagnostics package (Internal Support Tools 2.7, 6.5.15 build) at `root/builds/odydiags-6.5.15` (see "Replay results" below). The survey, the blend frame and its panel and logic-operation counts, and the antialiasing fit were rerun on 2026-12-28 and agree. The other rows are quoted from the earlier runs.
 
 ## The f32 question
 
@@ -44,13 +46,15 @@ So: f32 is supported for host input, transform and depth. For colour the publish
 | Colour and alpha interpolation | inferred | Perspective-correct, 12-bit modules; stored as floor(256 c); exact arithmetic unknown (1070 px residue) | Fit the three-vertex frames against patent forms; vendor simulator constants; capture |
 | Depth interpolation and store | inferred (interpolation); inferred from shipped software for the word | Float, perspective-corrected, eye-linear; host reads 24-bit exponent/mantissa word; board rounding unknown | A depth-test frame, or a V10 clear/draw/readback at a depth that needs rounding |
 | Stencil | inferred from shipped software (layout corroborated by stream values) | One block carries function, reference, mask and three ops; stencil is 8 bits beside 24-bit depth; no arithmetic shown | V10 test of INCR/DECR at 255/0 and INVERT with masks |
+| Flat shading and fragment order | inferred | The library sends the GL primitive mode unchanged and a colour per vertex, so the board picks the provoking vertex by GL's rule; fragment operations run in OpenGL's order | A flat-shaded strip with three colours on a V10 |
+| Clipping and polygon offset | inferred | No geometric frustum clip on the board; near, far and user planes kill per fragment; the offset is added to the depth word | A V10 readback at the far plane |
 | Alpha test | established (simulator) for the comparisons; inferred for precision | Eight comparisons act as GL; reference is 12 bits, compared in 12-bit steps rather than divided by 4095 | A frame with alpha within 1/256 of the reference |
-| Blending arithmetic | inferred | 12 bits per component, 12-bit constant colour; AA frames fit source-over on all four bytes; rounding unknown | V10 blendtest readback with chosen values; blend diagnostic frames |
-| Logic ops | inferred | Bitwise over the whole 32-bit word, alpha included; selected by blend bit 17 with equation 5 in the diagnostics | Same frame fixed by the colour residue; a V10 XOR test |
+| Blending arithmetic | inferred | 12 bits per component, 12-bit constant colour; a V10 matches GL's formulas within a few 8-bit levels; exact rounding unknown | A V10 readback finer than the blendtest tolerance; blend diagnostic frames |
+| Logic ops | inferred | Bitwise over the whole 32-bit word, alpha included; both the blend-equation route and `GL_COLOR_LOGIC_OP` give GL's results on a V10 | Same frame fixed by the colour residue; a V10 XOR test |
 | Fog | inferred from shipped software (form); unknown (arithmetic) | Computed, not tabulated: a cubic through four 12-bit control values (8 fraction bits) over eye distance; scale is a depth-format float | A fogged V10 readback; any microcode or raster reading of block 0x01a |
 | Texture coordinates and LOD | inferred | s/w, t/w, r/w, 1/w interpolated, exact divide in the simulator; per-quad diagonal LOD (patent); LOD fields 14-bit, 8 fraction bits | Diagnostic frame with minification; patent equation image |
 | Texture filtering | unknown | Every stored texture frame is nearest; weights and sub-texel widths are not in any file | V10 ramp-texture readback with linear and mip filtering |
-| Lines and points | established (V10 measurement) for aliased; established (simulator) for centre rule; inferred for AA | Aliased pixels match the IRIS model for widths 1 to 10; AA coverage is a fitted curve of pixel area | Reconcile the two line rules; AA cap and oblique residual |
+| Lines and points | established (simulator) for the aliased rule, confirmed on a V10; inferred for end pixels and smoothing | Aliased: one pixel per major column, start included and end excluded; smoothed lines: coverage by distance from the line across each column, not by area | Closed form of the V10 smoothing table; smoothed points and polygons |
 | Dither | unknown | Enable bit exists (block 0x004 bit 18); no frame sets it | V10 low-intensity ramp with and without GL_DITHER |
 
 ## Rows in detail
@@ -75,7 +79,7 @@ So: f32 is supported for host input, transform and depth. For colour the publish
 - Precision: **established (published)** 12-bit bilerp modules, four 12-bit components for two fragments per clock (US 6,259,460; white paper J13937).
 - Perspective correction: **inferred (simulator, `blend` only)**: perspective-correct from vertex colours and 1/w fits; screen-linear interpolation leaves 13,927 pixels wrong; splitting quads the other way leaves 13,803.
 - Rounding: **established (simulator)** floor(256 c) clamped to 255 on the stored frame ([raster.md](raster.md) "Colour as stored"; round(255 c) moves 7020 px, floor(255 c) 4644). Interpolation arithmetic: **unknown**; 1070 px residue in panel 0, never reduced to zero by the fits in [blend-residue-fit.md](blend-residue-fit.md).
-- Flat colour source (which vertex supplies it): not tested.
+- Flat colour source: no stored frame tests it; see "Flat shading and fragment order" below.
 - Settle: fit the three-vertex triangles of `blend` with the patent's weight form (reciprocal-area scale times edge distances), or read the interpolation constants in the vendor simulator binary, or capture a perspective-shaded polygon on a V10. [questions/README.md](../../questions/README.md) "Colour interpolation arithmetic".
 
 ### Depth interpolation, store format and rounding
@@ -84,6 +88,7 @@ So: f32 is supported for host input, transform and depth. For colour the publish
 - Store format: **inferred** from shipped software, 24-bit word, bits 23:18 exponent, 17:0 mantissa with implied one, value (1 + m/2^18) 2^(e-31), 2S = 2^33 - 2^15 at the far plane (`__glOdySpanFloatToEyeZ24` 0x0d9a6d80 truncates the low 5 bits of an IEEE single; decoders at 0x0d9a6960, 0x0d9a6ba0). That the board plane holds these bits is inferred.
 - Rounding when the board stores a float depth, and the clear's single-to-word mapping: **unknown**. Polygon offset adds to the encoded word (inferred, four readings in [raster.md](raster.md) "Polygon offset"). Depth compare: block 0x020 bits 2:0 hold the GL comparison minus 0x200 (inferred from shipped software); no stored frame depth-tests.
 - Measured (V10): a glDrawPixels depth probe reads back 0.5000010, 0.6249990, 0.7499999 ([measured.md](measured.md) section 13), which bounds the stored resolution near those values only.
+- **inferred** (iris record, `v10-vs-emulator-first-comparison.md`): V10 depth read-backs after DrawPixels and CopyPixels come back about 2e-6 below what an emulator encoding depth at full single precision returns, so the board keeps less than that. It does not separate truncation from rounding.
 - Settle: a clear at a depth whose float(d x 2S) has a bit below the 18th mantissa bit (0.3), read back through the library decoder; or diagnostic expected values (`sk_DepthFunc*`, `sm_diff_z` are named in the diagnostics test lists but ship no expected values).
 
 ### Stencil
@@ -91,7 +96,8 @@ So: f32 is supported for host input, transform and depth. For colour the publish
 - Grade: **inferred** from shipped software. Block 0x01f (word 0x0001041f, shadow word +0x7c2c) carries the mask in bits 15:8, reference in 7:0, function in 27:25 and operation codes KEEP 0, ZERO 1, REPLACE 2, INCR 3, DECR 4, INVERT 5 in bits 24:22 (stencil fail), 21:19 (depth fail) and 18:16 (depth pass), read from `__glOdyim_StencilFunc` (0xd95d830) and `__glOdyim_StencilOp` (0xd95da60); the write mask is block 0x052 bits 19:12, enable block 0x004 bit 15 ([libglcore-odyssey-reads.md](../../software/opengl/libglcore-odyssey-reads.md)). [tokens.md](tokens.md) carries the same layout in its block 0x01f row.
 - Corroboration (replay): every diagnostic stream sends block 0x01f as 0x0e000000 and 0x0e92ff00 around its clears. Under the layout above these are function ALWAYS (7), reference 0, mask 0x00 and 0xff, with KEEP and REPLACE on all three outcomes. The values fit the layout; no frame draws under a stencil test (block 0x004 bit 15 is set only on the clear states, 0x1b200).
 - Storage: stencil is 8 bits; depth and stencil share a 4-byte field (bytes 8 to 11 of the 16-byte pixel), division of the bits inferred ([measured.md](measured.md) section 8). A V10 readback of drawn stencil values passes.
-- Unknown: whether INCR and DECR saturate, as GL requires, and the order of the stencil and depth tests; no frame or measurement.
+- Order: **inferred** stencil test, then depth test, then one of the three operations. The word carries separate operations for stencil fail, depth fail and depth pass, which is GL's order, and the shipped driver relies on the board to pick. A V10 passes piglit's read-back of drawn stencil values ([measured.md](measured.md) section 11).
+- Unknown: whether INCR and DECR saturate, as GL requires; no frame or recorded measurement.
 - Settle: V10 test with INCR at 255, DECR at 0, INVERT under a partial mask.
 
 ### Alpha test
@@ -106,18 +112,20 @@ So: f32 is supported for host input, transform and depth. For colour the publish
 - Width: **established (published)** blending at 12 bits per component, constants 12 bits ([11:0]); register layout is **inferred** from shipped software (block 0x021, equation codes 0 to 7, factor codes six bits; [BUZZ.h](BUZZ.h) section 4).
 - Constant colour: every diagnostic stream sends block 0x021 words 1 and 2 as zero, and every stream's post-filter block 0x03b as scale 1.0, bias 0 (replay of `__clog_*`). No frame exercises a non-zero constant colour. The antialiased frames send word 0 as 0x639, which is equation 0 with factor codes 0x18 and 0x39 (SRC_ALPHA, ONE_MINUS_SRC_ALPHA in the library's table), so the factor codes are corroborated for that pair.
 - Arithmetic: **inferred (simulator)**: the antialiased frames fit source alpha over destination on all four bytes with alpha equal to coverage. Rounding of the product, the 12-bit intermediate, and the constant-colour factors: **unknown**. No stored frame blends with a non-trivial constant colour, and the `blend` frame's colour residue taints its other panels.
-- Settle: the `blendtest` program in the IRIS repository, run on a V10 with chosen source and destination values and constant colours and read back with glReadPixels (needs agreement before a physical run); the AA frames already bound the 8-bit result.
+- **inferred** (iris record, `v10-vs-emulator-first-comparison.md`): `test/gltest/blendtest.c` of that fork draws every factor pair, the four constant factors, subtract, min, max and both logic-op routes into an 8:8:8:8 window, and all 508 cells pass on a V10. The record says the check allows a step; the tool as held allows three 8-bit levels on blends. So the board follows GL's formulas to that tolerance, and the run does not fix the rounding.
+- Settle: a V10 readback compared exactly, in the 12-bit visual of a V12 if finer than 8 bits is wanted; the AA frames already bound the 8-bit result.
 
 ### Logic operations
 
 - Grade: **inferred (simulator)**. Taking source words from the COPY panel and destination from the NOOP panel, CLEAR, AND, AND_REVERSE and AND_INVERTED panels equal op(source, destination) over the whole 32-bit word with none different; XOR and OR differ by 70 and 58 pixels, each explained by the colour residue ([raster.md](raster.md) "Logic operations").
-- Route: the diagnostics set block 0x004 bit 17 with block 0x021 equation 5; the library's own enable uses bit 20. That the board treats both alike, and what the factor codes do under equation 5, is unknown.
-- Settle: remove the colour residue (above), or a V10 XOR test under each route.
+- Route: the diagnostics set block 0x004 bit 17 with block 0x021 equation 5; the library's colour logic op uses bit 20. **inferred** that the board treats both alike: the V10 blendtest run above passes cells for both. What the factor codes do under equation 5 is unknown (the run used one pair).
+- Settle: a V10 XOR test with other factor codes under equation 5.
 
 ### Fog
 
 - Form: **inferred** from shipped software. `__glOdysseyValidateFog` (0xd980cd0) describes fog as a cubic through four control values over eye distance. For GL_EXP and GL_EXP2 it samples the exponential at the range start, one third, two thirds and end (range end limited to 3.912/density and 1.83096/density) and converts the four samples to cubic control values; GL_LINEAR is the straight line 1, 2/3, 1/3, 0. Control values and offset go out as signed 12-bit fields times 256, a 3-bit power-of-two exponent and a depth-format float scale (block 0x01a, [tokens.md](tokens.md)). So fog is computed from a curve, not a table, and the exponent curves are approximated by the host before the board sees them.
-- Board evaluation: **unknown**: the cubic's evaluation precision, rounding, the colour blend width (12-bit fog colour is the register width), and whether per-vertex or per-pixel. The patent places fog in the shader. No stored frame is fogged.
+- Curve: **inferred** that the board evaluates a Bezier cubic in Bernstein form, f(t) = p0(1-t)^3 + 3p1(1-t)^2 t + 3p2(1-t)t^2 + p3 t^3, with f limited to [0, 1]. The library's interior values (18 s1 - 9 s2 + 2 s3 - 5 s0)/6 and (18 s2 - 9 s1 - 5 s3 + 2 s0)/6 are exactly the control points of the cubic through samples s0 to s3 at t = 0, 1/3, 2/3 and 1 ([libglcore-odyssey-reads.md](../../software/opengl/libglcore-odyssey-reads.md), `__glOdysseyValidateFog`). The factor then mixes the fragment's RGB with the fog colour and leaves alpha, as GL does (**inferred**).
+- Board evaluation: **unknown**: how t is formed from the scale, offset and 3-bit exponent fields, the cubic's precision and rounding, the blend width (12-bit fog colour is the register width), and whether per vertex or per pixel. The patent places fog in the shader. No stored frame is fogged.
 - Settle: a V10 readback of fogged geometry at several depths; or a raster-unit reading of block 0x01a.
 
 ### Texture coordinate interpolation and LOD
@@ -134,20 +142,36 @@ So: f32 is supported for host input, transform and depth. For colour the publish
 
 ### Line and point rules
 
-- Aliased, **established (V10 measurement)**: widths 1 to 10, x- and y-major, stipples and polygon modes match pixel for pixel the IRIS model: diamond exit for thin lines, width replicated along the minor axis, square points ([measured.md](measured.md) section 2). The IRIS model's rule text is not held in this repository.
-- Aliased, **established (simulator)**: a width-one line lights the columns (rows) whose centre lies between the ends, the row holding y at the column centre, exact crossings to the lower pixel on the minor axis; a point lights floor(x), floor(y); end-pixel inclusion and minor-axis ties on y are untested. Whether this and the diamond-exit rule are the same rule is not shown here and should not be assumed; an end that lands exactly on a centre separates them.
+- Aliased, **established (simulator)**: a width-one line lights the columns (rows) whose centre lies between the ends, the row holding y at the column centre, exact crossings to the lower pixel on the minor axis; a point lights floor(x), floor(y). Minor-axis ties on y are untested.
+- Aliased on the board: a V10 matches an emulator's rules pixel for pixel over widths 1 to 10, stipples and polygon modes (**established**, [measured.md](measured.md) section 2). That section calls the thin-line rule "diamond exit". The more detailed iris record (`vpro-line-rasterisation-on-a-real-v10.md`, 2532 of 2534 pixels over eight angles and widths 1 to 3) describes the centre rule above, so take the centre rule and not OpenGL's diamond exit (**inferred**). It adds: a column is drawn when its centre is in [start, end), so the start pixel counts and the end pixel on a centre does not; a wide line is repeated along the minor axis, shifted down by (width - 1)/2, with flat ends; positions have 8 subpixel bits (**inferred**).
 - Width encoding: **inferred** from shipped software 128 x width, truncated, 24 bits; aliased sizes rounded to integer, smoothed clamped (lines 0.5 to 10, points 0.5 to 2) (block 0x04a).
-- Antialiased: **inferred (simulator)**: coverage is a monotone curve G of exact pixel area (tabulated at 1/16 in [raster.md](raster.md)); line ends and oblique lines unfit. Replay (new): extending the strip past each end by 0.5 pixel cuts the mean error over the 89 edge pixels within 1.5 of an end from 8.86 to 1.83 steps of 204, and any extension from 0.5 to 1.25 stays at 1.83 to 1.92. That agrees with the V10 note below and [raster.md](raster.md) reports the same result; the tool's output is the evidence. The cap shape is still unfit. **Measured (V10)**: the line ends at its endpoint pixel at full coverage, and a width-1 line centred at y = 9.6 stores 219 and 42 of 255 in rows 9 and 10. Reading the simulator's table at the same areas (0.9 and 0.1) gives about 0.87 and 0.25, so the low-coverage tail disagrees (about 42 against about 64 of 255), unless the V10 values include a background blend not recorded. Treat the simulator's G as not confirmed for the board.
-- Settle: repeat the V10 readbacks against a recorded background; reconcile the two aliased rules on an end that falls on a centre.
+- Smoothed lines on a V10, **inferred** (same iris record): the columns and the [start, end) rule of an aliased line, flat ends with no fade or cap, and coverage in each column that depends on the distance d from the pixel centre to the line along the minor axis. It is full for d <= (width - 1)/2 and then falls through one table: for a width-1 near-axis line 255 at d = 0, 139 at 0.5 and about 3 at 1, with a slight difference between the two sides. The value at d = 0 falls from 255 to 180 as the slope goes to 1 and the value at d = 1 rises from about 0 to 53. Coverage is therefore not the pixel's area; the measured 219 and 42 in rows 9 and 10 for y = 9.6 ([measured.md](measured.md) section 2) come from this. The closed form is **unknown**; near 45 degrees a small extra spill is not decoded.
+- Smoothed lines in the simulator, **inferred (simulator)**: coverage is a monotone curve G of exact pixel area (tabulated at 1/16 in [raster.md](raster.md)) and line ends and oblique lines do not fit. Extending the strip past each end by 0.5 pixel cuts the mean error over the 89 edge pixels within 1.5 of an end from 8.86 to 1.83 steps of 204. Do not take G for the board: the V10 table differs from it in the low-coverage tail.
+- Smoothed points and polygons: **unknown** on the board. The iris record has 12 pixels of smoothed points differing from exact box-filter area, by up to 53 of 255.
+- Settle: a fine V10 sweep of point positions and sizes; a polygon edge at known offsets; a fit of the line table.
 
 ### Dither
 
 - Grade: **unknown**. Replay of every stream's block 0x004 writes: bit 18 is set only in the state 0x42200, written twice in every stream beside the clears, and the blend stream's one begin/end pair under it has no vertex. No drawn primitive is dithered, and the clear colour is zero. Enable is block 0x004 bit 18 (established, `__glOdyim_Enable`). No stored frame sets it; the flat-colour frames fit floor(256 c + b) for b from 0 to 0.2, so they show nothing. The patent's "dither" is the LOD fraction, not colour.
+- Weak hint: a few piglit tests pass on an emulator that does not dither and fail on a V10, mostly on 4- or 5-bit visuals (iris record, `clanker/testing/piglit-on-irix.md`). The record calls dithering unconfirmed.
 - Settle: V10 low-intensity gradient into an 8-bit and a 4:4:4:4 or 5:5:5:1 window with GL_DITHER on and off, compared pixel by pixel for the pattern.
+
+### Flat shading and fragment order
+
+- **established**: `__glOdyim_Begin` sends the GL mode unchanged for the ten GL primitives and the immediate-mode senders store each vertex's colour as the application calls them. No word names a provoking vertex.
+- Flat shade is block 0x004 bit 12 (**inferred**, [words.md](words.md)). So the board must choose the colour itself, by OpenGL's table: the last vertex of each line, triangle or quad, and the first vertex of a polygon (**inferred**; no stored frame or measurement draws a flat primitive with differing colours). The library's clipped-triangle path sends a colour only with the first vertex when flat shaded, which fits because the current colour persists.
+- Order of fragment operations, **inferred** from OpenGL as the software expects it: texture environment, separate specular add, fog, coverage into alpha, alpha test, stencil, depth, then blend or logic operation, then the write masks. A V10 passes the piglit test that needs specular added after texturing (**established**, [measured.md](measured.md) section 11). Where dither sits is unknown.
+- Texel formats, wrap modes and texture environment arithmetic are on the [texture page](../texture/README.md) and [measured.md](measured.md) section 6.
+- Settle: a flat-shaded strip, quad strip and polygon with a different colour per vertex on a V10.
+
+### Clipping and polygon offset
+
+- **inferred**: the board does no geometric frustum clip. The library clips on the host only when w changes sign or nears zero, and only with vertex pre-clip on. Fragments outside the near, far and user planes are dropped per pixel ([raster.md](raster.md#clipping-at-the-near-and-far-planes), [numeric-formats.md](numeric-formats.md#2-transform-clip-and-perspective-divide)). Where exactly the far cut falls is **unknown**.
+- **established** for the word, **inferred** for the board: polygon offset is a signed 25-bit count in block 0x058, factor times a fixed slope at the far distance plus 2 per unit, and the board adds it to the encoded depth word ([raster.md](raster.md#polygon-offset)).
 
 ## Replay results
 
-Run from a fresh clone with `root/` linked to an RE root that held the diagnostics package (`root/builds/odydiags-6.5.15`; the root held now does not) and the pinned `retools` checked out, using only existing tools. Frame counts are pixels differing from the stored frame.
+Run from a fresh clone with the diagnostics package under `root/builds/odydiags-6.5.15` and the pinned `retools` checked out, using only existing tools. Frame counts are pixels differing from the stored frame.
 
 | Run | Result |
 |---|---|
@@ -233,7 +257,7 @@ Streams: block 0x004 is 0x3200, 0x7200, 0x2200, 0x22200, 0x23201 or 0x23202 for 
 
 ## V12 test candidates
 
-The Octane2 in question has a V12. Nothing here has been run, and none of it is a register read: each test is a GL program with a pixel, depth or stencil readback (`glReadPixels`), or a diagnostic checksum. They are the cheapest ways to settle what no stored frame can. The same list is in [questions/README.md](../../questions/README.md).
+These are written for a V12. Nothing here has been run, and none of it is a register read: each test is a GL program with a pixel, depth or stencil readback (`glReadPixels`), or a diagnostic checksum. They are the cheapest ways to settle what no stored frame can. The same list is in [questions/README.md](../../questions/README.md).
 
 What may not transfer from the V10 measurements ([measured.md](measured.md)):
 
@@ -252,6 +276,48 @@ What may not transfer from the V10 measurements ([measured.md](measured.md)):
 | 6 | Fog evaluation (exp, exp2, linear), the cubic's precision | A quad swept over depth under each fog mode, fog colour distinct from the quad | 12-bit readback against the exact formula | No stored frame is fogged |
 | 7 | Texture filter weights and sub-texel width; LOD fraction; index at 1.0 | Two-texel ramp under GL_LINEAR at sub-texel offsets in 1/256 steps; a two-level mip at chosen LODs; GL_NEAREST at s = 1.0 under clamp | 12-bit readback | The only textured frame is nearest, with a 32-slice index case from two different simulator runs |
 | 8 | Dither | Low-intensity gradient into 8:8:8:8, 4:4:4:4 and 5:5:5:1 windows, GL_DITHER on and off | Per-pixel difference pattern | No frame sets bit 18 on a drawn primitive |
-| 9 | Antialiased line tail and ends | Width-1 lines at y = 9.6 and other fractions over a recorded background; an end on a pixel centre | 8-bit readback | The simulator curve and the V10 values disagree in the low-coverage tail |
+| 9 | Smoothed line closed form, points and polygons | Width-1 lines at y = 9.6 and other fractions, smoothed points and polygon edges over a recorded background | 8-bit readback | The simulator curve and the V10 line table disagree, and points and polygons have no board table |
 
 Tests 1, 5, 6 and 7 can share one harness in the 12-bit visual. Test 2 also answers whether the aliased-line "diamond exit" rule and the simulator's centre-sampling rule agree where an end lands on a centre. Each physical run needs the machine owner's agreement first (proposal naming the unknown, evidence tried, smallest test and precautions).
+
+## Behaviour checklist
+
+This page covers the arithmetic of the raster stages. The other questions belong to the whole chip and are answered on the [BUZZ page](README.md).
+
+| Section | Answer |
+|---|---|
+| register map | [BUZZ register map](README.md#8-register-map); the raster state blocks are in [tokens.md](tokens.md) |
+| reset values | [Reset values of drawing state](README.md#reset-values-of-drawing-state) |
+| bring-up sequence | [Bring-up sequence](README.md#bring-up-sequence) |
+| interrupts | Not applicable: the raster stages raise none of their own; see [interrupt sources](README.md#6-interrupt-sources-routing-and-the-handlers) |
+| DMA and descriptor formats | Not applicable: pixel transfers are in [pixel-paths.md](pixel-paths.md#the-header) |
+| byte order | [Byte order of 64-bit FIFO stores](README.md#12-byte-order-of-64-bit-stores-to-the-fifo-ports); a stored pixel holds red in bits 31:24 and alpha in 7:0 ([raster.md](raster.md#colour-as-stored)) |
+| error behaviour | [Error behaviour](README.md#error-behaviour) |
+| timing and ordering | [Flat shading and fragment order](#flat-shading-and-fragment-order); queue timing is on the [BUZZ page](README.md#timing-and-ordering) |
+| revision differences | [V6 and V8 against V10 and V12](README.md#13-v6-and-v8-against-v10-and-v12); the V10 measurements are not shown for a V12 ([V12 test candidates](#v12-test-candidates)) |
+| software expectations | [software-expectations.md](software-expectations.md) and [Flat shading and fragment order](#flat-shading-and-fragment-order) |
+| pixel formats and arithmetic | [Rows in detail](#rows-in-detail) and [numeric-formats.md](numeric-formats.md) |
+| algorithms | [Fog](#fog), [line and point rules](#line-and-point-rules), [raster rules](raster.md#rules) |
+| errata and driver workarounds | [Errata and driver workarounds](README.md#errata-and-driver-workarounds) |
+| board wiring | Not applicable: these are stages inside one chip |
+
+Checklist: complete
+
+## Cold read
+
+Last read at ffccaa18c375 on 2026-12-28: 11 gaps fixed, 13 hardware-only, 10 model approximations listed below. Read against QEMU `sgi-origami` b9ee65669ee1 and its pinned engine (iris fork 2ae6ead2513c, `iris-odyssey/src/pipe`). Rerun and agreeing: the survey, blend frame, panel, logic and antialiasing counts. Not rerun: the blend-fit search, the iris runs and the small fits (whose script is not committed).
+
+Hardware-only gaps, each with what would settle it given in the sections above: the board's snap grid against the reported GL_SUBPIXEL_BITS 3; edge ties; colour interpolation arithmetic; depth rounding, the clear's mapping and the far cut; stencil INCR and DECR saturation; alpha quantisation (truncate or round); blend rounding and the factor codes under equation 5; fog evaluation; computed LOD width and rounding; texture filter weights and sub-texel width; dither; smoothed point and polygon coverage; the closed form of the smoothed-line table.
+
+Model approximations:
+
+- Ties: the model gives a centre on an edge to left and top edges.
+- Colour: f32 barycentrics, weights of 15 bits with the third as the remainder, colour held in 12.12.
+- Depth: an f32 value truncated to the 18-bit mantissa.
+- Stencil INCR and DECR saturate.
+- Blend: each product rounded to 12 bits.
+- Fog: per fragment, with t formed from the scale, offset and exponent as the model reads them; sign and clamps unmeasured.
+- Smoothed points and polygons take box-filter area coverage.
+- Smoothed lines take the V10 table on every product, mirrored for y-major lines and falling slopes.
+- Dither is not modelled.
+- LOD bias scales the footprint before the level clamps; texel filter weights are the model's own.
