@@ -572,7 +572,7 @@ file's data.
   (enable bits 0x40, 0x80) for interior ends. GL error 0x502 is raised at 0xd9f8408.
 - **`__glOdysseyValidateDepthRange`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
   (0x0dacbf54, 828 bytes), **established**, read in full: the patched o32 range setter stores the
-  pair at context +0x16660 region offsets and otherwise builds the same two planes with s = -1 when
+  pair at context +0x16670 and +0x16678 and otherwise builds the same two planes with s = -1 when
   n < f. Error 0x502 leaves at 0x0dacbf88; planes are written from 0x0dacc190.
 - **`__glOdysseyValidateDepthRange`** in
   `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so` (0x0dac7ce0, 588 bytes),
