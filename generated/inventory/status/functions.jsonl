@@ -1752,7 +1752,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"understood","row":1751,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1752,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1753,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":1754,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":1754,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1755,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1756,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1757,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -19555,7 +19555,7 @@
 {"doc":"software/opengl/libglcore-odyssey-reads.md#texture-format-class-codes-and-the-mipmap-fill-in","grade":"named-only","row":19554,"section":"Texture format class codes and the mipmap fill-in","state":"To do"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":19555,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"devices/buzz/README.md#3-the-maximum-texture-clamp-field","grade":"named-only","row":19556,"section":"3. The maximum texture clamp field","state":"To do"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":19557,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":19557,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":19558,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19559,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19560,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -25308,7 +25308,7 @@
 {"doc":"software/opengl/libglcore-odyssey-reads.md#texture-format-class-codes-and-the-mipmap-fill-in","grade":"named-only","row":25307,"section":"Texture format class codes and the mipmap fill-in","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#names-present-only-in-the-o32-and-64-bit-builds","grade":"named-only","row":25308,"section":"Names present only in the o32 and 64-bit builds","state":"To do"}
 {"doc":"devices/buzz/README.md#3-the-maximum-texture-clamp-field","grade":"named-only","row":25309,"section":"3. The maximum texture clamp field","state":"To do"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":25310,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":25310,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"located","row":25311,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25312,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25313,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -31113,7 +31113,7 @@
 {"doc":"software/opengl/libglcore-odyssey-reads.md#texture-format-class-codes-and-the-mipmap-fill-in","grade":"named-only","row":31112,"section":"Texture format class codes and the mipmap fill-in","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#names-present-only-in-the-o32-and-64-bit-builds","grade":"named-only","row":31113,"section":"Names present only in the o32 and 64-bit builds","state":"To do"}
 {"doc":"devices/buzz/README.md#3-the-maximum-texture-clamp-field","grade":"named-only","row":31114,"section":"3. The maximum texture clamp field","state":"To do"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":31115,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":31115,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY64-libGLcore.so.md#buildsvpro-patch-4103usrgfxarchip30odsy64libglcoreso-at-0xb3999e0","grade":"located","row":31116,"section":"`builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so` at 0xb3999e0","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31117,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31118,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -37131,7 +37131,7 @@
 {"doc":"software/opengl/libglcore-odyssey-reads.md#texture-format-class-codes-and-the-mipmap-fill-in","grade":"named-only","row":37130,"section":"Texture format class codes and the mipmap fill-in","state":"To do"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":37131,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"devices/buzz/README.md#3-the-maximum-texture-clamp-field","grade":"named-only","row":37132,"section":"3. The maximum texture clamp field","state":"To do"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":37133,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":37133,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":37134,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37135,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37136,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -42884,7 +42884,7 @@
 {"doc":"software/opengl/libglcore-odyssey-reads.md#texture-format-class-codes-and-the-mipmap-fill-in","grade":"named-only","row":42883,"section":"Texture format class codes and the mipmap fill-in","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#names-present-only-in-the-o32-and-64-bit-builds","grade":"named-only","row":42884,"section":"Names present only in the o32 and 64-bit builds","state":"To do"}
 {"doc":"devices/buzz/README.md#3-the-maximum-texture-clamp-field","grade":"named-only","row":42885,"section":"3. The maximum texture clamp field","state":"To do"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":42886,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":42886,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"located","row":42887,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42888,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42889,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -48689,7 +48689,7 @@
 {"doc":"software/opengl/libglcore-odyssey-reads.md#texture-format-class-codes-and-the-mipmap-fill-in","grade":"named-only","row":48688,"section":"Texture format class codes and the mipmap fill-in","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#names-present-only-in-the-o32-and-64-bit-builds","grade":"named-only","row":48689,"section":"Names present only in the o32 and 64-bit builds","state":"To do"}
 {"doc":"devices/buzz/README.md#3-the-maximum-texture-clamp-field","grade":"named-only","row":48690,"section":"3. The maximum texture clamp field","state":"To do"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":48691,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":48691,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4104-usr-gfx-arch-IP30ODSY64-libGLcore.so.md#buildsvpro-patch-4104usrgfxarchip30odsy64libglcoreso-at-0xbdb99e0","grade":"located","row":48692,"section":"`builds/vpro-patch-4104/usr/gfx/arch/IP30ODSY64/libGLcore.so` at `0xbdb99e0`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48693,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48694,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -68803,7 +68803,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"understood","row":68802,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68803,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68804,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":68805,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":68805,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68806,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68807,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68808,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -86342,7 +86342,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"understood","row":86341,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86342,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86343,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/texture/texture-formats.md#sampler-word-4-the-context-kept-field-bits-2218-and-bit-0","grade":"located","row":86344,"section":"Sampler word 4: the context-kept field (bits 22:18 and bit 0)","state":"Partial"}
+{"doc":"devices/texture/texture-formats.md#selecting-the-bound-texture-build-by-build","grade":"understood","row":86344,"section":"Selecting the bound texture, build by build","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86345,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86346,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86347,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
