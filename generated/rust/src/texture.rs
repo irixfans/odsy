@@ -1,13 +1,13 @@
 // @generated from devices/texture/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 ccd0a8fef9a48edc7978be419ffee5166825fab89e018cddf70a89838476cf71
+// input sha256 f34d34038a7de3d135a664dacc97e3ef76bb2ad97c051984f9960bbe9bb60049
 // VPro (Odyssey) "Buzz" texture state: environment,
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-/// Texture class (the "Class" column of the format table in texture-formats.md): the component set the environment sees, a 3-bit value stored in the samp (established)
+/// Texture class (the "Class" column of the [format table](texture-formats.md#the-table)): the component set the environment sees, a 3-bit value stored i (established)
 pub mod class {
     pub const WIDTH: u32 = 32;
     pub mod value { // bits 2:0, established
@@ -65,7 +65,7 @@ pub mod class {
         }
     }
 }
-/// (unknown)
+/// One colour-table entry's red (bits 23:12) and green (bits 11:0), 12-bit values. Upload `COLTAB_A_BASE` + i holds entries 16 i to 16 i + 15 in order. B (unknown)
 pub mod coltab_a {
     pub const WIDTH: u32 = 32;
     pub mod kept { // bits 31:24, unknown
@@ -99,7 +99,7 @@ pub mod coltab_a {
         }
     }
 }
-/// (unknown)
+/// One colour-table entry's blue (bits 23:12) and alpha (bits 11:0), 12-bit values. Upload `COLTAB_B_BASE` + i holds entries 16 i to 16 i + 15 in order.  (unknown)
 pub mod coltab_b {
     pub const WIDTH: u32 = 32;
     pub mod kept { // bits 31:24, unknown
@@ -133,7 +133,7 @@ pub mod coltab_b {
         }
     }
 }
-/// (unknown)
+/// Environment mode. Values 0, 6 and 7 are never sent. The setter changes bits 2:0 only; driver initialisation sets them to 2 (modulate). `GL_PHASE_SGIX` (unknown)
 pub mod env_w0 {
     pub const WIDTH: u32 = 32;
     pub mod unwritten { // bits 31:3, unknown
@@ -193,7 +193,7 @@ pub mod env_w0 {
         }
     }
 }
-/// Values 0, 6 and 7 are never sent. GL_PHASE_SGIX is not an environment mode: it is a filter, and sets bit 17 of the sampler word (generated/c/buzz.h).  (unknown)
+/// Words 1 and 2 are the environment colour, four unsigned 12-bit channels: red (word 1 bits 23:12), green (word 1 bits 11:0), blue (word 2 bits 23:12) a (unknown)
 pub mod env_w1 {
     pub const WIDTH: u32 = 32;
     pub mod top { // bits 31:24, unknown
@@ -206,7 +206,7 @@ pub mod env_w1 {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod red { // bits 23:12, inferred
+    pub mod red { // bits 23:12, established
         pub const SHIFT: u32 = 12;
         pub const MASK: u32 = 0xfff;
         pub const fn get(v: u32) -> u32 {
@@ -216,7 +216,7 @@ pub mod env_w1 {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod green { // bits 11:0, inferred
+    pub mod green { // bits 11:0, established
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0xfff;
         pub const fn get(v: u32) -> u32 {
@@ -240,7 +240,7 @@ pub mod env_w2 {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod blue { // bits 23:12, inferred
+    pub mod blue { // bits 23:12, established
         pub const SHIFT: u32 = 12;
         pub const MASK: u32 = 0xfff;
         pub const fn get(v: u32) -> u32 {
@@ -250,7 +250,7 @@ pub mod env_w2 {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod alpha { // bits 11:0, inferred
+    pub mod alpha { // bits 11:0, established
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0xfff;
         pub const fn get(v: u32) -> u32 {
@@ -289,7 +289,7 @@ pub mod env_w4 {
         }
     }
 }
-/// The write coverage of the level descriptor words (the bits the library writes in word 1 are the format index 25:20, size code 31:30, pitch 11:0 and, f (unknown)
+/// First level descriptor index (block 0x006, one operand): bits 5:0 name the level descriptor the texture unit reads as level 0. Activation writes 0; th (unknown)
 pub mod firstlevel {
     pub const WIDTH: u32 = 32;
     pub mod unwritten { // bits 31:6, unknown
@@ -427,7 +427,7 @@ pub mod fmt {
         }
     }
 }
-/// 3D textures. established: the library fills one level-table entry for a 3D target and does not change the filter, so a 3D texture whose application as (established)
+/// Level descriptor word 2 ([`TEXTURE_LEVEL_DESCRIPTOR_2`](../buzz/registers.md#word-texture_level_descriptor_2-texlevelw2)), written for 3D targets as t (established)
 pub mod level3d_w2 {
     pub const WIDTH: u32 = 32;
     pub mod slice_exp { // bits 11:0, established
@@ -441,7 +441,7 @@ pub mod level3d_w2 {
         }
     }
 }
-/// (established)
+/// One of the four operands of `OP_TEXLOD`: two's complement with eight fraction bits in bits 13:0, trunc(x * 256) & 0x3fff. The biases are clamped to [- (established)
 pub mod lod {
     pub const WIDTH: u32 = 32;
     pub mod value { // bits 13:0, established
@@ -455,7 +455,7 @@ pub mod lod {
         }
     }
 }
-/// Bits 24:20 and 19:15 hold the log2 width and height of the detail texture's level 0, border excluded, with no base-level subtraction (bits 14:0 subtra (unknown)
+/// Operand 0 of `OP_TEXMODE`. Bits 14:10, 9:5 and 4:0 are the log2 of the base level's size on S, T and R, border excluded: the level 0 size exponent les (unknown)
 pub mod mode_w0 {
     pub const WIDTH: u32 = 32;
     pub mod detail_modulate { // bits 31:31, established
@@ -539,7 +539,7 @@ pub mod mode_w0 {
         }
     }
 }
-/// Operands 1, 2 and 3 (S, T, R). established as widths and as the values written. max_clamp bits 16:0, whole texels: trunc(2^n * clamp), n the level siz (unknown)
+/// Operands 1, 2 and 3 of `OP_TEXMODE` are `MODE_W1` (S), `MODE_W2` (T) and `MODE_W3` (R), with the same layout. max_clamp (bits 16:0) is in whole texels (unknown)
 pub mod mode_w1 {
     pub const WIDTH: u32 = 32;
     pub mod top { // bits 31:24, unknown
@@ -671,7 +671,7 @@ pub mod mode_w3 {
         }
     }
 }
-/// The R axis setter writes repeat to the sampler for any target but 3D (established). Any other wrap enumerant is refused by the library. The library se (unknown)
+/// Operands 5 and 6 of `OP_TEXMODE` (`MODE_W5`, `MODE_W6`) are the border colour, four unsigned 12-bit channels: red and green in operand 5, blue and alp (unknown)
 pub mod mode_w5 {
     pub const WIDTH: u32 = 32;
     pub mod top { // bits 31:24, unknown
@@ -749,7 +749,7 @@ pub mod mode_w6 {
         }
     }
 }
-/// Offset code (level descriptor word 1 bits 28:26, generated/c/buzz.h TEXTURE_LEVEL_DESCRIPTOR_1.offset_code). Two writers: the on-board mipmap builder  (established)
+/// Offset code, level descriptor word 1 bits 28:26. The mipmap builder stores 0 (its test for 2 never holds) and the pixel-to-texture move stores 0, or 2 (established)
 pub mod offcode {
     pub const WIDTH: u32 = 32;
     pub mod value { // bits 2:0, established
@@ -829,7 +829,7 @@ pub mod size {
         }
     }
 }
-/// Active texture target (id 0x005, count 1). The word is shared with the clip-plane and path-selection bits of the same block; only the target bits are  (unknown)
+/// Active texture target (block 0x005, one operand). The word is shared with the clip-plane and path-selection bits of the same block; only the target bi (unknown)
 pub mod target {
     pub const WIDTH: u32 = 32;
     pub mod bit11 { // bits 11:11, unknown
@@ -883,7 +883,7 @@ pub mod target {
         }
     }
 }
-/// Wrap modes are independent per axis: each setter takes one enumerant, writes one axis and looks at no other. The wrap codes themselves (0 repeat, 1 cl (established)
+/// The value that goes into bits 23:18 of an axis's `MODE_W1` to `MODE_W3` word with each wrap code of the sampler word (0 repeat, 1 clamp to edge, 2 cla (established)
 pub mod wrapaux {
     pub const WIDTH: u32 = 32;
     pub mod value { // bits 5:0, established
@@ -952,7 +952,10 @@ pub const LOD_MIN_DEFAULT: u32 = 0x3100; // established
 pub const LOD_WORDS: u32 = 0x4; // established
 pub const MODE_WORDS: u32 = 0x7; // established
 pub const OFFSET_WORDS: u32 = 0x3; // established
+pub const OP_DETAIL: u32 = 0x3e40; // established
 pub const OP_FIRSTLEVEL: u32 = 0x406; // established
+pub const OP_LEVEL: u32 = 0xe80; // established
+pub const OP_SCALE_BIAS: u32 = 0x203b; // established
 pub const OP_TARGET: u32 = 0x405; // established
 pub const OP_TEXENV: u32 = 0x141b; // established
 pub const OP_TEXLOD: u32 = 0x1013; // established

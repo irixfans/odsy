@@ -1,7 +1,7 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "ccd0a8fef9a48edc7978be419ffee5166825fab89e018cddf70a89838476cf71",
+ "input_sha256": "f34d34038a7de3d135a664dacc97e3ef76bb2ad97c051984f9960bbe9bb60049",
  "schema": "defs-flat/1",
  "source": "devices/texture/registers.toml",
  "profile": "public",
@@ -238,7 +238,7 @@
    "name": "ENV_W1.red",
    "hi": 23,
    "lo": 12,
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped GL library texture routines"
   },
   {
@@ -247,7 +247,7 @@
    "name": "ENV_W1.green",
    "hi": 11,
    "lo": 0,
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped GL library texture routines"
   },
   {
@@ -273,7 +273,7 @@
    "name": "ENV_W2.blue",
    "hi": 23,
    "lo": 12,
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped GL library texture routines"
   },
   {
@@ -282,7 +282,7 @@
    "name": "ENV_W2.alpha",
    "hi": 11,
    "lo": 0,
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped GL library texture routines"
   },
   {
@@ -1269,8 +1269,35 @@
   {
    "unit": "texture",
    "kind": "constant",
+   "name": "OP_DETAIL",
+   "value": 15936,
+   "count": 1,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped GL library texture routines"
+  },
+  {
+   "unit": "texture",
+   "kind": "constant",
    "name": "OP_FIRSTLEVEL",
    "value": 1030,
+   "count": 1,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped GL library texture routines"
+  },
+  {
+   "unit": "texture",
+   "kind": "constant",
+   "name": "OP_LEVEL",
+   "value": 3712,
+   "count": 1,
+   "grade": "established",
+   "from": "odsy binary analysis of the shipped GL library texture routines"
+  },
+  {
+   "unit": "texture",
+   "kind": "constant",
+   "name": "OP_SCALE_BIAS",
+   "value": 8251,
    "count": 1,
    "grade": "established",
    "from": "odsy binary analysis of the shipped GL library texture routines"

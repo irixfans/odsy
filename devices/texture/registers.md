@@ -1,11 +1,33 @@
 <!-- generated from devices/texture/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 ccd0a8fef9a48edc7978be419ffee5166825fab89e018cddf70a89838476cf71 -->
+<!-- input sha256 f34d34038a7de3d135a664dacc97e3ef76bb2ad97c051984f9960bbe9bb60049 -->
 
 # VPro (Odyssey) "Buzz" texture state: environment,
 
-Texture state words of the Odyssey command stream: environment, mode, LOD, offset and target blocks, and the opcodes that carry them.
+Texture state words of the Odyssey (VPro, BUZZ) command stream: environment, mode, LOD, offset and target blocks, and the opcodes that carry them.
+
+Also searched as: TEXMODE, TEXMODE0 to TEXMODE6, TEXLOD, TEXENV, TEXOFFSET, texture environment colour, border colour, level of detail bias, detail texture, texture colour table upload, level descriptor, first level index, blocks 0x005, 0x006, 0x013, 0x016, 0x01b, 0x03e, 0x200 and 0x280.
+
+The unit's behaviour checklist (reset, ordering, errors and the rest) is in [README.md](README.md#behaviour-checklist). Field rules in prose are in [texture-state.md](texture-state.md) and [texture-formats.md](texture-formats.md).
+
+Command words. A FIFO word is 0x00010000 | opcode, and the opcode (the `OP_` constants) holds the operand count in bits 13:10 and the block number in bits 9:0 ([the command word grammar](../buzz/README.md)). A count field of 15, used by the table uploads, carries 16 operands.
+
+| Opcode | Block | Operands, in order |
+|---|---|---|
+| `OP_TARGET` 0x0405 | 0x005 | `TARGET` |
+| `OP_FIRSTLEVEL` 0x0406 | 0x006 | `FIRSTLEVEL` |
+| `OP_TEXMODE` 0x1c16 | 0x016 | `MODE_W0` (size and detail), `MODE_W1` (S), `MODE_W2` (T), `MODE_W3` (R), sampler word ([`SAMPLER`](../buzz/registers.md#word-sampler-samplerword)), `MODE_W5` (border red and green), `MODE_W6` (border blue and alpha) |
+| `OP_TEXLOD` 0x1013 | 0x013 | four `LOD` words: S bias, T bias, minimum LOD, maximum LOD |
+| `OP_TEXENV` 0x141b | 0x01b | `ENV_W0` to `ENV_W4` |
+| `OP_TEXOFFSET` 0x0c3e | 0x03e | three texture offset words, always 0: the only routine that writes their source zeroes it; their meaning is unknown |
+| `OP_LEVEL` 0x0e80 + i | 0x280 + i | level descriptor i (0 to 63): words [`0` and `1`](../buzz/registers.md#word-texture_level_descriptor_0-texlevelw0), and word 2 (`LEVEL3D_W2`) |
+| `COLTAB_A_BASE` + i, `COLTAB_B_BASE` + i | 0x200 + i, 0x210 + i | 16 colour-table words, i = 0 to 15 |
+| `OP_DETAIL` + j | 0x240 + j | 16 detail function entries, j = 0 to 15 |
+
+The post-filter scale and bias of `GL_SGIX_texture_scale_bias` go in the eight-word block 0x03b (`OP_SCALE_BIAS`): scale then bias for red, green, blue and alpha, each signed 3.12 in bits 15:0, so 0x1000 is 1.0 ([the post-filter block](../buzz/pixel-paths.md#the-post-filter-block-0x203b)). A detail entry holds its weight in bits 23:12 as an unsigned 0.12 fraction, entry i at LOD -i/32 ([the detail function table](texture-state.md#words-sent-for-the-detail-function-table-and-for-volume-mipmap-uploads)).
+
+Cold read: last read at 15d864e24713 on 2026-12-28 against QEMU `sgi-origami` b9ee65669ee1 and its engine at iris fork 2ae6ead2513c: 7 gaps fixed, 9 hardware-only, 7 model approximations. Hardware-only, because no shipped software or published source decodes them: environment words 3 and 4; the three offset words; `MODE_W0` bit 30; bits 31:24 and 17 of `MODE_W1` to `MODE_W3` and the meaning of `wrap_aux`; `TARGET` bit 11; the board's use of the class and size code; offset codes 1 to 7; level word 1 bits 29 and 19:12; and what a mixed wrap draws. Model approximations: the model takes a stored border from `MODE_W6` bit 24 alone; ignores `wrap_aux`, offset codes and the offset words; applies `max_clamp` only under CLAMP; reads class 0 and 7 as RGBA and environment modes 0, 6 and 7 as replace; applies the alpha colour table only when sampler bits 22:18 read 24; builds further 3D levels after entry 0, which the library never describes; and resets the LOD limits to -15 and 15 and the scale to 1.0.
 
 Unit `texture`, macro prefix `TEX`.
 Default source: odsy binary analysis of the shipped GL library texture routines.
@@ -41,20 +63,24 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 ### Word `CLASS`
 
-Texture class (the "Class" column of the format table in texture-formats.md): the component set the
-environment sees, a 3-bit value stored in the sampler word bits 25:23
-(generated/c/buzz.h SAMPLER.activation, which that file leaves as an
-unexplained 3-bit value; this file gives its source). The library
+Texture class (the "Class" column of the [format table](texture-formats.md#the-table)): the component set the
+environment sees, a 3-bit value stored in sampler word bits 25:23
+([`SAMPLER.activation`](../buzz/registers.md#word-sampler-samplerword)). The library
 returns it from the index and the OpenGL internal format the
 application named, so the class cannot be derived from the index alone.
 Established as the values returned; the names are inferred from the
-formats that give each. The board's use of the field is unknown.
+formats that give each. The board's use of the field is unknown; a board draw
+with fixed texel data and each class in turn would settle it.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 2:0 | `value` | established | none=0, alpha=1, luminance=2, luminance_alpha=3, intensity=4, rgb=5, rgba=6 | odsy binary analysis of the shipped GL library texture routines |  |
 
 ### Word `COLTAB_A`
+
+One colour-table entry's red (bits 23:12) and green (bits 11:0), 12-bit
+values. Upload `COLTAB_A_BASE` + i holds entries 16 i to 16 i + 15 in order. Bits
+31:24 are kept from the library's record. See [the colour table](texture-state.md#texture-colour-table-and-the-0x3e00-and-0x3e10-uploads).
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -64,6 +90,10 @@ formats that give each. The board's use of the field is unknown.
 
 ### Word `COLTAB_B`
 
+One colour-table entry's blue (bits 23:12) and alpha (bits 11:0), 12-bit
+values. Upload `COLTAB_B_BASE` + i holds entries 16 i to 16 i + 15 in order. Bits
+31:24 are kept from the library's record. See [the colour table](texture-state.md#texture-colour-table-and-the-0x3e00-and-0x3e10-uploads).
+
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 31:24 | `kept` | unknown |  | odsy binary analysis of the shipped GL library texture routines |  |
@@ -72,6 +102,11 @@ formats that give each. The board's use of the field is unknown.
 
 ### Word `ENV_W0`
 
+Environment mode. Values 0, 6 and 7 are never sent. The setter changes
+bits 2:0 only; driver initialisation sets them to 2 (modulate).
+`GL_PHASE_SGIX` is not an environment mode: it is a filter, and sets bit 17
+of the sampler word.
+
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 31:3 | `unwritten` | unknown |  | odsy binary analysis of the shipped GL library texture routines |  |
@@ -79,34 +114,27 @@ formats that give each. The board's use of the field is unknown.
 
 ### Word `ENV_W1`
 
-Values 0, 6 and 7 are never sent. GL_PHASE_SGIX is not an environment
-mode: it is a filter, and sets bit 17 of the sampler word
-(generated/c/buzz.h).
-
-Words 1 and 2 are the environment colour, four unsigned 12-bit
-channels. The conversion from a float x is the same as for the border
-colour (MODE_W5): 0 for x <= 0, otherwise trunc(x * 4096) clamped to
-4095. established as the width and conversion. The channel order is
-inferred: texture-state.md says the words are packed like the border colour
-(red high, green low in word 1; blue high, alpha low in word 2) and do
-not read the order out of the store separately. Bits 31:24 of each
-word: unknown (the setter's stores of the colour never name them).
-Mode add overwrites all four channels with 4095, so both words carry
-0xffffff. established.
+Words 1 and 2 are the environment colour, four unsigned 12-bit channels: red
+(word 1 bits 23:12), green (word 1 bits 11:0), blue (word 2 bits 23:12) and
+alpha (word 2 bits 11:0). Each float is clamped to [0, 1], then converts to 0
+for x <= 0 and otherwise to trunc(x * 4096) clamped to 4095. Bits 31:24 of
+both words are never written by the colour stores. Mode add overwrites all four
+channels with 4095, so both words carry 0xffffff. Established as what the
+library sends.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 31:24 | `top` | unknown |  | odsy binary analysis of the shipped GL library texture routines |  |
-| 23:12 | `red` | inferred |  | odsy binary analysis of the shipped GL library texture routines |  |
-| 11:0 | `green` | inferred |  | odsy binary analysis of the shipped GL library texture routines |  |
+| 23:12 | `red` | established |  | odsy binary analysis of the shipped GL library texture routines; N32 libGLcore __glOdyim_TexEnvfv 0xd9d7d40 |  |
+| 11:0 | `green` | established |  | odsy binary analysis of the shipped GL library texture routines; N32 libGLcore __glOdyim_TexEnvfv 0xd9d7d40 |  |
 
 ### Word `ENV_W2`
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 31:24 | `top` | unknown |  | odsy binary analysis of the shipped GL library texture routines |  |
-| 23:12 | `blue` | inferred |  | odsy binary analysis of the shipped GL library texture routines |  |
-| 11:0 | `alpha` | inferred |  | odsy binary analysis of the shipped GL library texture routines |  |
+| 23:12 | `blue` | established |  | odsy binary analysis of the shipped GL library texture routines; N32 libGLcore __glOdyim_TexEnvfv 0xd9d7d40 |  |
+| 11:0 | `alpha` | established |  | odsy binary analysis of the shipped GL library texture routines; N32 libGLcore __glOdyim_TexEnvfv 0xd9d7d40 |  |
 
 ### Word `ENV_W3`
 
@@ -127,20 +155,11 @@ and restore the whole block as a copy, so they cannot change it.
 
 ### Word `FIRSTLEVEL`
 
-The write coverage of the level descriptor words (the bits the library
-writes in word 1 are the format index 25:20, size code 31:30, pitch
-11:0 and, from two internal paths only, the offset code 28:26) is
-in generated/c/buzz.h and the offset code is in OFFCODE. Word 1 bit 29
-and bits 19:12 are established as never written by the three routines
-that store level words, and inferred never written by any library
-code. What the board does with them, or with a descriptor past entry
-63, is unknown.
-
-First level descriptor index (id 0x006, count 1): bits 5:0 name the
-first level descriptor the texture unit reads. Activation writes 0
-(the base level's descriptor); the on-board mipmap builder writes 60
-(TEX_SCRATCH_LEVEL) and restores the saved word. Bits 31:6 have no
-writer and stay 0. established.
+First level descriptor index (block 0x006, one operand): bits 5:0 name the
+level descriptor the texture unit reads as level 0. Activation writes 0; the
+on-board mipmap builder writes 60 (`SCRATCH_LEVEL`) and restores the saved
+word. Bits 31:6 have no writer and stay 0. Established as what the library
+sends.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -155,23 +174,17 @@ writer and stay 0. established.
 
 ### Word `LEVEL3D_W2`
 
-3D textures. established: the library fills one level-table entry
-for a 3D target and does not change the filter, so a 3D texture whose
-application asked for a mipmap filter reaches the board with a mipmap
-filter code in the sampler word and a single level descriptor. The
-board is inferred to read level 0 plainly (nearest or linear) for 3D:
-the vendor's porting guide and a published patent both say 3D
-mipmapping is not implemented. Deriving further volume
-levels from slice spacing would go beyond what the library names.
+Level descriptor word 2
+([`TEXTURE_LEVEL_DESCRIPTOR_2`](../buzz/registers.md#word-texture_level_descriptor_2-texlevelw2)),
+written for 3D targets as the base-2 ceiling of the slice tile count (0 for a
+count below 2) and 0 otherwise. That the board takes its slice spacing from it
+is inferred, as the only reading under which a later sample finds what an
+upload wrote.
 
-Slice exponent (level descriptor word 2, 3D targets only). The notes
-establish that activation writes level word 2 bits 11:0 for a 3D
-target, as the base-2 ceiling of the slice tile count (0 for a count
-below 2). generated/c/buzz.h lists that word as unknown because its sender
-list there predates this finding; this file carries the field under
-its own word name so the two do not overlap. Board reading: inferred
-(the only reading under which a later sample finds what an upload
-wrote).
+The library fills one level-table entry for a 3D target and does not change
+the filter, so a mipmap filter code can reach the board with a single level
+descriptor. The porting guide and a published patent say 3D mipmapping is not
+implemented, so the board is inferred to read level 0 nearest or linear.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -179,26 +192,40 @@ wrote).
 
 ### Word `LOD`
 
+One of the four operands of `OP_TEXLOD`: two's complement with eight fraction
+bits in bits 13:0, trunc(x * 256) & 0x3fff. The biases are clamped to
+[-32, 31.996] and the limits to [-15, 15] (`LOD_LIMIT`); the maximum sent is
+min(MAX_LOD, MAX_LEVEL - BASE_LEVEL). The defaults are 0x3100 (-15.0) for the
+minimum and 0x0f00 (15.0) for the maximum. `GL_TEXTURE_LOD_BIAS_R_SGIX` never
+reaches the board. Established as what the library sends
+([BUZZ notes](../buzz/README.md)).
+
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 13:0 | `value` | established |  | odsy binary analysis of the shipped GL library texture routines |  |
 
 ### Word `MODE_W0`
 
+Operand 0 of `OP_TEXMODE`.
+
+Bits 14:10, 9:5 and 4:0 are the log2 of the base level's size on S, T and R,
+border excluded: the level 0 size exponent less the base level, at least 0.
+
 Bits 24:20 and 19:15 hold the log2 width and height of the detail texture's
-level 0, border excluded, with no base-level subtraction (bits 14:0 subtract
-it). The library writes them only for a detail magnification filter on a 2D
-target when the detail's level-0 board format index equals the primary's and
-its first level is not empty; otherwise it sets the filter field to 1 and
-leaves them as they were, so they keep stale values and matter only while
-word 4 carries magnification code 2, 3 or 4. Established as library writes;
-that the board reads the detail size from them is inferred.
+level 0, border excluded, with no base-level subtraction. The library writes
+them only for a detail magnification filter on a 2D target when the detail's
+level-0 format index equals the primary's and its first level is not empty;
+otherwise it sets the filter field to 1 (linear) and leaves them stale, so
+they matter only while the sampler word carries magnification code 2, 3 or 4.
+Established as library writes; that the board reads the detail size from them
+is inferred.
 
 detail_level (bits 29:25) is the detail level as a positive count,
-min(-level, 15): the field is five bits wide but the library never sends
-more than 15. detail_modulate (bit 31) is 1 for the modulate detail
-function and 0 for add. Detail texture entries sit at the top of the level
-table (texture-state.md, "Detail size and entries").
+min(-level, 15). detail_modulate (bit 31) is 1 for the modulate detail
+function and 0 for add. Detail entries sit at the top of the level table
+([detail size and entries](texture-state.md#detail-size-and-entries)). A new
+texture object holds 0x08000000, so the field reads level 4 until the
+application sets one, and bit 30 starts clear; no routine read writes bit 30.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -213,18 +240,18 @@ table (texture-state.md, "Detail size and entries").
 
 ### Word `MODE_W1`
 
-Operands 1, 2 and 3 (S, T, R). established as widths and as the values
-written.
-  max_clamp  bits 16:0, whole texels: trunc(2^n * clamp), n the level
-             size exponent less the base level (at least 0), clamp the
-             per-axis maximum-clamp parameter (default 1.0). The
-             default is therefore the whole level size, not size less
-             one. The conversion truncates and the 17-bit mask wraps;
-             it does not saturate. Bit 17 and bits 31:24 are kept from
-             the previous word and never named by a store: unknown.
-  wrap_aux   bits 23:18, a 6-bit value set together with that axis's
-             wrap mode in the sampler word (see WRAPAUX below). Its
-             meaning on the board is unknown.
+Operands 1, 2 and 3 of `OP_TEXMODE` are `MODE_W1` (S), `MODE_W2` (T) and
+`MODE_W3` (R), with the same layout.
+
+max_clamp (bits 16:0) is in whole texels: trunc(2^n * clamp), where n is the
+level size exponent less the base level (at least 0) and clamp the per-axis
+maximum-clamp parameter (default 1.0), so the default is the whole level size.
+The conversion truncates and the 17-bit mask wraps. The
+`GL_SGIX_texture_coordinate_clamp` specification defines the parameter as the
+upper bound under `GL_CLAMP`; what the board does with it under other wraps
+is unknown. wrap_aux (bits 23:18) is set with that axis's wrap mode (see
+`WRAPAUX`); its meaning on the board is unknown. Bit 17 and bits 31:24 are
+kept from the previous word and never named by a store.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -253,19 +280,13 @@ written.
 
 ### Word `MODE_W5`
 
-The R axis setter writes repeat to the sampler for any target but 3D
-(established). Any other wrap enumerant is refused by the library. The
-library sends every combination of the four modes on the three axes; a
-mixed state (for example S clamp, T repeat) reaches the board as the
-per-axis fields and nothing else. What the board does with a mixed
-state is unknown: every program the notes saw sets one wrap on all axes.
-
-Operands 5 and 6: the border colour, four unsigned 12-bit channels,
-red in operand 5 bits 23:12, green in operand 5 bits 11:0, blue in
-operand 6 bits 23:12 and alpha in operand 6 bits 11:0. A float x
-converts as in ENV_W1. established. Operand 5 bits 31:24 and
-operand 6 bits 31:25 are unknown. Operand 6 bit 24 is the offset flag
-(below). The default border colour the library writes: not recorded.
+Operands 5 and 6 of `OP_TEXMODE` (`MODE_W5`, `MODE_W6`) are the border colour,
+four unsigned 12-bit channels: red and green in operand 5, blue and alpha in
+operand 6, converted as the environment colour is (`ENV_W1`). A new texture
+object holds 0 in both words, so the default is (0,0,0,0), which matches the
+porting guide (007-4271-001 p. 18). Operand 6 bit 24 (`has_offset`) is set for
+a texture whose level 0 has a border, the complement of sampler word bit 28.
+Operand 5 bits 31:24 and operand 6 bits 31:25 are unknown.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -284,17 +305,12 @@ operand 6 bits 31:25 are unknown. Operand 6 bit 24 is the offset flag
 
 ### Word `OFFCODE`
 
-Offset code (level descriptor word 1 bits 28:26,
-generated/c/buzz.h TEXTURE_LEVEL_DESCRIPTOR_1.offset_code). Two writers: the on-board
-mipmap builder stores 2 only when the record's offset word equals 2,
-which the allocator never produces, so it stores 0; the
-pixel-to-texture move stores a value its helper derives from the
-source object's size and pixel-mode words: 0 for six of the pairs
-traced and 2 for exactly one pair; every other pair is a GL error. The
-builders traced give only pairs that map to 0, so code 2 is the move's
-only possible nonzero output and no traced path produces it: inferred
-unreachable in the shipped software, not excluded. Whether the board
-treats 1..7 differently from 0 is unknown.
+Offset code, level descriptor word 1 bits 28:26. The mipmap builder stores 0
+(its test for 2 never holds) and the pixel-to-texture move stores 0, or 2 for
+one source pair that no traced caller supplies, so code 2 is inferred
+unreachable in shipped software. Whether the board treats 1 to 7 differently
+from 0 is unknown; drawing one texture with each code on a board would settle
+it ([the offset code](texture-formats.md#the-offset-code-level-word-1-bits-2826-and-the-offset-flag-pair)).
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -321,13 +337,12 @@ board side depend on the booked bytes per texel?").
 
 ### Word `TARGET`
 
-Active texture target (id 0x005, count 1). The word is shared with the
-clip-plane and path-selection bits of the same block; only the target
-bits are listed. established as what the library sets: bit 5 for a
-complete 3D texture, else bit 4 for a complete 2D texture, else bit 3
-for a complete 1D texture; bit 10 together with any of them. When no
-enabled target has a complete texture, bits 5:3 and 11:10 are cleared.
-Bit 11 is only ever cleared: unknown.
+Active texture target (block 0x005, one operand). The word is shared with the
+clip-plane and path-selection bits of the same block; only the target bits are
+listed. The library sets bit 5 for a complete 3D texture, else bit 4 for a
+complete 2D texture, else bit 3 for a complete 1D texture, and bit 10 with any
+of them; with no complete texture on an enabled target it clears bits 5:3 and
+11:10. Bit 11 is only ever cleared, so its meaning is unknown.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -339,11 +354,10 @@ Bit 11 is only ever cleared: unknown.
 
 ### Word `WRAPAUX`
 
-Wrap modes are independent per axis: each setter takes one enumerant,
-writes one axis and looks at no other. The wrap codes themselves (0
-repeat, 1 clamp to edge, 2 clamp, 3 clamp to border) are the sampler
-word's wrap_s, wrap_t and wrap_r fields (generated/c/buzz.h). The value that
-goes with each code in wrap_aux, established:
+The value that goes into bits 23:18 of an axis's `MODE_W1` to `MODE_W3` word
+with each wrap code of the sampler word (0 repeat, 1 clamp to edge, 2 clamp,
+3 clamp to border). Each axis is set on its own; the R setter sends repeat for
+any target but 3D.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -353,49 +367,52 @@ goes with each code in wrap_aux, established:
 
 | Constant | Value | Grade | Source | Description |
 |---|---|---|---|---|
-| `BORDER_MAX` | 0x1 | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `COLOUR12_BITS` | 0xc | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `COLOUR12_LANE_MASK` | 0xfff | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `COLOUR12_MAX` | 0xfff | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `COLOUR12_ROUND_SCALE` | 0xfff | established | odsy binary analysis of the shipped GL library texture routines |  |
+| `BORDER_MAX` | 0x1 | established | odsy binary analysis of the shipped GL library texture routines | largest GL texture border width, in texels |
+| `COLOUR12_BITS` | 0xc | established | odsy binary analysis of the shipped GL library texture routines | width of a colour channel in the environment, border and table words |
+| `COLOUR12_LANE_MASK` | 0xfff | established | odsy binary analysis of the shipped GL library texture routines | mask of one 12-bit channel |
+| `COLOUR12_MAX` | 0xfff | established | odsy binary analysis of the shipped GL library texture routines | largest channel value |
+| `COLOUR12_ROUND_SCALE` | 0xfff | established | odsy binary analysis of the shipped GL library texture routines | colour-table conversion, trunc(4095 x + 0.5); the environment and border colours use trunc(4096 x) |
 | `COLTAB_A_BASE` | 0x3e00 | established | odsy binary analysis of the shipped GL library texture routines | red and green lanes |
 | `COLTAB_B_BASE` | 0x3e10 | established | odsy binary analysis of the shipped GL library texture routines | blue and alpha lanes |
 | `COLTAB_C_BASE` | 0x3e20 | inferred | odsy binary analysis of the shipped GL library texture routines | never sent |
 | `COLTAB_D_BASE` | 0x3e30 | inferred | odsy binary analysis of the shipped GL library texture routines | never sent |
-| `COLTAB_ENTRIES` | 0x100 | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `COLTAB_MAX_WIDTH` | 0x100 | established | odsy binary analysis of the shipped GL library texture routines |  |
+| `COLTAB_ENTRIES` | 0x100 | established | odsy binary analysis of the shipped GL library texture routines | entries in the texture colour table |
+| `COLTAB_MAX_WIDTH` | 0x100 | established | odsy binary analysis of the shipped GL library texture routines | widest table an application may load |
 | `COLTAB_UPLOAD_LAST` | 0xf | established | odsy binary analysis of the shipped GL library texture routines | last colour-table upload index, 0 to 15 |
 | `COLTAB_UPLOAD_SHIFT` | 0x4 | established | odsy binary analysis of the shipped GL library texture routines | upload index is entry >> 4 |
 | `COLTAB_UPLOAD_WORDS` | 0x10 | established | odsy binary analysis of the shipped GL library texture routines | words per colour-table upload |
 | `COLTAB_WORD_MASK` | 0xf | established | odsy binary analysis of the shipped GL library texture routines | word index within an upload is entry & 15 |
-| `DETAIL_COUNT_MAX` | 0xf | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `DETAIL_FIRST` | 0x31 | established | odsy binary analysis of the shipped GL library texture routines |  |
+| `DETAIL_COUNT_MAX` | 0xf | established | odsy binary analysis of the shipped GL library texture routines | largest detail level sent in MODE_W0 |
+| `DETAIL_FIRST` | 0x31 | established | odsy binary analysis of the shipped GL library texture routines | lowest level-table entry a detail image can use (64 - 15) |
 | `ENV_WORDS` | 0x5 | established | odsy binary analysis of the shipped GL library texture routines | operand count of the TEXENV command |
 | `FMT_INDEX_MAX_USED` | 0x31 | established | odsy binary analysis of the shipped GL library texture routines | 0..49 span the tables |
-| `LEVEL_TABLE_ENTRIES` | 0x40 | established | odsy binary analysis of the shipped GL library texture routines |  |
+| `LEVEL_TABLE_ENTRIES` | 0x40 | established | odsy binary analysis of the shipped GL library texture routines | level descriptors in the table |
 | `LOD_BITS` | 0xe | established | odsy binary analysis of the shipped GL library texture routines | width of the LOD value field, bits 13:0 |
 | `LOD_LIMIT` | 0xf | established | odsy binary analysis of the shipped GL library texture routines | min/max clamp |
-| `LOD_MAX_DEFAULT` | 0xf00 | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `LOD_MIN_DEFAULT` | 0x3100 | established | odsy binary analysis of the shipped GL library texture routines |  |
+| `LOD_MAX_DEFAULT` | 0xf00 | established | odsy binary analysis of the shipped GL library texture routines | 15.0 |
+| `LOD_MIN_DEFAULT` | 0x3100 | established | odsy binary analysis of the shipped GL library texture routines | -15.0 |
 | `LOD_WORDS` | 0x4 | established | odsy binary analysis of the shipped GL library texture routines | operand count of the TEXLOD command |
 | `MODE_WORDS` | 0x7 | established | odsy binary analysis of the shipped GL library texture routines | operand count of the TEXMODE command |
 | `OFFSET_WORDS` | 0x3 | established | odsy binary analysis of the shipped GL library texture routines | operand count of the TEXOFFSET command |
+| `OP_DETAIL` | 0x3e40 | established | odsy binary analysis of the shipped GL library texture routines | add the upload number, 0 to 15; 16 operands |
 | `OP_FIRSTLEVEL` | 0x406 | established | odsy binary analysis of the shipped GL library texture routines |  |
+| `OP_LEVEL` | 0xe80 | established | odsy binary analysis of the shipped GL library texture routines | add the level-table entry, 0 to 63 |
+| `OP_SCALE_BIAS` | 0x203b | established | odsy binary analysis of the shipped GL library texture routines | post-filter scale and bias, 8 operands |
 | `OP_TARGET` | 0x405 | established | odsy binary analysis of the shipped GL library texture routines |  |
 | `OP_TEXENV` | 0x141b | established | odsy binary analysis of the shipped GL library texture routines |  |
 | `OP_TEXLOD` | 0x1013 | established | odsy binary analysis of the shipped GL library texture routines |  |
 | `OP_TEXMODE` | 0x1c16 | established | odsy binary analysis of the shipped GL library texture routines | same as BUZZ_OP_TEXMODE |
 | `OP_TEXOFFSET` | 0xc3e | established | odsy binary analysis of the shipped GL library texture routines |  |
 | `PIXCLASS_COUNT` | 0x12 | established | odsy binary analysis of the shipped GL library texture routines | pixel classes 0 to 17; classes 18 and above fail on the move path |
-| `PRIMARY_LAST` | 0xf | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `PRIMARY_LEVELS_MAX` | 0x10 | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `SCRATCH_LEVEL` | 0x3c | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `SIZE_MAX` | 0x8000 | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `SLICE_STRIDE_BASE` | 0x20 | established | odsy binary analysis of the shipped GL library texture routines | arithmetic |
-| `TABLE_LAST` | 0x3f | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `TILE_TEXELS` | 0x10 | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `UNUSED_FIRST` | 0x10 | established | odsy binary analysis of the shipped GL library texture routines |  |
-| `UNUSED_LAST` | 0x30 | established | odsy binary analysis of the shipped GL library texture routines |  |
+| `PRIMARY_LAST` | 0xf | established | odsy binary analysis of the shipped GL library texture routines | last level-table entry of a primary mipmap chain |
+| `PRIMARY_LEVELS_MAX` | 0x10 | established | odsy binary analysis of the shipped GL library texture routines | most primary levels |
+| `SCRATCH_LEVEL` | 0x3c | established | odsy binary analysis of the shipped GL library texture routines | entry the on-board mipmap builder and the pixel-to-texture move use |
+| `SIZE_MAX` | 0x8000 | established | odsy binary analysis of the shipped GL library texture routines | largest level size less its border, in texels |
+| `SLICE_STRIDE_BASE` | 0x20 | established | odsy binary analysis of the shipped GL library texture routines | a 3D slice is (SLICE_STRIDE_BASE << size code) << word 2 address units of 16 bytes |
+| `TABLE_LAST` | 0x3f | established | odsy binary analysis of the shipped GL library texture routines | last level-table entry |
+| `TILE_TEXELS` | 0x10 | established | odsy binary analysis of the shipped GL library texture routines | side of a tile, in texels |
+| `UNUSED_FIRST` | 0x10 | established | odsy binary analysis of the shipped GL library texture routines | first level-table entry activation never writes |
+| `UNUSED_LAST` | 0x30 | established | odsy binary analysis of the shipped GL library texture routines | last level-table entry activation never writes |
 
 ## Test vectors
 
