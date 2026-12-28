@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 8d77b4e4b027ea54958f72007094139675215933738d7c04b8412b5905ead0be */
+/* input sha256 aac9742f4050012b8a3f2935a55bfa10f9e71f91e39eddcf2322c073f5e1bd26 */
 /* VPro (Odyssey) "Buzz" graphics ASIC: command and image */
 #ifndef BUZZ_GEN_H
 #define BUZZ_GEN_H
@@ -110,7 +110,9 @@
 #define BUZZ_COPY_CONTROL_SIZE_CODE_INPLACE (BUZZ_COPY_CONTROL_SIZE_CODE_MASK << BUZZ_COPY_CONTROL_SIZE_CODE_SHIFT)
 
 /*
- * COPY operand 2: the two window words and the destination's second field code.
+ * COPY operand 2: destination and source row strides in 16-pixel tiles
+ * (`dst_window` and `src_window`, named before they were read as strides) and
+ * the destination's second field code ([measured.md](measured.md) section 10).
  * formerly COPY_W2.
  */
 /* word COPY_WINDOWS: 32 bits; odsy binary analysis of the shipped GL library
@@ -154,7 +156,9 @@
 #define BUZZ_FRAME_PIXEL_ALPHA_INPLACE (BUZZ_FRAME_PIXEL_ALPHA_MASK << BUZZ_FRAME_PIXEL_ALPHA_SHIFT)
 
 /*
- * Image header word 0: board reference. formerly HDR_W0.
+ * Image header word 0: board reference. `ref` is a board address, or with
+ * `window_rel` (bit 29) set the drawable code 0x10000019 (read) or 0x10000010
+ * (draw). formerly HDR_W0.
  */
 /* word IMAGE_BOARD_REF: 32 bits; odsy binary analysis of the shipped GL library
  * and kernel command senders */
@@ -206,7 +210,9 @@
 #define BUZZ_IMAGE_SIZE_WIDTH_INPLACE (BUZZ_IMAGE_SIZE_WIDTH_MASK << BUZZ_IMAGE_SIZE_WIDTH_SHIFT)
 
 /*
- * Image header word 2: the window word. formerly HDR_W2.
+ * Image header word 2: the surface's row stride in 16-pixel tiles, with 4096
+ * sent as 1. The stride reading is inferred from the copy recording and the
+ * texture pitch; the field keeps its older name. formerly HDR_W2.
  */
 /* word IMAGE_WINDOW: 32 bits; odsy binary analysis of the shipped GL library
  * and kernel command senders */
@@ -216,7 +222,8 @@
 #define BUZZ_IMAGE_WINDOW_WINDOW_WORD_INPLACE (BUZZ_IMAGE_WINDOW_WINDOW_WORD_MASK << BUZZ_IMAGE_WINDOW_WINDOW_WORD_SHIFT)
 
 /*
- * Pixel-mode descriptor, first word. formerly PIXMODE_W0.
+ * Operand 1 of block 0x017: the row stride in 16-pixel tiles (inferred; the
+ * field keeps its older name). formerly PIXMODE_W0.
  */
 /* word PIXEL_MODE_DESCRIPTOR_0: 32 bits; odsy binary analysis of the shipped GL
  * library and kernel command senders */
@@ -226,20 +233,35 @@
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_0_WINDOW_WORD_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_0_WINDOW_WORD_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_0_WINDOW_WORD_SHIFT)
 
 /*
- * Pixel-mode descriptor, second word. formerly PIXMODE_W1.
+ * Operand 2 of block 0x017, the status word ([measured.md](measured.md) section
+ * 5). formerly PIXMODE_W1.
+ * Each unknown bit below would be settled by a shipped routine or a published
+ * description that names it; the library, kernel and standalone driver do not.
  */
 /* word PIXEL_MODE_DESCRIPTOR_1: 32 bits; odsy binary analysis of the shipped GL
  * library and kernel command senders */
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_WIDTH           32 /* unknown */
-#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT27_SHIFT     27 /* unknown */
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT31_SHIFT     31 /* unknown */
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT31_MASK      0x1u
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT31_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT31_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT31_SHIFT)
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT29_SHIFT     29 /* unknown */
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT29_MASK      0x1u
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT29_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT29_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT29_SHIFT)
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT27_SHIFT     27 /* inferred */
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT27_MASK      0x1u
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT27_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT27_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT27_SHIFT)
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT23_SHIFT     23 /* inferred */
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT23_MASK      0x1u
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT23_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT23_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT23_SHIFT)
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_STORAGE_BIT22_SHIFT 22 /* inferred */
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_STORAGE_BIT22_MASK 0x1u
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_STORAGE_BIT22_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_STORAGE_BIT22_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_STORAGE_BIT22_SHIFT)
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT21_SHIFT     21 /* unknown */
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT21_MASK      0x1u
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT21_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT21_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT21_SHIFT)
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT20_SHIFT     20 /* unknown */
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT20_MASK      0x1u
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT20_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT20_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT20_SHIFT)
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_INDEX_CLASS_SHIFT 19 /* established */
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_INDEX_CLASS_MASK 0x1u
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_INDEX_CLASS_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_INDEX_CLASS_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_INDEX_CLASS_SHIFT)
@@ -255,6 +277,9 @@
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_FIELD_FORMAT_SHIFT 4 /* established */
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_FIELD_FORMAT_MASK 0x7u
 #define BUZZ_PIXEL_MODE_DESCRIPTOR_1_FIELD_FORMAT_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_FIELD_FORMAT_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_FIELD_FORMAT_SHIFT)
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT0_SHIFT      0 /* unknown */
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT0_MASK       0x1u
+#define BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT0_INPLACE (BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT0_MASK << BUZZ_PIXEL_MODE_DESCRIPTOR_1_BIT0_SHIFT)
 
 /*
  * A scale or bias word of the post-filter block. formerly PF.
@@ -269,6 +294,10 @@
 /*
  * Image header word 4: class and code, field geometry, pixel size.
  * The read header's word 4, and the COPY source description. formerly HDR_W4.
+ * `pixel_size` is the board pixel's size, 2 << code bytes, so only codes 0 to 3
+ * occur here. `size_field` is the field's size on the same scale in a copy, and
+ * the class field in a DMA header. `drawable` is the low bit of a selector in
+ * bits 30:28 (1 the read drawable, 0 the draw drawable).
  */
 /* word READ_HEADER: 32 bits; odsy binary analysis of the shipped GL library and
  * kernel command senders */
@@ -305,7 +334,13 @@
 #define BUZZ_READ_HEADER_CLASS_INPLACE (BUZZ_READ_HEADER_CLASS_MASK << BUZZ_READ_HEADER_CLASS_SHIFT)
 
 /*
- * The sampler word: operand 4 of the texture-mode block.
+ * The sampler word: operand 4 of the texture-mode block (TEXMODE4).
+ * `table_format` is 1 alpha, 2 luminance, 3 luminance-alpha, 4 intensity, 5
+ * RGB, 6 RGBA; `activation` is the texture's base-format class on the same
+ * numbering (inferred). What the board does with bits 18 and 14 is unknown;
+ * [texture-state.md](../texture/texture-state.md) and
+ * [texture-formats.md](../texture/texture-formats.md) give when software sets
+ * them.
  */
 /* word SAMPLER: 32 bits; odsy binary analysis of the shipped GL library and
  * kernel command senders */
@@ -348,7 +383,9 @@
 #define BUZZ_SAMPLER_COLOUR_TABLE_INPLACE (BUZZ_SAMPLER_COLOUR_TABLE_MASK << BUZZ_SAMPLER_COLOUR_TABLE_SHIFT)
 
 /*
- * Texture level descriptor, word 0. formerly TEXLEVEL_W0.
+ * Texture level descriptor, word 0. formerly TEXLEVEL_W0. The routines that
+ * store level words never write bits 31:29
+ * ([texture-state.md](../texture/texture-state.md)).
  */
 /* word TEXTURE_LEVEL_DESCRIPTOR_0: 32 bits; odsy binary analysis of the shipped
  * GL library and kernel command senders */
@@ -392,6 +429,9 @@
 /*
  * Image header word 7: format, type, size and path control.
  * The write header's word 7, and the COPY destination control. formerly HDR_W7.
+ * A DMA write also carries 0x32 in bits 31:24 (bits 29, 28 and 25), which the
+ * driver forces; their meaning is unknown
+ * ([rectangle-write.md](rectangle-write.md#by-dma)).
  */
 /* word WRITE_HEADER: 32 bits; odsy binary analysis of the shipped GL library
  * and kernel command senders */

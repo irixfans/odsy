@@ -3,7 +3,15 @@ unit = "buzz"
 name_source = "ours"
 prefix = "BUZZ"
 title = "VPro (Odyssey) \"Buzz\" graphics ASIC: command and image"
-doc = "Command opcodes and the image, copy, pixel-mode, texture-level and sampler words of the Odyssey geometry and pixel engine's command stream."
+doc = """
+Command opcodes and the image, copy, pixel-mode, texture-level and sampler words of the VPro (Odyssey, `odsy`) command stream, as software writes them to the command FIFO or into a DMA header.
+
+Also searched as: VPro command words, BUZZ FIFO words, image header words 0 to 7, DMA transfer header, COPY block 0x2031, pixel mode block 0x017, status word, level descriptor, TEXMODE4, sampler word.
+
+The command-word grammar is in the [BUZZ notes](README.md). What the words do is in [pixel-paths.md](pixel-paths.md), [measured.md](measured.md), [words.md](words.md), [tokens.md](tokens.md) and [the texture pages](../texture/README.md). Board addresses in these words count 16-byte units ([memory layout](../board/memory-layout.md)), and row strides count 16-pixel tiles. Block 0x017 takes four operands: origin, stride, status and coarse-Z origin; only the stride and status words have fields here.
+
+Cold read: last read at d111ad3734f6 on 2026-12-28 against QEMU `sgi-origami` b9ee65669ee1 and its engine at iris fork 2ae6ead2513c: 6 gaps fixed, 5 hardware-only, 2 model approximations. Hardware-only, because no shipped software or published source decodes them: the status word's bits 31, 29, 21, 20 and 0; word 4 bit 19 of the image header; level word 0 bits 31:29 (also level word 1 bit 29 and bits 19:12); the operands of blocks 0x057, 0x04c, 0x047 and 0x04d; and what the board does with the memory-protect range. Model approximations: the model reads image-header word 4 bits 19:16 as one pixel-size field, where this page reserves bit 19; and its layout decode reads only bits 27, 19 and 15:4 of the status word.
+"""
 from = "odsy binary analysis of the shipped GL library and kernel command senders"
 public_from = ["odsy binary analysis"]
 
@@ -134,7 +142,7 @@ name_source = "ours"
 width = 32
 grade = "established"
 type_name = "CopyMixed"
-doc = "COPY operand 2: the two window words and the destination's second field code. formerly COPY_W2."
+doc = "COPY operand 2: destination and source row strides in 16-pixel tiles (`dst_window` and `src_window`, named before they were read as strides) and the destination's second field code ([measured.md](measured.md) section 10). formerly COPY_W2."
 
 [words.COPY_WINDOWS.fields]
 dst_front = { bits = [31, 31], grade = "established" }
@@ -183,7 +191,7 @@ name_source = "ours"
 width = 32
 grade = "inferred"
 type_name = "ImageWord0"
-doc = "Image header word 0: board reference. formerly HDR_W0."
+doc = "Image header word 0: board reference. `ref` is a board address, or with `window_rel` (bit 29) set the drawable code 0x10000019 (read) or 0x10000010 (draw). formerly HDR_W0."
 
 [words.IMAGE_BOARD_REF.fields]
 kept = { bits = [31, 30], grade = "inferred" }
@@ -206,7 +214,7 @@ name_source = "ours"
 width = 32
 grade = "established"
 type_name = "ImageWord2"
-doc = "Image header word 2: the window word. formerly HDR_W2."
+doc = "Image header word 2: the surface's row stride in 16-pixel tiles, with 4096 sent as 1. The stride reading is inferred from the copy recording and the texture pitch; the field keeps its older name. formerly HDR_W2."
 
 [words.IMAGE_WINDOW.fields]
 window_word = { bits = [11, 0], grade = "established" }
@@ -229,14 +237,15 @@ grade = "unknown"
 type_name = "ReadHeader"
 doc = """
 Image header word 4: class and code, field geometry, pixel size.
-The read header's word 4, and the COPY source description. formerly HDR_W4."""
+The read header's word 4, and the COPY source description. formerly HDR_W4.
+`pixel_size` is the board pixel's size, 2 << code bytes, so only codes 0 to 3 occur here. `size_field` is the field's size on the same scale in a copy, and the class field in a DMA header. `drawable` is the low bit of a selector in bits 30:28 (1 the read drawable, 0 the draw drawable)."""
 
 [words.READ_HEADER.fields]
 front = { bits = [31, 31], grade = "established" }
 drawable = { bits = [28, 28], grade = "established" }
 second_field_code = { bits = [27, 24], grade = "established", doc = "formerly field_b" }
 first_field_code = { bits = [23, 20], grade = "established", doc = "formerly field_a" }
-pixel_size_bit19 = { bits = [19, 19], grade = "unknown", doc = "formerly pixel_size_b19" }
+pixel_size_bit19 = { bits = [19, 19], grade = "unknown", doc = "formerly pixel_size_b19. No shipped code sets it; a routine that does, or a published description, would settle it" }
 pixel_size = { bits = [18, 16], grade = "inferred", enum = "psize" }
 size_field = { bits = [15, 13], grade = "established" }
 bit12 = { bits = [12, 12], grade = "established" }
@@ -273,7 +282,8 @@ grade = "inferred"
 type_name = "WriteHeader"
 doc = """
 Image header word 7: format, type, size and path control.
-The write header's word 7, and the COPY destination control. formerly HDR_W7."""
+The write header's word 7, and the COPY destination control. formerly HDR_W7.
+A DMA write also carries 0x32 in bits 31:24 (bits 29, 28 and 25), which the driver forces; their meaning is unknown ([rectangle-write.md](rectangle-write.md#by-dma))."""
 
 [words.WRITE_HEADER.fields]
 differs = { bits = [30, 30], grade = "established" }
@@ -329,7 +339,7 @@ name_source = "ours"
 width = 32
 grade = "established"
 type_name = "PixelModeW0"
-doc = "Pixel-mode descriptor, first word. formerly PIXMODE_W0."
+doc = "Operand 1 of block 0x017: the row stride in 16-pixel tiles (inferred; the field keeps its older name). formerly PIXMODE_W0."
 
 [words.PIXEL_MODE_DESCRIPTOR_0.fields]
 window_word = { bits = [11, 0], grade = "established" }
@@ -339,24 +349,31 @@ name_source = "ours"
 width = 32
 grade = "unknown"
 type_name = "PixelModeW1"
-doc = "Pixel-mode descriptor, second word. formerly PIXMODE_W1."
+doc = """
+Operand 2 of block 0x017, the status word ([measured.md](measured.md) section 5). formerly PIXMODE_W1.
+Each unknown bit below would be settled by a shipped routine or a published description that names it; the library, kernel and standalone driver do not."""
 
 [words.PIXEL_MODE_DESCRIPTOR_1.fields]
-bit27 = { bits = [27, 27], grade = "unknown" }
-storage_bit22 = { bits = [22, 22], grade = "inferred", doc = "formerly storage3" }
-bit21 = { bits = [21, 21], grade = "unknown" }
-index_class = { bits = [19, 19], grade = "established" }
-size_field = { bits = [15, 13], grade = "established" }
-storage = { bits = [12, 10], grade = "established" }
-layout = { bits = [9, 7], grade = "established" }
+bit31 = { bits = [31, 31], grade = "unknown", doc = "set by the clear path with bit 23; effect unknown" }
+bit29 = { bits = [29, 29], grade = "unknown", doc = "set and cleared by the library's context validation; effect unknown" }
+bit27 = { bits = [27, 27], grade = "inferred", doc = "scratch buffer: no buffer select, screen mask, window-id check or window offset. The role is as SGI's standalone driver source describes it; the position is from library behaviour" }
+bit23 = { bits = [23, 23], grade = "inferred", doc = "asks for the block fill on a clear, and is the swap's transient bit" }
+storage_bit22 = { bits = [22, 22], grade = "inferred", doc = "formerly storage3. set when bits 12:10 are 3" }
+bit21 = { bits = [21, 21], grade = "unknown", doc = "copied from the kernel's make-current reply; meaning unknown" }
+bit20 = { bits = [20, 20], grade = "unknown", doc = "seen only in the scratch image select 0x08104851" }
+index_class = { bits = [19, 19], grade = "established", doc = "colour-index visual" }
+size_field = { bits = [15, 13], grade = "established", doc = "frame-buffer pixel size, 2 << code bytes" }
+storage = { bits = [12, 10], grade = "established", doc = "bytes of the pixel the visual uses, 2 << code" }
+layout = { bits = [9, 7], grade = "established", doc = "how the visual arranges those bytes" }
 field_format = { bits = [6, 4], grade = "established", enum = "fieldfmt" }
+bit0 = { bits = [0, 0], grade = "unknown", doc = "seen only in the scratch image select 0x08104851" }
 
 [words.SAMPLER]
 name_source = "ours"
 width = 32
 grade = "established"
 type_name = "SamplerWord"
-doc = "The sampler word: operand 4 of the texture-mode block."
+doc = "The sampler word: operand 4 of the texture-mode block (TEXMODE4). `table_format` is 1 alpha, 2 luminance, 3 luminance-alpha, 4 intensity, 5 RGB, 6 RGBA; `activation` is the texture's base-format class on the same numbering (inferred). What the board does with bits 18 and 14 is unknown; [texture-state.md](../texture/texture-state.md) and [texture-formats.md](../texture/texture-formats.md) give when software sets them."
 
 [words.SAMPLER.fields]
 no_offset = { bits = [28, 28], grade = "established" }
@@ -385,11 +402,11 @@ name_source = "ours"
 width = 32
 grade = "unknown"
 type_name = "TexLevelW0"
-doc = "Texture level descriptor, word 0. formerly TEXLEVEL_W0."
+doc = "Texture level descriptor, word 0. formerly TEXLEVEL_W0. The routines that store level words never write bits 31:29 ([texture-state.md](../texture/texture-state.md))."
 
 [words.TEXTURE_LEVEL_DESCRIPTOR_0.fields]
-kept = { bits = [31, 29], grade = "unknown" }
-addr = { bits = [28, 0], grade = "inferred", doc = "written from the texture object's per-level value (established); that it is a board-memory address is inferred" }
+kept = { bits = [31, 29], grade = "unknown", doc = "effect unknown; a shipped writer of these bits or a published description would settle it" }
+addr = { bits = [28, 0], grade = "inferred", doc = "written from the texture object's per-level value (established); that it is a board-memory address in 16-byte units is inferred" }
 
 [words.TEXTURE_LEVEL_DESCRIPTOR_1]
 name_source = "ours"
@@ -399,9 +416,9 @@ type_name = "TexLevelW1"
 doc = "Texture level descriptor, word 1. formerly TEXLEVEL_W1."
 
 [words.TEXTURE_LEVEL_DESCRIPTOR_1.fields]
-size_code = { bits = [31, 30], grade = "established" }
-offset_code = { bits = [28, 26], grade = "established" }
-format_index = { bits = [25, 20], grade = "established" }
+size_code = { bits = [31, 30], grade = "established", doc = "the object's storage class; 2 << code bytes a texel is inferred" }
+offset_code = { bits = [28, 26], grade = "established", doc = "0, or 2 from one image-move source pair" }
+format_index = { bits = [25, 20], grade = "established", doc = "texel format index, tabulated in texture-formats.md" }
 pitch = { bits = [11, 0], grade = "inferred", doc = "the level's row in 16-texel units rounded up to even (established arithmetic); that it is a pitch in tiles is inferred" }
 
 [words.TEXTURE_LEVEL_DESCRIPTOR_2]
@@ -412,7 +429,7 @@ type_name = "TexLevelW2"
 doc = "Texture level descriptor, word 2. formerly TEXLEVEL_W2."
 
 [words.TEXTURE_LEVEL_DESCRIPTOR_2.fields]
-bits = { bits = [11, 0], grade = "established" }
+bits = { bits = [11, 0], grade = "established", doc = "3D textures: ceiling of log2(row length x rows, both in tiles), the slice spacing; 0 for other targets" }
 
 [constants]
 ALPHA_TEST_FUNC_ALWAYS = { value = 0x7, grade = "established" }
@@ -441,15 +458,15 @@ CMD_ALPHA_TEST = { value = 0x1041e, grade = "established", doc = "see ALPHA_TEST
 CMD_STENCIL_CONTROL = { value = 0x1041f, grade = "established", doc = "formerly CMD_BLK_01F. stencil control: mask 15:8, reference 7:0, function 27:25, fail, depth-fail and pass operations in 24:22, 21:19 and 18:16 (inferred from shipped software, see Stencil in raster-reference.md); one operand" }
 CMD_IMAGE_CHAIN_SETUP = { value = 0x10842, grade = "established", doc = "formerly CMD_BLK_042. two operands, image-chain set-up" }
 # UNSURE: positional name, the TOML does not say what this command or word does; old name CMD_BLK_047.
-CMD_WORD_11847 = { value = 0x11847, grade = "established", doc = "formerly CMD_BLK_047. six operands, only zeros are ever sent" }
+CMD_WORD_11847 = { value = 0x11847, grade = "established", doc = "formerly CMD_BLK_047. six operands, only zeros are ever sent; effect unknown, would be settled by a sender with other values or a published description" }
 # UNSURE: positional name, the TOML does not say what this command or word does; old name CMD_BLK_04C.
-CMD_WORD_1044C = { value = 0x1044c, grade = "established", doc = "formerly CMD_BLK_04C. one operand" }
+CMD_WORD_1044C = { value = 0x1044c, grade = "established", doc = "formerly CMD_BLK_04C. one operand, sent at context validation; field unknown, would be settled by naming the GL state that changes it" }
 # UNSURE: positional name, the TOML does not say what this command or word does; old name CMD_BLK_04D.
-CMD_WORD_13C4D = { value = 0x13c4d, grade = "established", doc = "formerly CMD_BLK_04D. sixteen operands" }
+CMD_WORD_13C4D = { value = 0x13c4d, grade = "established", doc = "formerly CMD_BLK_04D. sixteen operands, a third bitmap beside the stipple rows; contents unknown, would be settled by the routine that fills them" }
 CMD_PRECLIP_DEPTH_FLAGS = { value = 0x10451, grade = "established", doc = "formerly CMD_BLK_051. bit 0 and bit 1 are set from the vertex pre-clip class and a reversed depth range (roles inferred); one operand" }
 CMD_WINDOW_HEIGHT_STATE = { value = 0x10456, grade = "established", doc = "formerly CMD_BLK_056. one operand: bits 11:0 take the context window height (the library rewrites them when the window size changes and clears them for bitmap draws; role inferred), the other bits are unknown" }
 # UNSURE: positional name, the TOML does not say what this command or word does; old name CMD_BLK_057.
-CMD_WORD_10457 = { value = 0x10457, grade = "established", doc = "formerly CMD_BLK_057. one operand" }
+CMD_WORD_10457 = { value = 0x10457, grade = "established", doc = "formerly CMD_BLK_057. one operand, 13 at context set-up; meaning unknown, would be settled by a published description" }
 CMD_BUFFER_SELECT = { value = 0x10424, grade = "established", doc = "one operand, role inferred as the draw-buffer select" }
 CMD_CLASS1_PREFIX = { value = 0x10000, grade = "established" }
 CMD_CLIP_ORIGIN_PAIR = { value = 0x10840, grade = "established", doc = "two operands, part of the clip push, fields unknown" }
@@ -477,7 +494,7 @@ CMD_POSTFILTER_SCALE_BIAS = { value = 0x1083d, grade = "established", doc = "for
 CMD_PRIM_BEGIN = { value = 0x14400, grade = "established", doc = "bit 14 set, id 0, one operand: the primitive type" }
 CMD_PRIM_END = { value = 0x14001, grade = "established", doc = "no operand" }
 CMD_RANGE_BLOCK = { value = 0x10854, grade = "established", doc = "word; two operands, the lowest and highest byte addresses of board memory that writes other than the command FIFO may reach (an early IRIX standalone driver calls it a memory-protect command). The last IRIX release sends the pair below at start-up, which leaves no region below the bottom; what that asks of the board is unknown" }
-CMD_RASTER_ENABLE = { value = 0x10404, grade = "established", doc = "one operand, section 9 bits below" }
+CMD_RASTER_ENABLE = { value = 0x10404, grade = "established", doc = "one operand, the RASTER_ENABLE bits" }
 CMD_RECT_COPY = { value = 0x11453, grade = "established", doc = "five operands, sent ahead of a rectangle copy" }
 CMD_REGION_BLOCK_0 = { value = 0x13c28, grade = "established", doc = "sixteen operands" }
 CMD_REGION_BLOCK_1 = { value = 0x13c29, grade = "established", doc = "sixteen operands" }
@@ -488,7 +505,7 @@ CMD_SCREEN_MASK = { value = 0x1204b, grade = "established", doc = "word; eight o
 CMD_STIPPLE_MODE = { value = 0x1043f, grade = "established", doc = "word; one operand naming the row layout of the pattern in blocks 0x04e and 0x04f: 6 is 2 bytes a row and 64 rows, 4 is 4 bytes and 32 rows, 5 is 8 bytes and 16 rows, as the X module picks by bitmap width (the kernel textport sends 6). Bit 4 is a separate flag, inferred to paint the background where a pattern bit is 0. The board's reading of the field is inferred from these senders" }
 CMD_STIPPLE_ROWS_HI = { value = 0x13c4e, grade = "established", doc = "sixteen operands: rows 31 down to 16 of the 32 by 32 polygon stipple" }
 CMD_STIPPLE_ROWS_LO = { value = 0x13c4f, grade = "established", doc = "sixteen operands: rows 15 down to 0" }
-CMD_TAG_WRITEBACK = { value = 0x10a5a, grade = "established", doc = "word (block 0x25a, count 2); two operands: a host location (the record word at 5840 ORed with 0x8000, or a halfword index) and a 16-bit tag, 0x5a00 or an 8-bit value for the DMA completion tag. That the board writes the tag to that location is inferred (the host-write fence, README section 14)" }
+CMD_TAG_WRITEBACK = { value = 0x10a5a, grade = "established", doc = "word (block 0x25a, count 2); two operands: a host location (the record word at 5840 ORed with 0x8000, or a halfword index) and a 16-bit tag, 0x5a00 or an 8-bit value for the DMA completion tag. That the board writes the tag to that location is inferred (the host-write fence in README.md)" }
 CMD_WAIT = { value = 0x10443, grade = "established", doc = "one operand, role inferred" }
 CMD_WINDOW_DESC = { value = 0x11017, grade = "established", doc = "four operands: the pixel mode (origin, stride, status, coarse-Z origin); the status fields are decoded in measured.md section 5, role inferred" }
 CMD_WRITE_MASKS = { value = 0x10452, grade = "established", doc = "one operand: index 11:0, stencil 19:12, RGBA enables 23:20, depth 24" }

@@ -1,11 +1,17 @@
 <!-- generated from devices/buzz/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 8d77b4e4b027ea54958f72007094139675215933738d7c04b8412b5905ead0be -->
+<!-- input sha256 aac9742f4050012b8a3f2935a55bfa10f9e71f91e39eddcf2322c073f5e1bd26 -->
 
 # VPro (Odyssey) "Buzz" graphics ASIC: command and image
 
-Command opcodes and the image, copy, pixel-mode, texture-level and sampler words of the Odyssey geometry and pixel engine's command stream.
+Command opcodes and the image, copy, pixel-mode, texture-level and sampler words of the VPro (Odyssey, `odsy`) command stream, as software writes them to the command FIFO or into a DMA header.
+
+Also searched as: VPro command words, BUZZ FIFO words, image header words 0 to 7, DMA transfer header, COPY block 0x2031, pixel mode block 0x017, status word, level descriptor, TEXMODE4, sampler word.
+
+The command-word grammar is in the [BUZZ notes](README.md). What the words do is in [pixel-paths.md](pixel-paths.md), [measured.md](measured.md), [words.md](words.md), [tokens.md](tokens.md) and [the texture pages](../texture/README.md). Board addresses in these words count 16-byte units ([memory layout](../board/memory-layout.md)), and row strides count 16-pixel tiles. Block 0x017 takes four operands: origin, stride, status and coarse-Z origin; only the stride and status words have fields here.
+
+Cold read: last read at d111ad3734f6 on 2026-12-28 against QEMU `sgi-origami` b9ee65669ee1 and its engine at iris fork 2ae6ead2513c: 6 gaps fixed, 5 hardware-only, 2 model approximations. Hardware-only, because no shipped software or published source decodes them: the status word's bits 31, 29, 21, 20 and 0; word 4 bit 19 of the image header; level word 0 bits 31:29 (also level word 1 bit 29 and bits 19:12); the operands of blocks 0x057, 0x04c, 0x047 and 0x04d; and what the board does with the memory-protect range. Model approximations: the model reads image-header word 4 bits 19:16 as one pixel-size field, where this page reserves bit 19; and its layout decode reads only bits 27, 19 and 15:4 of the status word.
 
 Unit `buzz`, macro prefix `BUZZ`.
 Default source: odsy binary analysis of the shipped GL library and kernel command senders.
@@ -56,7 +62,7 @@ COPY operand 7 beyond the write header: flags set around the walk. formerly COPY
 
 ### Word `COPY_WINDOWS` (CopyMixed)
 
-COPY operand 2: the two window words and the destination's second field code. formerly COPY_W2.
+COPY operand 2: destination and source row strides in 16-pixel tiles (`dst_window` and `src_window`, named before they were read as strides) and the destination's second field code ([measured.md](measured.md) section 10). formerly COPY_W2.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -83,7 +89,7 @@ simulator's output, not a board's. Values below 0.1 are not tested.
 
 ### Word `IMAGE_BOARD_REF` (ImageWord0)
 
-Image header word 0: board reference. formerly HDR_W0.
+Image header word 0: board reference. `ref` is a board address, or with `window_rel` (bit 29) set the drawable code 0x10000019 (read) or 0x10000010 (draw). formerly HDR_W0.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -119,7 +125,7 @@ Image header word 3: width and height. formerly HDR_W3.
 
 ### Word `IMAGE_WINDOW` (ImageWord2)
 
-Image header word 2: the window word. formerly HDR_W2.
+Image header word 2: the surface's row stride in 16-pixel tiles, with 4096 sent as 1. The stride reading is inferred from the copy recording and the texture pitch; the field keeps its older name. formerly HDR_W2.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -127,7 +133,7 @@ Image header word 2: the window word. formerly HDR_W2.
 
 ### Word `PIXEL_MODE_DESCRIPTOR_0` (PixelModeW0)
 
-Pixel-mode descriptor, first word. formerly PIXMODE_W0.
+Operand 1 of block 0x017: the row stride in 16-pixel tiles (inferred; the field keeps its older name). formerly PIXMODE_W0.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -135,18 +141,24 @@ Pixel-mode descriptor, first word. formerly PIXMODE_W0.
 
 ### Word `PIXEL_MODE_DESCRIPTOR_1` (PixelModeW1)
 
-Pixel-mode descriptor, second word. formerly PIXMODE_W1.
+Operand 2 of block 0x017, the status word ([measured.md](measured.md) section 5). formerly PIXMODE_W1.
+Each unknown bit below would be settled by a shipped routine or a published description that names it; the library, kernel and standalone driver do not.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 27 | `bit27` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 22 | `storage_bit22` | inferred |  | odsy binary analysis of the shipped GL library and kernel command senders | formerly storage3 |
-| 21 | `bit21` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 19 | `index_class` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 15:13 | `size_field` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 12:10 | `storage` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 9:7 | `layout` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
+| 31 | `bit31` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | set by the clear path with bit 23; effect unknown |
+| 29 | `bit29` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | set and cleared by the library's context validation; effect unknown |
+| 27 | `bit27` | inferred |  | odsy binary analysis of the shipped GL library and kernel command senders | scratch buffer: no buffer select, screen mask, window-id check or window offset. The role is as SGI's standalone driver source describes it; the position is from library behaviour |
+| 23 | `bit23` | inferred |  | odsy binary analysis of the shipped GL library and kernel command senders | asks for the block fill on a clear, and is the swap's transient bit |
+| 22 | `storage_bit22` | inferred |  | odsy binary analysis of the shipped GL library and kernel command senders | formerly storage3. set when bits 12:10 are 3 |
+| 21 | `bit21` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | copied from the kernel's make-current reply; meaning unknown |
+| 20 | `bit20` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | seen only in the scratch image select 0x08104851 |
+| 19 | `index_class` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | colour-index visual |
+| 15:13 | `size_field` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | frame-buffer pixel size, 2 << code bytes |
+| 12:10 | `storage` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | bytes of the pixel the visual uses, 2 << code |
+| 9:7 | `layout` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | how the visual arranges those bytes |
 | 6:4 | `field_format` | established | fieldfmt (index=0, one=2, two=3, rgba=5, rgba_short_a=6) | odsy binary analysis of the shipped GL library and kernel command senders |  |
+| 0 | `bit0` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | seen only in the scratch image select 0x08104851 |
 
 ### Word `POST_FILTER_VALUE` (PostFilterWord)
 
@@ -160,6 +172,7 @@ A scale or bias word of the post-filter block. formerly PF.
 
 Image header word 4: class and code, field geometry, pixel size.
 The read header's word 4, and the COPY source description. formerly HDR_W4.
+`pixel_size` is the board pixel's size, 2 << code bytes, so only codes 0 to 3 occur here. `size_field` is the field's size on the same scale in a copy, and the class field in a DMA header. `drawable` is the low bit of a selector in bits 30:28 (1 the read drawable, 0 the draw drawable).
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -167,7 +180,7 @@ The read header's word 4, and the COPY source description. formerly HDR_W4.
 | 28 | `drawable` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
 | 27:24 | `second_field_code` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | formerly field_b |
 | 23:20 | `first_field_code` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | formerly field_a |
-| 19 | `pixel_size_bit19` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | formerly pixel_size_b19 |
+| 19 | `pixel_size_bit19` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | formerly pixel_size_b19. No shipped code sets it; a routine that does, or a published description, would settle it |
 | 18:16 | `pixel_size` | inferred | psize (2b=0, 4b=1, 8b=2, 16b=3, 12b=4, 1b=5, 6b=6, 3b=7) | odsy binary analysis of the shipped GL library and kernel command senders |  |
 | 15:13 | `size_field` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
 | 12 | `bit12` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
@@ -176,7 +189,7 @@ The read header's word 4, and the COPY source description. formerly HDR_W4.
 
 ### Word `SAMPLER` (SamplerWord)
 
-The sampler word: operand 4 of the texture-mode block.
+The sampler word: operand 4 of the texture-mode block (TEXMODE4). `table_format` is 1 alpha, 2 luminance, 3 luminance-alpha, 4 intensity, 5 RGB, 6 RGBA; `activation` is the texture's base-format class on the same numbering (inferred). What the board does with bits 18 and 14 is unknown; [texture-state.md](../texture/texture-state.md) and [texture-formats.md](../texture/texture-formats.md) give when software sets them.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -195,12 +208,12 @@ The sampler word: operand 4 of the texture-mode block.
 
 ### Word `TEXTURE_LEVEL_DESCRIPTOR_0` (TexLevelW0)
 
-Texture level descriptor, word 0. formerly TEXLEVEL_W0.
+Texture level descriptor, word 0. formerly TEXLEVEL_W0. The routines that store level words never write bits 31:29 ([texture-state.md](../texture/texture-state.md)).
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 31:29 | `kept` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 28:0 | `addr` | inferred |  | odsy binary analysis of the shipped GL library and kernel command senders | written from the texture object's per-level value (established); that it is a board-memory address is inferred |
+| 31:29 | `kept` | unknown |  | odsy binary analysis of the shipped GL library and kernel command senders | effect unknown; a shipped writer of these bits or a published description would settle it |
+| 28:0 | `addr` | inferred |  | odsy binary analysis of the shipped GL library and kernel command senders | written from the texture object's per-level value (established); that it is a board-memory address in 16-byte units is inferred |
 
 ### Word `TEXTURE_LEVEL_DESCRIPTOR_1` (TexLevelW1)
 
@@ -208,9 +221,9 @@ Texture level descriptor, word 1. formerly TEXLEVEL_W1.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 31:30 | `size_code` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 28:26 | `offset_code` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
-| 25:20 | `format_index` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
+| 31:30 | `size_code` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | the object's storage class; 2 << code bytes a texel is inferred |
+| 28:26 | `offset_code` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | 0, or 2 from one image-move source pair |
+| 25:20 | `format_index` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | texel format index, tabulated in texture-formats.md |
 | 11:0 | `pitch` | inferred |  | odsy binary analysis of the shipped GL library and kernel command senders | the level's row in 16-texel units rounded up to even (established arithmetic); that it is a pitch in tiles is inferred |
 
 ### Word `TEXTURE_LEVEL_DESCRIPTOR_2` (TexLevelW2)
@@ -219,12 +232,13 @@ Texture level descriptor, word 2. formerly TEXLEVEL_W2.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 11:0 | `bits` | established |  | odsy binary analysis of the shipped GL library and kernel command senders |  |
+| 11:0 | `bits` | established |  | odsy binary analysis of the shipped GL library and kernel command senders | 3D textures: ceiling of log2(row length x rows, both in tiles), the slice spacing; 0 for other targets |
 
 ### Word `WRITE_HEADER` (WriteHeader)
 
 Image header word 7: format, type, size and path control.
 The write header's word 7, and the COPY destination control. formerly HDR_W7.
+A DMA write also carries 0x32 in bits 31:24 (bits 29, 28 and 25), which the driver forces; their meaning is unknown ([rectangle-write.md](rectangle-write.md#by-dma)).
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -397,7 +411,7 @@ Write header type code (bits 8:5).
 | `CMD_PRIM_BEGIN` | 0x14400 | established | odsy binary analysis of the shipped GL library and kernel command senders | bit 14 set, id 0, one operand: the primitive type |
 | `CMD_PRIM_END` | 0x14001 | established | odsy binary analysis of the shipped GL library and kernel command senders | no operand |
 | `CMD_RANGE_BLOCK` | 0x10854 | established | odsy binary analysis of the shipped GL library and kernel command senders | word; two operands, the lowest and highest byte addresses of board memory that writes other than the command FIFO may reach (an early IRIX standalone driver calls it a memory-protect command). The last IRIX release sends the pair below at start-up, which leaves no region below the bottom; what that asks of the board is unknown |
-| `CMD_RASTER_ENABLE` | 0x10404 | established | odsy binary analysis of the shipped GL library and kernel command senders | one operand, section 9 bits below |
+| `CMD_RASTER_ENABLE` | 0x10404 | established | odsy binary analysis of the shipped GL library and kernel command senders | one operand, the RASTER_ENABLE bits |
 | `CMD_RECT_COPY` | 0x11453 | established | odsy binary analysis of the shipped GL library and kernel command senders | five operands, sent ahead of a rectangle copy |
 | `CMD_REGION_BLOCK_0` | 0x13c28 | established | odsy binary analysis of the shipped GL library and kernel command senders | sixteen operands |
 | `CMD_REGION_BLOCK_1` | 0x13c29 | established | odsy binary analysis of the shipped GL library and kernel command senders | sixteen operands |
@@ -409,14 +423,14 @@ Write header type code (bits 8:5).
 | `CMD_STIPPLE_MODE` | 0x1043f | established | odsy binary analysis of the shipped GL library and kernel command senders | word; one operand naming the row layout of the pattern in blocks 0x04e and 0x04f: 6 is 2 bytes a row and 64 rows, 4 is 4 bytes and 32 rows, 5 is 8 bytes and 16 rows, as the X module picks by bitmap width (the kernel textport sends 6). Bit 4 is a separate flag, inferred to paint the background where a pattern bit is 0. The board's reading of the field is inferred from these senders |
 | `CMD_STIPPLE_ROWS_HI` | 0x13c4e | established | odsy binary analysis of the shipped GL library and kernel command senders | sixteen operands: rows 31 down to 16 of the 32 by 32 polygon stipple |
 | `CMD_STIPPLE_ROWS_LO` | 0x13c4f | established | odsy binary analysis of the shipped GL library and kernel command senders | sixteen operands: rows 15 down to 0 |
-| `CMD_TAG_WRITEBACK` | 0x10a5a | established | odsy binary analysis of the shipped GL library and kernel command senders | word (block 0x25a, count 2); two operands: a host location (the record word at 5840 ORed with 0x8000, or a halfword index) and a 16-bit tag, 0x5a00 or an 8-bit value for the DMA completion tag. That the board writes the tag to that location is inferred (the host-write fence, README section 14) |
+| `CMD_TAG_WRITEBACK` | 0x10a5a | established | odsy binary analysis of the shipped GL library and kernel command senders | word (block 0x25a, count 2); two operands: a host location (the record word at 5840 ORed with 0x8000, or a halfword index) and a 16-bit tag, 0x5a00 or an 8-bit value for the DMA completion tag. That the board writes the tag to that location is inferred (the host-write fence in README.md) |
 | `CMD_WAIT` | 0x10443 | established | odsy binary analysis of the shipped GL library and kernel command senders | one operand, role inferred |
 | `CMD_WINDOW_DESC` | 0x11017 | established | odsy binary analysis of the shipped GL library and kernel command senders | four operands: the pixel mode (origin, stride, status, coarse-Z origin); the status fields are decoded in measured.md section 5, role inferred |
 | `CMD_WINDOW_HEIGHT_STATE` | 0x10456 | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_056. one operand: bits 11:0 take the context window height (the library rewrites them when the window size changes and clears them for bitmap draws; role inferred), the other bits are unknown |
-| `CMD_WORD_1044C` | 0x1044c | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_04C. one operand |
-| `CMD_WORD_10457` | 0x10457 | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_057. one operand |
-| `CMD_WORD_11847` | 0x11847 | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_047. six operands, only zeros are ever sent |
-| `CMD_WORD_13C4D` | 0x13c4d | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_04D. sixteen operands |
+| `CMD_WORD_1044C` | 0x1044c | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_04C. one operand, sent at context validation; field unknown, would be settled by naming the GL state that changes it |
+| `CMD_WORD_10457` | 0x10457 | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_057. one operand, 13 at context set-up; meaning unknown, would be settled by a published description |
+| `CMD_WORD_11847` | 0x11847 | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_047. six operands, only zeros are ever sent; effect unknown, would be settled by a sender with other values or a published description |
+| `CMD_WORD_13C4D` | 0x13c4d | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly CMD_BLK_04D. sixteen operands, a third bitmap beside the stipple rows; contents unknown, would be settled by the routine that fills them |
 | `CMD_WRITE_MASKS` | 0x10452 | established | odsy binary analysis of the shipped GL library and kernel command senders | one operand: index 11:0, stencil 19:12, RGBA enables 23:20, depth 24 |
 | `INIT_DELAY_US` | 0x7d0 | established | odsy binary analysis of the shipped GL library and kernel command senders |  |
 | `INIT_FIFO_BASE` | 0x6b000000000 | established | odsy binary analysis of the shipped GL library and kernel command senders | formerly INIT_DW_6B0. value 0; role inferred as the command FIFO base (board/interrupts-fifo-reset.md) |

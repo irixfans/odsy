@@ -1,7 +1,7 @@
 // @generated from devices/buzz/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 8d77b4e4b027ea54958f72007094139675215933738d7c04b8412b5905ead0be
+// input sha256 aac9742f4050012b8a3f2935a55bfa10f9e71f91e39eddcf2322c073f5e1bd26
 // VPro (Odyssey) "Buzz" graphics ASIC: command and image
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -422,7 +422,7 @@ pub mod copy_control {
         }
     }
 }
-/// COPY operand 2: the two window words and the destination's second field code. formerly COPY_W2. (established)
+/// COPY operand 2: destination and source row strides in 16-pixel tiles (`dst_window` and `src_window`, named before they were read as strides) and the d (established)
 pub mod copy_windows {
     pub const WIDTH: u32 = 32;
     pub mod dst_front { // bits 31:31, established
@@ -510,7 +510,7 @@ pub mod frame_pixel {
         }
     }
 }
-/// Image header word 0: board reference. formerly HDR_W0. (inferred)
+/// Image header word 0: board reference. `ref` is a board address, or with `window_rel` (bit 29) set the drawable code 0x10000019 (read) or 0x10000010 (d (inferred)
 pub mod image_board_ref {
     pub const WIDTH: u32 = 32;
     pub mod kept { // bits 31:30, inferred
@@ -606,7 +606,7 @@ pub mod image_size {
         }
     }
 }
-/// Image header word 2: the window word. formerly HDR_W2. (established)
+/// Image header word 2: the surface's row stride in 16-pixel tiles, with 4096 sent as 1. The stride reading is inferred from the copy recording and the t (established)
 pub mod image_window {
     pub const WIDTH: u32 = 32;
     pub mod window_word { // bits 11:0, established
@@ -620,7 +620,7 @@ pub mod image_window {
         }
     }
 }
-/// Pixel-mode descriptor, first word. formerly PIXMODE_W0. (established)
+/// Operand 1 of block 0x017: the row stride in 16-pixel tiles (inferred; the field keeps its older name). formerly PIXMODE_W0. (established)
 pub mod pixel_mode_descriptor_0 {
     pub const WIDTH: u32 = 32;
     pub mod window_word { // bits 11:0, established
@@ -634,11 +634,41 @@ pub mod pixel_mode_descriptor_0 {
         }
     }
 }
-/// Pixel-mode descriptor, second word. formerly PIXMODE_W1. (unknown)
+/// Operand 2 of block 0x017, the status word ([measured.md](measured.md) section 5). formerly PIXMODE_W1. Each unknown bit below would be settled by a sh (unknown)
 pub mod pixel_mode_descriptor_1 {
     pub const WIDTH: u32 = 32;
-    pub mod bit27 { // bits 27:27, unknown
+    pub mod bit31 { // bits 31:31, unknown
+        pub const SHIFT: u32 = 31;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod bit29 { // bits 29:29, unknown
+        pub const SHIFT: u32 = 29;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod bit27 { // bits 27:27, inferred
         pub const SHIFT: u32 = 27;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod bit23 { // bits 23:23, inferred
+        pub const SHIFT: u32 = 23;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
             (v >> SHIFT) & MASK
@@ -659,6 +689,16 @@ pub mod pixel_mode_descriptor_1 {
     }
     pub mod bit21 { // bits 21:21, unknown
         pub const SHIFT: u32 = 21;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod bit20 { // bits 20:20, unknown
+        pub const SHIFT: u32 = 20;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
             (v >> SHIFT) & MASK
@@ -719,6 +759,16 @@ pub mod pixel_mode_descriptor_1 {
         #[allow(unused_imports)]
         pub use super::super::enums::fieldfmt::Value;
     }
+    pub mod bit0 { // bits 0:0, unknown
+        pub const SHIFT: u32 = 0;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
 }
 /// A scale or bias word of the post-filter block. formerly PF. (established)
 pub mod post_filter_value {
@@ -734,7 +784,7 @@ pub mod post_filter_value {
         }
     }
 }
-/// Image header word 4: class and code, field geometry, pixel size. The read header's word 4, and the COPY source description. formerly HDR_W4. (unknown)
+/// Image header word 4: class and code, field geometry, pixel size. The read header's word 4, and the COPY source description. formerly HDR_W4. `pixel_si (unknown)
 pub mod read_header {
     pub const WIDTH: u32 = 32;
     pub mod front { // bits 31:31, established
@@ -840,7 +890,7 @@ pub mod read_header {
         }
     }
 }
-/// The sampler word: operand 4 of the texture-mode block. (established)
+/// The sampler word: operand 4 of the texture-mode block (TEXMODE4). `table_format` is 1 alpha, 2 luminance, 3 luminance-alpha, 4 intensity, 5 RGB, 6 RGB (established)
 pub mod sampler {
     pub const WIDTH: u32 = 32;
     pub mod no_offset { // bits 28:28, established
@@ -974,7 +1024,7 @@ pub mod sampler {
         }
     }
 }
-/// Texture level descriptor, word 0. formerly TEXLEVEL_W0. (unknown)
+/// Texture level descriptor, word 0. formerly TEXLEVEL_W0. The routines that store level words never write bits 31:29 ([texture-state.md](../texture/text (unknown)
 pub mod texture_level_descriptor_0 {
     pub const WIDTH: u32 = 32;
     pub mod kept { // bits 31:29, unknown
@@ -1056,7 +1106,7 @@ pub mod texture_level_descriptor_2 {
         }
     }
 }
-/// Image header word 7: format, type, size and path control. The write header's word 7, and the COPY destination control. formerly HDR_W7. (inferred)
+/// Image header word 7: format, type, size and path control. The write header's word 7, and the COPY destination control. formerly HDR_W7. A DMA write al (inferred)
 pub mod write_header {
     pub const WIDTH: u32 = 32;
     pub mod differs { // bits 30:30, established

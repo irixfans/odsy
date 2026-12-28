@@ -1,7 +1,7 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "8d77b4e4b027ea54958f72007094139675215933738d7c04b8412b5905ead0be",
+ "input_sha256": "aac9742f4050012b8a3f2935a55bfa10f9e71f91e39eddcf2322c073f5e1bd26",
  "schema": "defs-flat/1",
  "source": "devices/buzz/registers.toml",
  "profile": "public",
@@ -322,10 +322,37 @@
   {
    "unit": "buzz",
    "kind": "field",
+   "name": "PIXEL_MODE_DESCRIPTOR_1.bit31",
+   "hi": 31,
+   "lo": 31,
+   "grade": "unknown",
+   "from": "odsy binary analysis of the shipped GL library and kernel command senders"
+  },
+  {
+   "unit": "buzz",
+   "kind": "field",
+   "name": "PIXEL_MODE_DESCRIPTOR_1.bit29",
+   "hi": 29,
+   "lo": 29,
+   "grade": "unknown",
+   "from": "odsy binary analysis of the shipped GL library and kernel command senders"
+  },
+  {
+   "unit": "buzz",
+   "kind": "field",
    "name": "PIXEL_MODE_DESCRIPTOR_1.bit27",
    "hi": 27,
    "lo": 27,
-   "grade": "unknown",
+   "grade": "inferred",
+   "from": "odsy binary analysis of the shipped GL library and kernel command senders"
+  },
+  {
+   "unit": "buzz",
+   "kind": "field",
+   "name": "PIXEL_MODE_DESCRIPTOR_1.bit23",
+   "hi": 23,
+   "lo": 23,
+   "grade": "inferred",
    "from": "odsy binary analysis of the shipped GL library and kernel command senders"
   },
   {
@@ -343,6 +370,15 @@
    "name": "PIXEL_MODE_DESCRIPTOR_1.bit21",
    "hi": 21,
    "lo": 21,
+   "grade": "unknown",
+   "from": "odsy binary analysis of the shipped GL library and kernel command senders"
+  },
+  {
+   "unit": "buzz",
+   "kind": "field",
+   "name": "PIXEL_MODE_DESCRIPTOR_1.bit20",
+   "hi": 20,
+   "lo": 20,
    "grade": "unknown",
    "from": "odsy binary analysis of the shipped GL library and kernel command senders"
   },
@@ -429,6 +465,15 @@
    "name": "PIXEL_MODE_DESCRIPTOR_1.field_format.rgba_short_a",
    "value": 6,
    "grade": "established",
+   "from": "odsy binary analysis of the shipped GL library and kernel command senders"
+  },
+  {
+   "unit": "buzz",
+   "kind": "field",
+   "name": "PIXEL_MODE_DESCRIPTOR_1.bit0",
+   "hi": 0,
+   "lo": 0,
+   "grade": "unknown",
    "from": "odsy binary analysis of the shipped GL library and kernel command senders"
   },
   {
