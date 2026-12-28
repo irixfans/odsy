@@ -1,7 +1,7 @@
 <!-- generated from devices/buzz/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 aac9742f4050012b8a3f2935a55bfa10f9e71f91e39eddcf2322c073f5e1bd26 -->
+<!-- input sha256 db74b98ce0d15b228098022711f74e302593bcb4deb80b586fe6f33dbc129be1 -->
 
 # VPro (Odyssey) "Buzz" graphics ASIC: command and image
 
@@ -11,7 +11,7 @@ Also searched as: VPro command words, BUZZ FIFO words, image header words 0 to 7
 
 The command-word grammar is in the [BUZZ notes](README.md). What the words do is in [pixel-paths.md](pixel-paths.md), [measured.md](measured.md), [words.md](words.md), [tokens.md](tokens.md) and [the texture pages](../texture/README.md). Board addresses in these words count 16-byte units ([memory layout](../board/memory-layout.md)), and row strides count 16-pixel tiles. Block 0x017 takes four operands: origin, stride, status and coarse-Z origin; only the stride and status words have fields here.
 
-Cold read: last read at d111ad3734f6 on 2026-12-28 against QEMU `sgi-origami` b9ee65669ee1 and its engine at iris fork 2ae6ead2513c: 6 gaps fixed, 5 hardware-only, 2 model approximations. Hardware-only, because no shipped software or published source decodes them: the status word's bits 31, 29, 21, 20 and 0; word 4 bit 19 of the image header; level word 0 bits 31:29 (also level word 1 bit 29 and bits 19:12); the operands of blocks 0x057, 0x04c, 0x047 and 0x04d; and what the board does with the memory-protect range. Model approximations: the model reads image-header word 4 bits 19:16 as one pixel-size field, where this page reserves bit 19; and its layout decode reads only bits 27, 19 and 15:4 of the status word.
+Cold read: last read at d111ad3734f6 on 2026-12-28 against QEMU `sgi-origami` b9ee65669ee1 and its engine at iris fork 2ae6ead2513c: 6 gaps fixed, 5 hardware-only, 2 model approximations. Hardware-only, because no shipped software or published source decodes them: the status word's bits 31, 29, 21, 20 and 0; word 4 bit 19 of the image header; level word 0 bits 31:29 (also level word 1 bit 29 and bits 19:12); the operands of blocks 0x057, 0x04c, 0x047 and 0x04d; and what the board does with the memory-protect range. Model approximations: the model reads image-header word 4 bits 19:16 as one pixel-size field, where this page reserves bit 19; and its layout decode reads only bits 27, 19 and 15:4 of the status word. Partial: the enum and constant tables were not re-checked one by one against the model.
 
 Unit `buzz`, macro prefix `BUZZ`.
 Default source: odsy binary analysis of the shipped GL library and kernel command senders.
