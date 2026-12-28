@@ -1,13 +1,13 @@
 # Raster rules
 
-Also searched as: VPro, Odyssey, `odsy`, BUZZ, V10 and V12 rasteriser, vertex snap, subpixel grid, `checkr3d`, `odydiags` frames, depth from `glRasterPos`.
+Also searched as: VPro, Odyssey, `odsy`, BUZZ, V10 and V12 rasteriser, vertex snap, subpixel grid, `checkr3d`, `odydiags` frames, depth from `glRasterPos`, fill rule, edge ties, Z buffer and depth word, depth range, polygon offset, vertex pre-clip, line and point antialiasing coverage, logic operations.
 
 The per-stage summary of what is known about the board's own arithmetic, with grades and the way to settle each unknown, is [raster-reference.md](raster-reference.md).
 
 
 How BUZZ turns transformed vertices into pixels. No held document gives these rules. The VPro field diagnostics carry an expected value for them: each drawing test in `odydiags` (Internal Support Tools 2.7, 6.5.15 build) replays a command stream recorded from the board's C simulator, and `usr/diags/ody/checksum/<test>.SUM` (1280 x 1024) and `<test>.sml` (128 x 64) are the frames that simulator drew, with their CRC-32 in `csumlist` and `csumlist.sml` ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md), "The points test of the field diagnostics as an expected value"). A rule set that rebuilds a stored frame from its stream, with the CRC-32 matching, reproduces the vendor's simulation of the board for that stream's state.
 
-Labels. **established** means a rule set containing the rule rebuilds the named frame with its CRC matching, and changing that rule alone makes the frame differ (the count of differing pixels is given). It is established for the state the test draws under, which each entry names. **Not tested** means every alternative tried gives the same frame, so the frames do not choose. **inferred** means partial agreement or reasoning; the pixel-difference count is given. The stored frames are the simulator's output, not a board's; that the simulator matches the board is the premise the diagnostics were built on (`ogltests.htm`), not something these frames show.
+Labels. **established** means a rule set containing the rule rebuilds the named frame with its CRC matching, and changing that rule alone makes the frame differ (the count of differing pixels is given). It is established for the state the test draws under, which each entry names. **inferred** means partial agreement or reasoning; the pixel-difference count is given. A V10 measurement or a read of a shipped binary also establishes a fact, for the board or the software it names. **unknown** means no held evidence; **Not tested** marks the unknowns where every alternative tried gives the same frame, so the frames do not choose. What would settle an unknown is stated with it or in the summary table of [raster-reference.md](raster-reference.md#summary). The stored frames are the simulator's output, not a board's; that the simulator matches the board is the premise the diagnostics were built on (`ogltests.htm`), not something these frames show.
 
 Script: `retools/tools/odsy/odydiags_frame_check.py --test points|lines|triangle|alpha|checkr3d [--small --program 214,224,234]` rebuilds one frame; `--survey` rebuilds the nine matching frames once for each rule variant and prints the differing-pixel counts (`software/ucode/runs/odydiags-raster-survey.txt`). Match logs: `software/ucode/runs/odydiags-{points,lines,triangle,alpha}-{1280x1024,128x64}.txt` and `software/ucode/runs/odydiags-checkr3d-128x64.txt`; the unmatched runs are `software/ucode/runs/odydiags-blend-*.txt` and `software/ucode/runs/odydiags-checkr3d-1280x1024*.txt`.
 
@@ -122,10 +122,11 @@ A new discriminator would be a frame with vertices that land between 1/256 steps
 
 - **established**, `lines.SUM`, `lines.sml`: a one-pixel line lights one pixel per column if |dx| >= |dy| (x-major), else one per row (y-major). The columns (or rows) lit are those whose centre i + 0.5 lies between the two ends. Running instead from the pixel holding the first end to the one before the pixel holding the last end, as an integer line walk from truncated ends would, differs by 9 and 10 pixels.
 - **established**, same frames: in each lit column the row is the one holding the line's y at that column's centre (and in each lit row, the column holding x at the row's centre).
-- **established**, `lines.SUM` (491 pixels) and `lines.sml` (27 pixels): when the line crosses a centre exactly on a pixel edge, the lower pixel takes it: the vertical lines at x = 470.0, 420.0 and 370.0 light columns 469, 419 and 369. The pixel index is ceil(v) - 1, not floor(v). Points and lines therefore treat an exact edge oppositely: a point at x = 470.0 lights column 470, a line at x = 470.0 lights column 469. This holds given x arrives as exactly 470.0, which the points frames require (position precision, above); with x one single step low and unrounded, both line tie rules match and the points frames fail. Tested on the minor axis x of y-major lines only; no x-major line in these streams crosses a row edge exactly, so the tie on the minor axis y is **not tested**.
-- Whether the end pixels are included when a centre falls exactly on an end: **not tested**. No end lies on a centre (ends are whole in x and 1/256 off a whole or half in y).
+- **established**, `lines.SUM` (491 pixels) and `lines.sml` (27 pixels): when the line crosses a centre exactly on a pixel edge, the lower pixel takes it: the vertical lines at x = 470.0, 420.0 and 370.0 light columns 469, 419 and 369. The pixel index is ceil(v) - 1, not floor(v). Points and lines therefore treat an exact edge oppositely: a point at x = 470.0 lights column 470, a line at x = 470.0 lights column 469. This holds given x arrives as exactly 470.0, which the points frames require (position precision, above); with x one single step low and unrounded, both line tie rules match and the points frames fail. Tested on the minor axis x of y-major lines only; no x-major line in these streams crosses a row edge exactly, so the tie on the minor axis y is **not tested** (a frame with an x-major line exactly on a row edge would settle it).
+- Whether the end pixels are included when a centre falls exactly on an end: **not tested**. No end lies on a centre (ends are whole in x and 1/256 off a whole or half in y). A V10 readback of a width-one line that starts and ends on pixel centres would settle it.
 - **established** as a bound, `lines.SUM`: if the minor coordinate is stepped from the first end by a slope kept to n fraction bits, the frame needs n >= 12 (rows "line: slope to nearest 1/N": 20, 18 and 12 pixels differ at 6, 8 and 10 bits; 12 and 14 bits match; floored at 8 bits, 18 pixels). Exact arithmetic on the snapped ends matches. The slopes here are 0.8 and 0.5, so this bounds the step's precision only for those slopes, under that stepping model.
-- Line width above one, stipple, and the last-pixel rule for connected strips: **not tested** (every test line is width one and the stream draws separate segments).
+- Line width above one and stipple are not tested by these frames (every test line is width one). On a V10 they are **established**: widths 1 to 10, three stipples, point sizes 1 to 10 and the line and point polygon modes match the IRIS model's rules pixel for pixel, with diamond exit for thin lines, width replicated along the minor axis and square points ([measured.md](measured.md#2-aliased-lines-and-points-measured-v10)). The words that carry width and stipple are blocks 0x04a and 0x048 ([`tokens.md`](tokens.md)).
+- Whether diamond exit and the simulator's centre rule above are one rule, and the last-pixel rule for connected strips, are **unknown**; a V10 readback of strips and of a line that starts and ends on pixel centres would settle both.
 
 ### Triangle coverage
 
@@ -138,7 +139,7 @@ A new discriminator would be a frame with vertices that land between 1/256 steps
 ### Colour as stored
 
 - **established**, `alpha.SUM` and `alpha.sml`: a frame pixel holds red in bits 31:24, green in 23:16, blue in 15:8 and alpha in 7:0. Each component is floor(256 c), limited to 255. The tested values give 0.1 -> 0x19, 0.2 -> 0x33, 0.3 -> 0x4c, 0.5 -> 0x80, 0.6 -> 0x99, 0.7 -> 0xb3 and 1.0 -> 0xff. Rounding 255 c to nearest instead moves 7020 and 60 pixels (0.1 would give 0x1a); floor(255 c) moves 4644 and 36 (0.5 would give 0x7f). 0.5 lands exactly on a step (256 x 0.5 = 128) and takes it; every other tested value lies at least 0.2 of a step from a boundary (25.6, 51.2, 76.8, 153.6, 179.2). So the frames fit floor(256 c + b) for any bias b from 0 up to 0.2, and values below 0.1 or above 1 are not tested.
-- Flat colour comes from the last colour word before the vertex; every primitive in these tests has one colour, so which vertex supplies a flat primitive's colour is **not tested**.
+- Flat colour comes from the last colour word before the vertex; every primitive in these tests has one colour, so which vertex supplies a flat primitive's colour is **not tested** (a V10 readback of a flat-shaded triangle with three colours would settle it).
 
 ### Alpha test
 
@@ -314,7 +315,8 @@ The conversion routines, all in the Odyssey GL driver image conversion source un
   A jump table (0x0dae8fa0, 18 entries) then sets two small fields, +44 and +48, per code and per
   the mode record's bytes +6, +7 and +9: code 12 gives (3, 1), or (2, 0) when byte +6 is clear;
   codes 9 to 11 give (3, 2), (2, 1) when byte +9 is clear, or (2, 2) when byte +6 is clear; codes
-  5 to 8 and 17 give (3, 4), (2, 5) or (2, 3) by bytes +7 and +9; codes 2 and 16 give (2, 4).
+  5 to 8 and 17 give (3, 4), (2, 5) or (2, 3) by bytes +7 and +9; codes 2 and 16 give (2, 4), or (0, 1) when the word at mode record +84
+  is 1.
 - **`__glOdysseyImageCalcXferReadParams`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`
   (0x0d9bf200, 3324 bytes), **established** for its `GL_DEPTH_COMPONENT` branch (source lines 5413
   to 5475), read in full: picks the board-side type of a depth readback from those two fields:
@@ -375,6 +377,237 @@ Block 0x051 bit 1 is set when the far end is below the near one ([tokens.md](tok
 - **Consequence**: the rectangle's z operand is in the units of the depth word's value (2S at the far plane), not a window fraction, whatever path draws the clear.
 - **Unknown**: how the board maps that single onto an exponent of six bits and a mantissa of eighteen: by truncation, as the library's host encoder does, or by rounding. 0, 2S and the other defaults the library and kernel send are exactly representable at 18 bits (2S has 17 fraction bits set), so no shipped caller discriminates. Any clear depth d for which float32(d x 2S) has a set bit below the 18th mantissa bit does (for example 0.3); reading it back through the library's decoder shows which.
 
+### The depth routines in the o32, 64-bit and patch builds
+
+Each build below was disassembled and read against the N32 routine above. **established**: all compute the same
+depth word, window depth, clip planes and class pairs; what differs is record layout, unrolling and, in
+patch 4103, the context offsets and the descriptor length. The IP35 and installed copies of the media files and
+patch 4104 carry identical code. The constants (2S, its reciprocal, 0, 0.5, 1, 2 and -1) were read from each
+file's data.
+
+- **`__glOdySpanFloatToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b153c, 656 bytes), **established**, read in full: o32 encoder of host depth fractions for a
+  draw, unrolled four wide: the double 2S from its constant pool, a biased exponent under 96 stores
+  0, one of 160 or more stores 0x0fffffff. The exponent test sits at 0xd9b15b0.
+- **`__glOdySpanFloatToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021eaf00, 352 bytes), **established**, read in full: the 64-bit twin takes its span length from
+  record +184 and, pairing two pixels a pass, multiplies by 8589901824 before keeping mantissa bits
+  22:5.
+- **`__glOdySpanFloatToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da8672c, 656 bytes), **established**, read in full: patch 4103 leaves the o32 depth encoding
+  alone; only the addresses of its two copies of 2S moved. Its first multiply is at 0x0da86780.
+- **`__glOdySpanFloatToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8c7f0, 372 bytes), **established**, read in full: the patch's N32 encoder selects the
+  saturated word with a conditional move on `exponent < 160`, after masking the sign bit away, and
+  writes the same 6 and 18 bit word the media build writes. `slti` against 64 is at 0x0da8c86c.
+- **`__glOdySpanFloatToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b3718a0, 372 bytes), **established**, read in full: board depth words from floats in this
+  patched 64-bit build follow the patched N32 arithmetic instruction for instruction, with the span
+  count at +184. Scaling starts at 0x0b3718ec, the range test at 0x0b37191c.
+
+- **`__glOdySpanEyeZ24ToFloat`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b0fc4, 744 bytes), **established**, read in full: an o32 readback turns bits 23:18 plus 96
+  and bits 17:0 (top five repeated below) into a single, scales by 1.1641576591783873e-10 and limits
+  the fraction to 0..1. Records give the count at +168; the clamp compare is at 0xd9b1080.
+- **`__glOdySpanEyeZ24ToFloat`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021eaae0, 572 bytes), **established**, read in full: depth fractions for the 64-bit caller come
+  from the same widened word; a negative product becomes +0 and anything above one becomes 1.0. The
+  compare is at 0x021eaba0.
+- **`__glOdySpanEyeZ24ToFloat`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da861b4, 744 bytes), **established**, read in full: patched o32 readback code, differing from
+  the media routine only in where the reciprocal of 2S is loaded from. Look at 0x0da86264 for the
+  scale and +168 for the count.
+- **`__glOdySpanEyeZ24ToFloat`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8c420, 528 bytes), **established**, read in full: the N32 code of patch 4103 assembles the
+  float in a stack slot, two pixels per pass, ignoring bits 31:24 of the board word. The zero
+  compare follows the multiply, at 0x0da8c4e0.
+- **`__glOdySpanEyeZ24ToFloat`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b3714d0, 528 bytes), **established**, read in full: patch 4103, 64-bit: span length at +184,
+  the same 96-exponent rebuild and clamp, for a board-to-host depth read. It multiplies at
+  0x0b371588.
+
+- **`__glOdySpanEyeZ24ToFloat2`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b12ac, 656 bytes), **established**, read in full: o32 form of the board-to-board depth
+  decode, which adds 0x30000000 to the shifted exponent in place of building it by bytes, then
+  scales and clamps. Exponent re-biasing begins at 0xd9b1300.
+- **`__glOdySpanEyeZ24ToFloat2`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021ead20, 468 bytes), **established**, read in full: used when a 64-bit process copies depth,
+  it yields `min(max(word value / 2S, 0), 1)` as a single for each of the +184 pixels. The single is
+  formed by the multiply at 0x021eadac.
+- **`__glOdySpanEyeZ24ToFloat2`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da8649c, 656 bytes), **established**, read in full: no change from the media o32 depth-copy
+  decoder beyond relocated constants in patch 4103. Count at +168, scale applied at 0x0da8653c.
+- **`__glOdySpanEyeZ24ToFloat2`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8c630, 448 bytes), **established**, read in full: patch N32 copy decoder: exponent masked
+  with 0xfc0000, shifted five places and biased by addition, mantissa top bits taken from bits
+  17:13. Bias and shift start at 0x0da8c694.
+- **`__glOdySpanEyeZ24ToFloat2`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b3716e0, 448 bytes), **established**, read in full: same floating point sequence as the
+  patched N32 copy decoder, addressing its span record with 64-bit pointers. Its range test is at
+  0x0b371778, after the scale at 0x0b371770.
+
+- **`__glOdySpanEyeZ16ToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b0df4, 464 bytes), **established**, read in full: o32 widening of short depth words for a
+  24-bit target: exponent bits 15:10 land in 23:18, ten mantissa bits shift up eight, their high
+  eight fill the hole and bits 31:24 are zeroed. The count is read from +168 and the field shift is
+  at 0xd9b0e28.
+- **`__glOdySpanEyeZ16ToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021ea970, 360 bytes), **established**, read in full: the 64-bit widening reads halfwords,
+  writes whole words and counts them from record +184. The shift is at 0x021ea9b8.
+- **`__glOdySpanEyeZ16ToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da85fe4, 464 bytes), **established**, read in full: the patch 4103 o32 widening routine is
+  byte for byte the media one in its instruction bytes, so it repeats that layout. Its halfword
+  split is made with the count at +168 and masks 0x3ff and 0x3f.
+- **`__glOdySpanEyeZ16ToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8c2c0, 352 bytes), **established**, read in full: N32 patch code that converts two 16-bit
+  depth texels a pass into 24-bit words, clearing the upper byte first. The exponent shift is at
+  0x0da8c304.
+- **`__glOdySpanEyeZ16ToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b371370, 352 bytes), **established**, read in full: a 16-to-24 bit depth expansion for 64-bit
+  clients of the patched library, matching its N32 neighbour's bit moves. See the shift at
+  0x0b3713b4; masks are 0x3ffff and 0xffffff.
+
+- **`__glOdySpanEyeZ24ToWindowZ`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b0a7c, 444 bytes), **established**, read in full: o32 perspective readback: eye distance
+  from the word and the span's scale, then window z = 0.5 + 0.5 (a z + b)/(c z + d) using the
+  projection rows, clamped, with 1.0 for a zero w. The record's +500 and +512 are read before the
+  loop multiply at 0xd9b0ae0.
+- **`__glOdySpanEyeZ24ToWindowZ`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021ea6b0, 348 bytes), **established**, read in full: hands a 64-bit reader window depth, taking
+  the projection row pointer at record +632 and the scale at +648. The divide's inputs are
+  multiplied from 0x021ea6dc.
+- **`__glOdySpanEyeZ24ToWindowZ`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da85c6c, 444 bytes), **established**, read in full: the patched o32 window-z readback changes
+  nothing but the gp displacement. Loop preamble multiplies at 0x0da85cd0 and reads +500.
+- **`__glOdySpanEyeZ24ToWindowZ`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8c030, 328 bytes), **established**, read in full: patch 4103 N32: multiply-subtract and
+  multiply-add form of the same projective divide, halving the depth rows by 0.5 before the loop.
+  The fused multiply-subtract form starts at 0x0da8c080.
+- **`__glOdySpanEyeZ24ToWindowZ`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b3710e0, 328 bytes), **established**, read in full: window-space depth out of board words for
+  the patched 64-bit library, record pointer +632, identical limits of 0 and 1. Record offset +648
+  feeds the multiply at 0x0b371130.
+
+- **`__glOdySpanEyeZ16ToWindowZ`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b0c38, 444 bytes), **established**, read in full: o32 short-word variant: ten mantissa bits
+  are repeated to 23 before the perspective divide back to window depth. Widening shifts begin at
+  0xd9b0ce0, the record at +500.
+- **`__glOdySpanEyeZ16ToWindowZ`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021ea810, 352 bytes), **established**, read in full: 64-bit callers reading a 48-bit colour
+  window get window z from halfwords, mantissa widened by shifts of 13, 3 and -7. Offset +648 is the
+  scale; its comparison against zero is at 0x021ea908.
+- **`__glOdySpanEyeZ16ToWindowZ`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da85e28, 444 bytes), **established**, read in full: its patched o32 counterpart matches the
+  media instruction stream except for the global pointer value. The same record offsets +500 and
+  +512, shift at 0x0da85ed0.
+- **`__glOdySpanEyeZ16ToWindowZ`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8c180, 316 bytes), **established**, read in full: the patched N32 short readback advances
+  two bytes a pixel and returns 1.0 whenever the clip w term is zero. Shifts of 3, 13 and 7 start at
+  0x0da8c218.
+- **`__glOdySpanEyeZ16ToWindowZ`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b371230, 316 bytes), **established**, read in full: halfword depth to window depth, patched
+  64-bit: constants 0.5 and 1.0 and a scale at +648, result kept within the unit range. The zero-w
+  compare is at 0x0b37131c.
+
+- **`__glOdySpanOrthoZToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b17cc, 756 bytes), **established**, read in full: o32 orthographic draw: each window z is
+  turned into eye distance by a multiply and subtract, scaled into 0..2S and encoded, or replaced by
+  record +520 when flag +528 is set. Flag byte +528 is loaded at 0xd9b1810.
+- **`__glOdySpanOrthoZToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021eb060, 568 bytes), **established**, read in full: for a parallel projection in 64-bit code
+  the flag byte at +664 selects the single preset word at +656 for every pixel of the span. Flag
+  byte +664 is loaded at 0x021eb080.
+- **`__glOdySpanOrthoZToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da869bc, 756 bytes), **established**, read in full: patch 4103 keeps the o32 orthographic
+  encoder intact, moving only its constant loads. The +528 test is at 0x0da86a00.
+- **`__glOdySpanOrthoZToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8c970, 600 bytes), **established**, read in full: patched N32 orthographic path: slope 2
+  m22/m and offset from two matrix entries, clamp to 8589901824, then exponent and mantissa packing.
+  It reads +528 at 0x0da8c988 and +520 for the preset.
+- **`__glOdySpanOrthoZToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b371a20, 600 bytes), **established**, read in full: host window depths of an orthographic
+  application become board words here, in the 64-bit patch, with the degenerate-range shortcut taken
+  from +664. The flag load is at 0x0b371a38.
+
+- **`__glOdySpanWindowZToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b1ac0, 464 bytes), **established**, read in full: o32 perspective draw: inverts window z
+  through the projection rows, takes the preset words for values past the range ends flagged at +530
+  and +531, and packs the rest. End flags +530 and +531 are tested at 0xd9b1b88.
+- **`__glOdySpanWindowZToEyeZ24`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021eb2a0, 344 bytes), **established**, read in full: in the 64-bit library a zero denominator
+  takes the preset at +656 and an out-of-range window value the word at +660. The flag load is at
+  0x021eb388, the preset at +656.
+- **`__glOdySpanWindowZToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da86cb0, 464 bytes), **established**, read in full: unchanged o32 inverse projection encoder
+  in the patch, apart from data addresses. The +530 byte is loaded at 0x0da86d78.
+- **`__glOdySpanWindowZToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8cbd0, 340 bytes), **established**, read in full: the N32 patch writes one board depth word
+  per float after a fused `b - w d` denominator and a double precision clamp to [0, 2S]. Flags +530
+  and +531 are read at 0x0da8ccbc.
+- **`__glOdySpanWindowZToEyeZ24`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b371c80, 340 bytes), **established**, read in full: eye-linear words from perspective window
+  depths, 64-bit patch: end thresholds at +640, flags +666 and +667. End flags are loaded at
+  0x0b371d6c.
+
+- **`__glOdyUpdateDepthSpanInfo`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9b0810, 620 bytes), **established**, read in full: o32 set-up of the span record used above:
+  rows pointer to context +0x165c8 at +500, -d/c at +504, 2S/(n - f) at +512 and the two end values
+  at +520 and +524. The matrix-dirty test is at 0xd9b0830 and the pointer OR at 0xd9b0874.
+- **`__glOdyUpdateDepthSpanInfo`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0da85a00, 620 bytes), **established**, read in full: in patch 4103 the o32 record is filled
+  from context +0x16660 and +0x16668, so n and f sit 0x98 bytes higher than in the media build. Its
+  pointer is formed at 0x0da85a64 with 0x6660.
+- **`__glOdyUpdateDepthSpanInfo`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`
+  (0x0da8be70, 448 bytes), **established**, read in full: the patched N32 set-up revalidates the
+  matrix if byte +0x166b8 is set, then stores the orthographic flags at +528 to +531 and the limited
+  end values. The orthographic compare is at 0x0da8bf08.
+- **`__glOdyUpdateDepthSpanInfo`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x0b370f20, 448 bytes), **established**, read in full: 64-bit patch: record pointer +632 refers
+  to context +0x18ce8, scale goes to +648 and the flags to +664 to +667. The pointer is formed with
+  0x8ce8 at 0x0b370f70.
+
+- **`__glOdysseyValidateDepthRange`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d9f83d4, 828 bytes), **established**, read in full: o32 glDepthRange: clamps both ends,
+  returns early if unchanged, converts each to normalized eye depth and toggles clip planes 6 and 7
+  (enable bits 0x40, 0x80) for interior ends. GL error 0x502 is raised at 0xd9f8408.
+- **`__glOdysseyValidateDepthRange`** in `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0dacbf54, 828 bytes), **established**, read in full: the patched o32 range setter stores the
+  pair at context +0x16660 region offsets and otherwise builds the same two planes with s = -1 when
+  n < f. Error 0x502 leaves at 0x0dacbf88; planes are written from 0x0dacc190.
+- **`__glOdysseyValidateDepthRange`** in
+  `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so` (0x0dac7ce0, 588 bytes),
+  **established**, read in full: inside a Begin it raises GL_INVALID_OPERATION; otherwise the
+  patched N32 code ors 0x1511 into the dirty word at context +0x168d4 after writing the planes. The
+  dirty-bit OR of 0x1511 follows the plane writes; 0x40 is set at 0x0dac7e40.
+- **`__glOdysseyValidateDepthRange`** in
+  `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so` (0x0b3ad500, 588 bytes),
+  **established**, read in full: 64-bit patch range setter: plane record pointer at context +2016,
+  enable word at +2076, both constants 0.0, 1.0 and -1.0 as in N32. Slot 6's bit 0x40 is set at
+  0x0b3ad660.
+
+- **`__glOdysseyImageDescribeWindow`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`
+  (0x0d98f36c, 1068 bytes), **established**, read in full: o32 window descriptor of 60 bytes:
+  component sizes choose codes 2 to 17 and the pair at +44 and +48 by the same jump-table arms as
+  N32. The jump table is taken at 0xd98f6a8.
+- **`__glOdysseyImageDescribeWindow`** in `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`
+  (0x021cd480, 1044 bytes), **established**, read in full: the 64-bit descriptor spans 64 bytes,
+  classifies the mode record the same way and leaves class pair and code at +44, +48 and +52. Its
+  jump is at 0x021cd61c.
+- **`__glOdysseyImageDescribeWindow`** in
+  `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so` (0x0da6b350, 1068 bytes),
+  **established**, read in full: patch 4103 o32 fills a shorter 56-byte descriptor, so the class
+  pair sits at +40 and +44 and the code at +48. The code store is near 0x0da6b39c, the jump at
+  0x0da6b68c.
+- **`__glOdysseyImageDescribeWindow`** in
+  `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so` (0x0da75b60, 1044 bytes),
+  **established**, read in full: patched N32 window description: 56 bytes, identical visual classes,
+  fields four bytes earlier than in the 6.5.30m media library. It clears 56 bytes and writes 1 at
+  +52 (0x0da75ba4).
+- **`__glOdysseyImageDescribeWindow`** in
+  `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so` (0x0b35a420, 1044 bytes),
+  **established**, read in full: the 64-bit patch keeps a 64-byte record but places the pair and
+  code at +40, +44 and +48. The 64-byte record stores the pair at 0x0b35a788.
+
 ### Clipping at the near and far planes
 
 - Published (US 6,259,460, columns on the raster unit): frustum clipping "is effectively performed
@@ -426,8 +659,8 @@ Release 6.5.30m, N32 `usr/gfx/arch/IP30ODSY32/libGLcore.so`. The question was wh
 - **established.** `__glOdyim_Begin` (0xd9c84e0) sends `0x14400` with the GL mode value unchanged for 0 to 9 (a value of 10 or more raises GL_INVALID_ENUM and sends nothing); the board's own image rectangles use 10 ([`words.md`](words.md)). **unknown:** what the board does with a type above 10: no shipped software sends one.
 - **Answer.** With the enable off (the default) the library tests nothing and sends the application's coordinates as given. With it on it clips on the host only for vertices that cross w = 0, come close to it (class 2 and 3) or land beyond 8192 pixels (class 3); it does not clip every primitive. The enable and the hint are two controls, and the fast setting still guards w, which differs from the recollection's single fast-or-accurate choice. **inferred:** the 8192 and 1/16 limits are the library's margin for the rasteriser, consistent with a 4K x 4K region plus guard (source 3); no source states the board's limit.
 - **established. What turns pre-clip on.** The enable byte (+0x19db4) has these writers in the N32 library and no others: the environment block of the context set-up (stores at 0xd96aab8, 0xd96aaec, 0xd96ae2c and 0xd96ae98), the 0x83ee case of `__glOdyim_Enable` (store at 0xd95785c) and the 0x83ee case of `__glOdyim_Disable` (store at 0xd95dcf0). The hint word (+0x19db8) is stored by `__glOdyim_Hint` (0xd956b88) and by the same environment block (0xd96aaac, 0xd96ae28, 0xd96ae94). The environment block runs once per context. It first writes the byte as 0 and the hint as 0x1100, then looks up `GL_VERTEX_PRECLIP` (string at 0xdae8468, lookup call at 0xd96aac0): unset leaves it off; `DISABLED` clears the byte; `FASTEST` sets it with hint 0x1101; `NICEST` sets it with hint 0x1102; any other value prints the "legal values" message and leaves it off. The class stored at +0x19dbc (0xd96ab28) is 3 for hint 0x1102 and 2 for any other set byte, before `__glOdysseyValidateMatrixComb` refines it. So a normal context starts with pre-clip off. It comes on through the environment variable at context creation or through `glEnable(GL_VERTEX_PRECLIP_SGIX)` at run time, and the hint only picks the class. The extension is in the library's extension string (0xdae8760), so an application can discover it. The text `VERTEX_PRECLIP` occurs in the six `libGLcore.so` builds of the install tree (o32, N32 and 64-bit, for IP30 and IP35) and in no other shipped library, server module or driver module that was searched, so no visual, drawable or server setting writes the byte (**inferred** from that absence; the search was a string search, not a read of every module's context calls).
-- **established. The w guard and its compare.** `__glOdyim_Vertex3f_smallw` (0xdacf440) loads the pre-clip record from the pointer in process word 0x1024 (the record is context +0x19d90) and the combined matrix from the pointer in process word 0x1020. It forms w as the dot product of the vertex with the matrix's w row (the madd chain 0xdacf460 to 0xdacf468, matrix offsets +0x30 to +0x3c) and stores it at record +8 (0xdacf470). Two tests follow. First, the product of this w and the previous one (0xdacf46c) must not be negative: `abs.s` of the product (0xdacf474) is compared unordered-or-equal against the product (0xdacf478), and the divert branch at 0xdacf480 is taken when they differ, which is a sign change between consecutive vertices. Second, `c.ult.s` at 0xdacf484 compares |w| with the float at record +0, and the branch at 0xdacf48c diverts when |w| is below it or either side is not a number. That float is 0.0625 (0x3d800000 in the float pool at 0xdaf4b44, loaded at 0xd96ab24 and stored at 0xd96ab34), replaceable by `GL_ODY_VERTEX_PRECLIP_W_LIMIT` (name at 0xdae84f0). The compare is strict on |w|, there is no test of w against zero and no near-plane distance: w = 0.0625 passes, and so does any w of -0.0625 or less whose predecessor was also negative (the sign test sees no change). The begin routine (`__glOdyim_Begin`, 0xd9c84e0) clears the record's previous w to 0.0 on the path that does not go to the line-loop code (store at 0xd9c858c; the line-loop path at 0xd9c85c8 was not read), so the first vertex of such a primitive cannot divert on sign (a zero previous w makes the product zero). The class-3 sender `__glOdyim_Vertex3f_mag` (0xdad06c0) has the same sign test (0xdad06f4 to 0xdad0708) and no |w| floor. It diverts when `c.ult.s` (0xdad0728, 0xdad0750) finds |w| times the record float at +4 below |x| or |y| of the matrix's x and y rows, or unordered. That float is 8192.0 (0x46000000 at 0xdaf4b94), replaceable by `GL_ODY_VERTEX_PRECLIP_MAG_LIMIT` (0xdae8550). The line-mode sender `__glOdyim_Vertex3f_mag_line0` (0xdad2200) adds a second pair of tests (0xdad2280 to 0xdad22a0 and 0xdad22dc to 0xdad22fc) against record floats +0xc, +0x10 and +0x18 that were not decoded. The word at +0x18 holds the 1/128 default (0xdaf4b9c, stored at 0xd96ab94) and the 1/512 default is stored beside it at +0x14 (0xdaf4b98, 0xd96ab98).
-- **established. What the library's own clipper compares.** The context set-up stores `__glClipPolygon` (0xda623b0) at context +12148 (`InitFunctionPtrs`, 0xd967900). It reaches the per-plane routine at 0xda61a10 through the polygon-clip body at 0xda62010 (the disassembler shows the per-plane routine inside the preceding symbol), once per enabled plane of the six-entry table at 0xdaed0f0: left (1, 0, 0, 1), right (-1, 0, 0, 1), bottom (0, 1, 0, 1), top (0, -1, 0, 1), near (0, 0, 1, 1) and far (0, 0, -1, 1), read through the table pointer at 0xda62138. For each edge it takes the dot product of the plane and the vertex's clip-space (x, y, z, w); a vertex is inside when 0 <= distance (`c.le.s` against zero at 0xda61b1c for the new vertex and 0xda61b20 for the previous one), and a crossing lands at t = d0 / (d0 - d1). So the clipper has no w epsilon and no near-plane distance; the constant that matters for w is the 0.0625 above, which only decides what reaches the clipper. Which of the six planes a replayed primitive enables, and how they combine with the depth-range planes, was not traced (**unknown**).
+- **established. The w guard and its compare.** `__glOdyim_Vertex3f_smallw` (0xdacf440) loads the pre-clip record from the pointer in process word 0x1024 (the record is context +0x19d90) and the combined matrix from the pointer in process word 0x1020. It forms w as the dot product of the vertex with the matrix's w row (the madd chain 0xdacf460 to 0xdacf468, matrix offsets +0x30 to +0x3c) and stores it at record +8 (0xdacf470). Two tests follow. First, the product of this w and the previous one (0xdacf46c) must not be negative: `abs.s` of the product (0xdacf474) is compared unordered-or-equal against the product (0xdacf478), and the divert branch at 0xdacf480 is taken when they differ, which is a sign change between consecutive vertices. Second, `c.ult.s` at 0xdacf484 compares |w| with the float at record +0, and the branch at 0xdacf48c diverts when |w| is below it or either side is not a number. That float is 0.0625 (0x3d800000 in the float pool at 0xdaf4b44, loaded at 0xd96ab24 and stored at 0xd96ab34), replaceable by `GL_ODY_VERTEX_PRECLIP_W_LIMIT` (name at 0xdae84f0). The compare is strict on |w|, there is no test of w against zero and no near-plane distance: w = 0.0625 passes, and so does any w of -0.0625 or less whose predecessor was also negative (the sign test sees no change). The begin routine (`__glOdyim_Begin`, 0xd9c84e0) clears the record's previous w to 0.0 (store at 0xd9c858c; the line-loop path at 0xd9c85c8 sets the byte at context +0x19dce and rejoins before that store), so the first vertex of a primitive cannot divert on sign (a zero previous w makes the product zero). The class-3 sender `__glOdyim_Vertex3f_mag` (0xdad06c0) has the same sign test (0xdad06f4 to 0xdad0708) and no |w| floor. It diverts when `c.ult.s` (0xdad0728, 0xdad0750) finds |w| times the record float at +4 below |x| or |y| of the matrix's x and y rows, or unordered. That float is 8192.0 (0x46000000 at 0xdaf4b94), replaceable by `GL_ODY_VERTEX_PRECLIP_MAG_LIMIT` (0xdae8550). The line-mode sender `__glOdyim_Vertex3f_mag_line0` (0xdad2200) adds a second pair of tests (0xdad2280 to 0xdad22a0 and 0xdad22dc to 0xdad22fc) against record floats +0xc, +0x10 and +0x18: with x the dot product of the vertex with the matrix's x row, it diverts when x + w x (record +0xc) is below w x (record +0x18), or unordered, and the same for y with +0x10. +0x18 holds the 1/128 default (0xdaf4b9c, stored at 0xd96ab94; an environment value can replace it at 0xd96ac9c). +0xc and +0x10 are the window origin x and y, converted to float, plus the float at +0x14 (`__glOdysseyFindWindowSize`, stores at 0xd965964 and 0xd965978), whose default is 1/512 (0xdaf4b98, stored at 0xd96ab98). So for positive w the extra test catches a line vertex whose window coordinate plus window origin falls below 1/128 - 1/512 on either axis, that is at the screen's zero edge (**inferred** reading of the terms).
+- **established. What the library's own clipper compares.** The context set-up stores `__glClipPolygon` (0xda623b0) at context +12148 (`InitFunctionPtrs`, 0xd967900). It reaches the per-plane routine at 0xda61a10 through the polygon-clip body at 0xda62010 (the disassembler shows the per-plane routine inside the preceding symbol), once for each plane of the six-entry table at 0xdaed0f0 whose bit is set in the OR of the vertices' clip codes (low six bits; `__glClipPolygon` 0xda623b0 ORs the word at vertex +4 and rejects when the AND is nonzero): left (1, 0, 0, 1), right (-1, 0, 0, 1), bottom (0, 1, 0, 1), top (0, -1, 0, 1), near (0, 0, 1, 1) and far (0, 0, -1, 1), read through the table pointer at 0xda62138. For each edge it takes the dot product of the plane and the vertex's clip-space (x, y, z, w); a vertex is inside when 0 <= distance (`c.le.s` against zero at 0xda61b1c for the new vertex and 0xda61b20 for the previous one), and a crossing lands at t = d0 / (d0 - d1). So the clipper has no w epsilon and no near-plane distance; the constant that matters for w is the 0.0625 above, which only decides what reaches the clipper. How the replay path computes those clip codes, and how the near and far bits combine with the depth-range planes, was not traced (**unknown**; tracing the code that writes vertex word +4 on that path would settle it).
 - **inferred, with the readings established. Coordinate range evidence.** (1) Context creation sets two context integers, +0xe4c and +0xe50, to 6144 (stores at 0xd96f4fc and 0xd96f500). `__glOdysseyValidateMatrixComb` (0xd9e2f90) subtracts each from a viewport-centre term before folding it into rows 0 and 1 (loads at 0xd9e2f98 and 0xd9e3020, `sub.s` at 0xd9e2fb8 and 0xd9e303c). The generic viewport code of the public sample implementation adds such an adjust to the centre to keep window coordinates in a well-behaved fixed-point range, so the subtraction is read as cancelling that bias (**inferred**), which would make the `_mag` guard a limit of 8192 pixels around the window origin, twice the 4096 extent of the largest drawable. If the cancellation did not happen, the guard would sit 6144 pixels off centre; the library read does not show which, because the centre term's own definition was not traced. (2) Context creation also stores 3840 in +0xe20 and +0xe24 (0xd96f4f4), and the generic get routine returns that pair from the branch chain at 0xda44e0c and 0xda44e24 (read as GL_MAX_VIEWPORT_DIMS, **inferred** from the chain's constants), so the library does not offer a viewport above 3840. (3) The scissor and window clip rectangles are packed as two 12-bit fields per word ([tokens.md](tokens.md)), so every rectangle sent to the board lies in 0 to 4095 and is window-relative; the kernel rejects a frame-buffer request of 4096 or more in either extent ([published-sources.md](../../references/documents/published-sources.md)). (4) US 6,259,460 says the line-equation block evaluates each edge at the four corners of "the largest recursive subdivision region (4K by 4K)", that frustum clipping is "effectively performed by the recursive subdivision rasterization", and that dead pixels are those clipped by the near, far or user planes; it says the parser snaps vertices to a grid and does not give the grid. (5) The registry text of the extension speaks of an "extended rasterizable view volume" and gives no size. (6) The vertex words bound nothing: they carry 32-bit floats or raw 32-bit integers, and no sender read clamps or rejects a position before the store; the library's only limit on position magnitude is the guard above, active only with pre-clip on. The porting guide (007-4271-001) names no coordinate limit and the OpenGL on Silicon Graphics Systems guide (007-2392-003) lists the extension in its tables without a limit. Nothing read gives the board's guard band or the width of its window-relative coordinate.
 - **unknown: no shipped software or published source depends on it.** What the board does with a vertex that the guard does not divert but that is wildly out of range (the default), whether it produces the precision artifacts the recollection describes, and what bit 0 of the 0x051 block changes on the board. Routes tried: the sources listed above and the patents (source 3 says frustum clipping is done by the recursive subdivision).
 - **Frame-buffer layout seen by software.** **established:** the kernel sizes frame buffers in 16 x 16 pixel tiles ([display.md](../display/README.md)) and the library moves pixels by command-stream transfers whose host-side strides are in bytes ([pixel-paths.md](pixel-paths.md); the texture pitch word is in tiles, **inferred**, [buzz.md](README.md)); the client windows are registers, command entries and the display FIFO. **unknown:** the order of tiles or pixels in board memory (Hilbert, Morton or row-major tiles): nothing read addresses board memory by pixel position.
@@ -535,14 +768,62 @@ The `aapts` and `aalines` frames (`__clog_aapts` 0x10071b40 and `__clog_aalines`
 | 0.25 | 0.504 | 0.5625 | 0.686 | 0.9375 | 0.913 | inferred (vendor simulation) |
 | | | 0.625 | 0.706 | 1 | 0.997 | inferred (vendor simulation) |
 
-  G is below 0.04 at c = 0 (a pixel entirely outside the edge stores nothing from 0.03 beyond it), 1.000 from c = 1.03, and 0.104 at c = 0.031. The curve is concave to c = 0.5, nearly flat from 0.4 to 0.75 and steep again to 1, so it is not a power law: a pixel half covered stores 0.667, a quarter covered 0.504. The widths 1, 2 and 3 give the same curve (they collapse to within one step as a function of the edge distance), and so do the two point sizes. A closed form for G is **unknown**; block 0x045, which `diag_lineAA_gamma` (0x1052e1d0) loads with 255 and 0x76ff before both tests, is the only register the streams set that could shape it, and no shipped software reads back what it does ([`words.md`](words.md)).
-  Fit quality, edge pixels only (stored coverage strictly between 0 and 1): near-axis lines 4527 pixels, mean difference 0.4 step of 204, largest 4; size 1 points 49 pixels, mean 2.9, largest 8; size 2 points 277 pixels, mean 2.4, largest 8. The line of slope -0.27 (15 degrees from the x axis) has 1367 edge pixels with a mean difference of 7 steps and a largest of 26: the area rule explains why its centre pixels reach only 0.90 (the unit strip leaves the corners of a pixel on its centre line uncovered, exact area 0.90), but the hardware reads about 0.03 higher than G of that area. The residual for oblique lines is **unknown**.
+  G is below 0.04 at c = 0 (a pixel entirely outside the edge stores nothing from 0.03 beyond it), 1.000 from c = 1.03, and 0.104 at c = 0.031. The curve is concave to c = 0.5, nearly flat from 0.4 to 0.75 and steep again to 1, so it is not a power law: a pixel half covered stores 0.667, a quarter covered 0.504. The widths 1, 2 and 3 give the same curve (they collapse to within one step as a function of the edge distance), and so do the two point sizes. A closed form for G is **unknown**; block 0x045, which `diag_lineAA_gamma` (0x1052e1d0) loads with 255 and 0x76ff before both tests, is the only register the streams set that could shape it, and no shipped software reads back what it does ([`words.md`](words.md)). A V10 coverage ramp with other values in 0x045 would settle both.
+  Fit quality, edge pixels only (stored coverage strictly between 0 and 1): near-axis lines 4527 pixels, mean difference 0.4 step of 204, largest 4; size 1 points 49 pixels, mean 2.9, largest 8; size 2 points 277 pixels, mean 2.4, largest 8. The line of slope -0.27 (15 degrees from the x axis) has 1367 edge pixels with a mean difference of 7 steps and a largest of 26: the area rule explains why its centre pixels reach only 0.90 (the unit strip leaves the corners of a pixel on its centre line uncovered, exact area 0.90), but the hardware reads about 0.03 higher than G of that area. The residual for oblique lines is **unknown**; a V10 readback of smooth lines at several slopes over black would settle it.
 - **Why the rejected readings fail.** The size 1 point's "pi/4 at the centre" is not a disc: the sample points never sit on a pixel centre (offsets 0.06 and 0.13), where the square footprint covers 0.82 of the pixel and G(0.82) = 0.79, the stored 0.784. The "0.15 at 0.95 pixel" is G(0.05): the curve has a fat low tail. The corner point (centre on a pixel corner) lights four pixels at c = 0.25, G = 0.504, the stored 0.49 to 0.50.
-- **Line ends**, **unknown**: pixels within 1.5 of an end are not predicted by the strip clipped at the endpoints (mean difference 25 steps over 133 pixels with c from either side partial; extending the strip by half a pixel or more fits better when `odydiags_aa_fit.py` is rerun (mean 1.83 steps over 89 edge pixels against 8.86 unextended; [raster-reference.md](raster-reference.md), "Replay results")). The cap rule is not the strip's own.
-- **Polygons**: no stored frame draws antialiased polygons. The library sets block 0x004 bit 2 for `GL_POLYGON_SMOOTH` like bits 0 and 1 ([`tokens.md`](tokens.md)), so the board is asked for them; the coverage rule for polygon edges is **unknown** and the area rule is the natural extension (**inferred**, untested).
+- **Line ends**, **unknown**: pixels within 1.5 of an end are not predicted by the strip clipped at the endpoints (mean difference 25 steps over 133 pixels with c from either side partial; extending the strip by half a pixel or more fits better when `odydiags_aa_fit.py` is rerun (mean 1.83 steps over 89 edge pixels against 8.86 unextended; [raster-reference.md](raster-reference.md), "Replay results")). The cap rule is not the strip's own; on a V10 the line ends at its endpoint pixel at full coverage ([measured.md](measured.md#2-aliased-lines-and-points-measured-v10)). Its pixels near the end would settle the rest.
+- **Polygons**: no stored frame draws antialiased polygons. The library sets block 0x004 bit 2 for `GL_POLYGON_SMOOTH` like bits 0 and 1 ([`tokens.md`](tokens.md)), so the board is asked for them; the coverage rule for polygon edges is **unknown** and the area rule is the natural extension (**inferred**, untested). A V10 readback of one smooth triangle edge would settle it.
 
 ## Remaining frames
 
 - `checkr3d.SUM`: fitted without a match (above).
 - `blend`: fitted without a match (above).
 - `aapts` and `aalines` are fitted in [Antialiased coverage](#antialiased-coverage) above.
+
+## Behaviour checklist
+
+| Item | Answer |
+| --- | --- |
+| register map | Raster state travels as command blocks, not memory-mapped registers: words in [tokens.md](tokens.md) and [registers.md](registers.md), constants in [BUZZ.h](BUZZ.h) |
+| reset values | Unknown: the board's values for drawing state, since software sends state before drawing ([reset values](README.md#reset-values-of-drawing-state)); would be settled by reading the board's state back, or capturing a drawing, straight after reset |
+| bring-up sequence | The kernel and library replay state at the first context switch-in ([reset values](README.md#reset-values-of-drawing-state), [bring-up sequence](README.md#bring-up-sequence)) |
+| interrupts | Not applicable to the raster rules, **inferred**: no rule here raises one; the chip's sources are in [interrupts](README.md#6-interrupt-sources-routing-and-the-handlers) |
+| DMA and descriptor formats | [Pixel transfer headers](pixel-paths.md#the-header), [rectangle write by DMA](rectangle-write.md#by-dma) and [the DMA engine](../dma/README.md) |
+| byte order | A stored pixel is red 31:24, green 23:16, blue 15:8, alpha 7:0 ([Colour as stored](#colour-as-stored), simulator); the depth word is in [The depth word](#the-depth-word); FIFO stores in [byte order](README.md#12-byte-order-of-64-bit-stores-to-the-fifo-ports) |
+| error behaviour | The library refuses a begin mode of 10 or more with GL_INVALID_ENUM and bad depth-range state with error 0x502 ([The depth routines](#the-depth-routines-in-the-o32-64-bit-and-patch-builds)). Unknown: what the board does with a primitive type above 10; would be settled by sending one on a V10 |
+| timing and ordering | Fragments follow command order; settle waits and fillers are in [timing and ordering](README.md#timing-and-ordering). Unknown: fill and primitive rates per state; would be settled by timing on a V10 |
+| revision differences | [V6 and V8 against V10 and V12](README.md#13-v6-and-v8-against-v10-and-v12). Unknown: whether the raster arithmetic differs between revisions; would be settled by the same frames read back on two revisions |
+| software expectations | [Depth](#depth), [vertex pre-clip](#vertex-pre-clip-in-the-library), [software-expectations.md](software-expectations.md) and [tokens.md](tokens.md) |
+| pixel formats and arithmetic | [numeric-formats.md](numeric-formats.md) and [raster-reference.md](raster-reference.md), which rates each stage and says what would settle it |
+| algorithms | Coverage, snap, points, lines, texturing, alpha and logic operations under [Rules](#rules) and [the blend frames](#the-blend-frames); [Depth](#depth); [Antialiased coverage](#antialiased-coverage). Stencil, blend, fog, filtering and dither are rated in [raster-reference.md](raster-reference.md#summary); stipple, width, cull and enable bits are in [tokens.md](tokens.md). Unknown: edge ties, line ends, wide lines, smooth polygons and the closed coverage curve, each with its route above or under [Rules no stored frame tests](#rules-no-stored-frame-tests) |
+| errata and driver workarounds | [Errata and driver workarounds](README.md#errata-and-driver-workarounds) and [vertex pre-clip](#vertex-pre-clip-in-the-library) |
+| board wiring | Not applicable: **inferred**, the stages are inside the BUZZ ASIC |
+
+Checklist: complete
+
+## Cold read
+
+Last read at 5bfd274c56e6 on 2026-12-28: 5 gaps fixed, 9 hardware-only, 6 model approximations listed below. Read this page and the model (`sgi-odyssey.rst`, the VPro engine and its shaders, QEMU `sgi-origami` b9ee65669ee1, iris fork 2ae6ead2513c). The pages it links were not re-read against the model; [the directory's read](README.md#cold-read) covers the rest of the chip.
+
+Gaps fixed: the line-loop path of the begin routine, the line-mode pre-clip terms, which clip planes the library's clipper runs, the V10 aliased-line result missing from this page, and unknowns with no route.
+
+Hardware-only:
+
+- which neighbour owns a centre on a shared edge, and on a minor-axis line tie;
+- whether diamond exit and the centre rule are one rule, and the strip last-pixel rule;
+- colour, alpha and depth interpolation arithmetic, and the depth word's rounding;
+- the alpha test's quantisation, and which vertex supplies flat colour;
+- texture coordinates above 1, and replace against modulate under the diagnostic's state;
+- smooth line ends, oblique residual, polygon coverage and the closed coverage curve;
+- what the board does with vertices the pre-clip passes, and with a primitive type above 10;
+- what bits 23 and 31 of the select word do on the board;
+- dither, and tile and pixel order in board memory.
+
+Model against this page:
+
+- Edge ties use left and top ownership; this page leaves ties unknown.
+- Colour interpolation is f32 weights with 15-bit weights and 12.12 stepping; unknown here.
+- The depth word is a truncated f32 ratio; the board's rounding is unknown.
+- There is no near or far plane clip, only per-fragment depth rejection with a small slack; the library clips those planes on the host.
+- Smoothed lines use a table measured on a V10 and smoothed points and polygons use box area; this page has the simulator's area curve.
+- Stencil INCR and DECR saturate and fog is a five-coefficient curve; neither is shown by anything here.

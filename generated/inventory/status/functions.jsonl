@@ -1391,7 +1391,7 @@
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1390,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1391,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":1392,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":1393,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1393,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1394,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1395,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1396,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -1492,15 +1492,15 @@
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"understood","row":1491,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1492,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1493,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1494,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1495,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1496,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1497,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1498,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1499,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1500,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1501,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":1502,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1494,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1495,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1496,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1497,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1498,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1499,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1500,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1501,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1502,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1503,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1504,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":1505,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -1936,7 +1936,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1935,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1936,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1937,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":1938,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":1938,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1939,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1940,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":1941,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -13123,7 +13123,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":13122,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-ioctl-dma-and-memory-paths","grade":"located","row":13123,"section":"64-bit IP30 library: ioctl, DMA and memory paths","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":13124,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":13125,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13125,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-drawing-and-command-senders","grade":"located","row":13126,"section":"64-bit IP30 library: drawing and command senders","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-pixel-and-fragment-material-paths","grade":"located","row":13127,"section":"64-bit IP30 library: pixel and fragment-material paths","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-pixel-and-fragment-material-paths","grade":"located","row":13128,"section":"64-bit IP30 library: pixel and fragment-material paths","state":"Partial"}
@@ -13225,14 +13225,14 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":13224,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":13225,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":13226,"section":"Skipped","state":"Done"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13227,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13228,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13229,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13230,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13231,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13232,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13233,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":13234,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13227,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13228,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13229,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13230,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13231,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13232,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13233,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":13234,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":13235,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":13236,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":13237,"section":"Skipped","state":"Done"}
@@ -19203,7 +19203,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19202,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19203,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":19204,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":19205,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19205,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19206,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19207,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19208,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -19297,15 +19297,15 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19296,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19297,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19298,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19299,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19300,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19301,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19302,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19303,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19304,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19305,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19306,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":19307,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19299,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19300,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19301,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19302,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19303,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19304,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19305,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19306,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19307,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":19308,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":19309,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19310,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -19739,7 +19739,7 @@
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":19738,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":19739,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19740,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":19741,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":19741,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19742,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19743,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19744,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -24956,7 +24956,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":24955,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":24956,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":24957,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":24958,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":24958,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":24959,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":24960,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":24961,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -25050,15 +25050,15 @@
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so-roles-haiku.md#role-readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":25049,"section":"Role readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so-roles-haiku.md#role-readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":25050,"section":"Role readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so-roles-haiku.md#role-readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":25051,"section":"Role readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25052,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25053,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25054,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25055,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25056,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25057,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25058,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25059,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":25060,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25052,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25053,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25054,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25055,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25056,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25057,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25058,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25059,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25060,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25061,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25062,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25063,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -25492,7 +25492,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25491,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25492,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25493,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":25494,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":25494,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25495,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25496,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25497,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -30761,7 +30761,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30760,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30761,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":30762,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":30763,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30763,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30764,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30765,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30766,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -30855,15 +30855,15 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30854,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30855,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30856,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30857,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30858,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30859,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30860,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30861,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30862,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30863,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30864,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":30865,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30857,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30858,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30859,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30860,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30861,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30862,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30863,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30864,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":30865,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30866,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30867,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":30868,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -31297,7 +31297,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31296,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31297,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31298,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":31299,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":31299,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31300,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31301,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31302,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -36779,7 +36779,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36778,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36779,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":36780,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":36781,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36781,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36782,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36783,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36784,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -36873,15 +36873,15 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36872,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36873,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36874,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36875,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36876,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36877,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36878,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36879,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36880,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36881,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36882,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":36883,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36875,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36876,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36877,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36878,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36879,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36880,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36881,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36882,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":36883,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":36884,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":36885,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":36886,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -37315,7 +37315,7 @@
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":37314,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsylibglcoreso","grade":"located","row":37315,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37316,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":37317,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":37317,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37318,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37319,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37320,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -42532,7 +42532,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42531,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42532,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":42533,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":42534,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42534,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42535,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42536,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42537,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -42626,15 +42626,15 @@
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so-roles-haiku.md#role-readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":42625,"section":"Role readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so-roles-haiku.md#role-readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":42626,"section":"Role readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so-roles-haiku.md#role-readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":42627,"section":"Role readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42628,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42629,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42630,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42631,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42632,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42633,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42634,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42635,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":42636,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42628,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42629,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42630,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42631,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42632,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42633,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42634,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42635,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":42636,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42637,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42638,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42639,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -43068,7 +43068,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":43067,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":43068,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":43069,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":43070,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":43070,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":43071,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":43072,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":43073,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -48337,7 +48337,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48336,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48337,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":48338,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":48339,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48339,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48340,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48341,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48342,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -48431,15 +48431,15 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48430,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48431,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48432,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48433,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48434,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48435,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48436,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48437,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48438,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48439,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48440,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":48441,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48433,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48434,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48435,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48436,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48437,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48438,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48439,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48440,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48441,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48442,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48443,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48444,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -48873,7 +48873,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48872,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48873,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48874,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":48875,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":48875,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48876,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48877,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48878,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -68442,7 +68442,7 @@
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68441,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68442,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":68443,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":68444,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68444,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68445,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68446,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68447,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -68543,15 +68543,15 @@
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"understood","row":68542,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68543,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68544,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68545,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68546,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68547,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68548,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68549,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68550,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68551,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68552,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":68553,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68545,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68546,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68547,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68548,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68549,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68550,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68551,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68552,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68553,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68554,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68555,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":68556,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -68987,7 +68987,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68986,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68987,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68988,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":68989,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":68989,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68990,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68991,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":68992,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -80174,7 +80174,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":80173,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-ioctl-dma-and-memory-paths","grade":"located","row":80174,"section":"64-bit IP30 library: ioctl, DMA and memory paths","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":80175,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":80176,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80176,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-drawing-and-command-senders","grade":"located","row":80177,"section":"64-bit IP30 library: drawing and command senders","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-pixel-and-fragment-material-paths","grade":"located","row":80178,"section":"64-bit IP30 library: pixel and fragment-material paths","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-pixel-and-fragment-material-paths","grade":"located","row":80179,"section":"64-bit IP30 library: pixel and fragment-material paths","state":"Partial"}
@@ -80276,14 +80276,14 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":80275,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":80276,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":80277,"section":"Skipped","state":"Done"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80278,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80279,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80280,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80281,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80282,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80283,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80284,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":80285,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80278,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80279,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80280,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80281,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80282,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80283,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80284,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":80285,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":80286,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":80287,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":80288,"section":"Skipped","state":"Done"}
@@ -85981,7 +85981,7 @@
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":85980,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":85981,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"devices/buzz/pixel-paths.md#board-to-host-table","grade":"located","row":85982,"section":"Board-to-host table","state":"Partial"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":85983,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":85983,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":85984,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":85985,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":85986,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -86082,15 +86082,15 @@
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"understood","row":86081,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86082,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86083,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86084,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86085,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86086,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86087,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86088,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86089,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86090,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86091,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":86092,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86084,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86085,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86086,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86087,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86088,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86089,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86090,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86091,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86092,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86093,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86094,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-usrgfxarchip30odsylibglcoreso","grade":"located","row":86095,"section":"Readings: `usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -86526,7 +86526,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86525,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86526,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86527,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
-{"doc":"devices/buzz/raster.md#depth-range","grade":"located","row":86528,"section":"Depth range","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":86528,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86529,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86530,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsylibglcoreso","grade":"located","row":86531,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY/libGLcore.so`","state":"Partial"}
@@ -97713,7 +97713,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":97712,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-ioctl-dma-and-memory-paths","grade":"located","row":97713,"section":"64-bit IP30 library: ioctl, DMA and memory paths","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":97714,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
-{"doc":"devices/buzz/raster.md#which-windows-carry-the-16-bit-word","grade":"located","row":97715,"section":"Which windows carry the 16-bit word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97715,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-drawing-and-command-senders","grade":"located","row":97716,"section":"64-bit IP30 library: drawing and command senders","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-pixel-and-fragment-material-paths","grade":"located","row":97717,"section":"64-bit IP30 library: pixel and fragment-material paths","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#64-bit-ip30-library-pixel-and-fragment-material-paths","grade":"located","row":97718,"section":"64-bit IP30 library: pixel and fragment-material paths","state":"Partial"}
@@ -97815,14 +97815,14 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":97814,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#role-readings-builds6530-mediausrgfxarchip30odsy64libglcoreso","grade":"understood","row":97815,"section":"Role readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY64/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":97816,"section":"Skipped","state":"Done"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97817,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97818,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97819,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97820,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97821,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97822,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97823,"section":"The depth word","state":"Partial"}
-{"doc":"devices/buzz/raster.md#the-depth-word","grade":"located","row":97824,"section":"The depth word","state":"Partial"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97817,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97818,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97819,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97820,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97821,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97822,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97823,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
+{"doc":"devices/buzz/raster.md#the-depth-routines-in-the-o32-64-bit-and-patch-builds","grade":"understood","row":97824,"section":"The depth routines in the o32, 64-bit and patch builds","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":97825,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":97826,"section":"Skipped","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY64-libGLcore.so-roles-haiku.md#skipped","grade":"understood","row":97827,"section":"Skipped","state":"Done"}
