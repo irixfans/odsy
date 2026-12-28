@@ -3996,17 +3996,17 @@
       "audited_date": "2026-11-01",
       "audited_real_pct": "87.5",
       "audited_sample": 8,
-      "done": 57,
+      "done": 64,
       "grades": {
-        "located": 10,
+        "located": 3,
         "named-only": 0,
-        "no-software-dependency": 0,
+        "no-software-dependency": 7,
         "understood": 57,
         "undocumented": 0
       },
       "out_of_scope": 0,
-      "partial": 10,
-      "pct_done": "85.1",
+      "partial": 3,
+      "pct_done": "95.5",
       "pct_mentioned": "100.0",
       "pct_partial_or_done": "100.0",
       "reused": 0,
@@ -4015,7 +4015,7 @@
       "templated": 0,
       "to_do": 0,
       "understood_distinct": 57,
-      "understood_with_open": 7
+      "understood_with_open": 9
     },
     {
       "audited_date": "2026-11-01",
