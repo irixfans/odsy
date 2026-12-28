@@ -1,11 +1,53 @@
 <!-- generated from devices/pbj/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 758d0355a078a5197e81dc61159692a40c88f11ec359d7688e374c45b94913e0 -->
+<!-- input sha256 c05eb624f8b1d8d30b2c79e40bc2d1ed2fc84119256e30232263884553e746db -->
 
 # VPro (Odyssey) PB&J display back end (publish-safe subset)
 
-Host-interface, I2C and scanout-buffer registers of the Odyssey board, and the header word that frames a display FIFO write.
+Host-interface, I2C and scan-out buffer registers of PB&J, the display
+back-end chip of the VPro (Odyssey) board, and the header word that frames
+a display FIFO write. Also searched as: PBJ, pixel blaster and jammer, DBE,
+display back end, display FIFO, read window, version register.
+
+Registers are written through the display FIFO, the board window port
+`BOARD_DISPLAY_FIFO_PORT` of the
+[board registers](../board/registers.md), with the `FIFO_HDR` word below.
+The register at display address a reads back through the read window, which
+starts 0x220000 into the board window: 8-byte slot a, value in the second
+word. The I2C words are read at the first word of their slot.
+The colour map, line and frame tables, timing generator, cursor, DAC, data
+path, genlock and display modes are in the
+[display registers](../display/registers.md). Interrupts, DMA, byte order
+and the rest of the behaviour are in the
+[PB&J checklist](README.md#behaviour-checklist).
+
+Reset values of the registers here are unknown: shipped software writes
+each one before reading it, apart from the read-only `id` and the I2C
+status words. A read straight after power-on would settle them. Names
+credited to "the library" are those of the standalone Odyssey library in the
+IRIX source.
+
+Cold read: last read at 5f90555c on 2026-12-28 against QEMU `sgi-origami`
+b9ee65669ee1 and its engine at iris fork 2ae6ead2513c: 9 gaps fixed, 8
+left unknown, 6 model approximations. Left unknown, because only a board
+or a source nobody holds would answer: reset values; which of `hif_ctl`
+bits 7 and 8, and of 5 and 9, is which enable; the option-in detect bit of
+`id`; the bit that holds PB&J in reset in `dcb_ctl`; what a zero scan-out
+width or height does; what the board does with the interlace, dual-head and
+field-sequential words; when the I2C busy and done bits change within a
+byte; and which board reports PB&J version 0. Model approximations:
+
+- A type-7 write takes effect at once, with no wait for retrace.
+- The `hif_ctl` and `dcb_ctl` words are stored only: neither reset bit
+  clears anything.
+- The read window returns the last word written, and every entry resets to 0.
+- `id` reads version 1 and bit 10 clear, so the option probe runs.
+- I2C status reads busy always and done once any command is nonzero, only
+  the compositor's two address bytes go unacknowledged, and the line levels
+  read 0 ([i2c-controller.md](i2c-controller.md#cold-read)).
+- A zero written to `scan_width` or `scan_height` is ignored and the
+  picture stays.
 
 Unit `pbj`, macro prefix `PBJ`.
 Default source: odsy binary analysis of the shipped display driver.
@@ -30,41 +72,55 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 | `i2c_main_data` | 0x2781 | r | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
 | `fb_base_b` | 0x2800 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
 | `fb_base_a` | 0x2801 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
-| `scan_width` | 0x2802 | w | 32 |  | pbj_regs | unknown | inferred | odsy binary analysis of the shipped display driver |
-| `scan_height` | 0x2803 | w | 32 |  | pbj_regs | unknown | inferred | odsy binary analysis of the shipped display driver |
+| `scan_width` | 0x2802 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
+| `scan_height` | 0x2803 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
 | `scan_cfg_a` | 0x2804 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
-| `scan_cfg_b` | 0x2805 | w | 32 |  | pbj_regs | unknown | inferred | odsy binary analysis of the shipped display driver |
+| `scan_cfg_b` | 0x2805 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
 | `scan_cfg_c` | 0x2806 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
-| `fb_pitch` | 0x2807 | w | 32 |  | pbj_regs | unknown | inferred | odsy binary analysis of the shipped display driver |
-| `fb_depth` | 0x2809 | w | 32 |  | pbj_regs | unknown | inferred | odsy binary analysis of the shipped display driver |
-| `dcb_ctl` | 0x2b00 | w | 32 |  | pbj_regs | unknown | inferred | odsy binary analysis of the shipped display driver |
+| `fb_pitch` | 0x2807 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
+| `fb_depth` | 0x2809 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
+| `dcb_ctl` | 0x2b00 | w | 32 |  | pbj_regs | unknown | established | odsy binary analysis of the shipped display driver |
 
 ### Register `hif_ctl`
 
-Host-interface control of the display chip. The timing load puts the
-first clock-select field of the timing load in bits 14:12 and the second
-in bits 17:15 of the word read back from this register, then writes it
-twice: with bit 18 clear before the clock is programmed and with bit 18
-set after a 100 ms wait. Start-up first writes 0x0006d3e0 (both selects
-5, bit 18 set, low bits 0x3e0); that is a driver-written start value,
-not a reset value. The format compiler names the two fields the DDC
-speed (bits 14:12) and the I2C speed (bits 17:15); the code-to-divider
-table is in [i2c-controller.md](i2c-controller.md).
+Host-interface control of the display chip (the library's
+`PBJ_HIF_control`). The timing load reads it, puts bits 2:0 of timing word
+212 in bits 14:12 and of word 216 in bits 17:15, and writes it twice: with
+bit 18 clear before the clock is programmed, holding PB&J in soft reset,
+and with bit 18 set after a 100 ms wait. Start-up writes 0x0006d3e0 (both
+selects 5, bit 18 set, bits 9:5 set), a driver value and not a reset value.
+
+The library's start-up sets, besides the reset release and the two selects,
+five enables: oscillator, main I2C port power, main port, option port and
+swap on vertical interrupt. Five bits, 9:5, are left in the start value, so
+they are those five (inferred from the count). Bit 6 reads as the option
+port enable and bits 7 and 8 as the two main-port ones, from the monitor
+probe (inferred); which of 7 and 8 is power, and which of 5 and 9 is the
+oscillator, is unknown. The library's register header would settle it.
+
+The main port is clocked from bits 17:15 and the option port from bits 14:12
+(inferred; the reasoning and the code-to-divider table are in
+[i2c-controller.md](i2c-controller.md#clock-divider)).
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 18 | `clock_run` | established |  | odsy binary analysis of the shipped display driver |  |
-| 17:15 | `clock_sel_b` | established |  | odsy binary analysis of the shipped display driver |  |
-| 14:12 | `clock_sel_a` | established |  | odsy binary analysis of the shipped display driver |  |
-| 11:0 | `low_bits` | unknown |  | odsy binary analysis of the shipped display driver |  |
+| 18 | `clock_run` | established |  | odsy binary analysis of the shipped display driver | Soft reset, active low: 0 holds PB&J in reset (the library's `pbj_soft_reset_n`). |
+| 17:15 | `clock_sel_b` | established |  | odsy binary analysis of the shipped display driver | Clock select from timing word 216. |
+| 14:12 | `clock_sel_a` | established |  | odsy binary analysis of the shipped display driver | Clock select from timing word 212. |
+| 11:0 | `low_bits` | unknown |  | odsy binary analysis of the shipped display driver | Bits 9:5 are the five enables described above; bits 11:10 and 4:0 are written 0 at start-up and their use is unknown. |
 
 ### Register `id`
 
-Identification word. Bits 2:0 are the chip version the board information
-block reports. Bit 10 is tested at start-up: when it is clear, the
-driver probes the option port on the second I2C controller for a dual-
-channel display option, so a set bit 10 is read as "no option card"
-(inferred).
+Identification and status word, the library's `PBJ_HIF_status` (inferred:
+the library takes the PB&J revision from that register, the kernel takes it
+from bits 2:0 here). Bits 2:0 are the chip version the board information
+block reports; published boards print 1 and one prints 0
+([version register on real boards](README.md#version-register-on-real-boards)).
+The library also reads two active-low option-detect bits from it, option out
+and option in. The kernel skips its option-card probe when bit 10 is set, so
+bit 10 reads as option-out detect, set meaning no option board (inferred).
+The position of option-in detect is unknown; the library's register header,
+or a build that carries its two-BUZZ check, would settle it.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -89,6 +145,8 @@ field clocks which port is not shown by the driver. Sequence: [i2c-controller.md
 |---|---|---|---|---|---|
 | 24:18 | `slave_addr` | inferred |  | odsy binary analysis of the shipped display driver |  |
 | 17 | `slave_en` | established |  | odsy binary analysis of the shipped display driver |  |
+| 16 | `scl_out` | inferred |  | odsy binary analysis of the shipped display driver | Clock line level driven by software, toggled by the bus recovery. |
+| 15 | `sda_out` | inferred |  | odsy binary analysis of the shipped display driver | Data line level driven by software, used by the bus recovery. |
 | 14 | `force_idle` | established |  | odsy binary analysis of the shipped display driver |  |
 | 13 | `force_stop` | established |  | odsy binary analysis of the shipped display driver |  |
 | 12 | `send` | established |  | odsy binary analysis of the shipped display driver |  |
@@ -104,8 +162,8 @@ Two-wire master status, option port. Read only through the window; the
 driver copies it into a shadow word and tests bits of the shadow. Bit 9
 (transfer done) is polled after every byte, bit 8 holds the acknowledge
 bit of the last byte sent (set: not acknowledged), bit 22 is the bus
-busy flag and bits 13:10 are a state field that reads 0 or 10 when the
-controller is idle. Low byte: the byte last received. Sequence:
+busy flag, set after a start and clear after a stop, and bits 13:10 are a state field
+that reads 0 or 10 when the controller is idle. Low byte: the byte last received. Sequence:
 [i2c-controller.md](i2c-controller.md).
 
 | Bits | Field | Grade | Values | Source | Description |
@@ -142,6 +200,8 @@ field clocks which port is not shown by the driver. Sequence: [i2c-controller.md
 |---|---|---|---|---|---|
 | 24:18 | `slave_addr` | inferred |  | odsy binary analysis of the shipped display driver |  |
 | 17 | `slave_en` | established |  | odsy binary analysis of the shipped display driver |  |
+| 16 | `scl_out` | inferred |  | odsy binary analysis of the shipped display driver | Clock line level driven by software, toggled by the bus recovery. |
+| 15 | `sda_out` | inferred |  | odsy binary analysis of the shipped display driver | Data line level driven by software, used by the bus recovery. |
 | 14 | `force_idle` | established |  | odsy binary analysis of the shipped display driver |  |
 | 13 | `force_stop` | established |  | odsy binary analysis of the shipped display driver |  |
 | 12 | `send` | established |  | odsy binary analysis of the shipped display driver |  |
@@ -157,8 +217,8 @@ Two-wire master status, main port. Read only through the window; the
 driver copies it into a shadow word and tests bits of the shadow. Bit 9
 (transfer done) is polled after every byte, bit 8 holds the acknowledge
 bit of the last byte sent (set: not acknowledged), bit 22 is the bus
-busy flag and bits 13:10 are a state field that reads 0 or 10 when the
-controller is idle. Low byte: the byte last received. Sequence:
+busy flag, set after a start and clear after a stop, and bits 13:10 are a state field
+that reads 0 or 10 when the controller is idle. Low byte: the byte last received. Sequence:
 [i2c-controller.md](i2c-controller.md).
 
 | Bits | Field | Grade | Values | Source | Description |
@@ -179,59 +239,58 @@ controller is idle. Low byte: the byte last received. Sequence:
 
 ### Register `fb_base_b`
 
-Scanout base of the second buffer region, written by the frame-buffer
-set-up as a tile count shifted left 9, after rounding the region start
-up to a multiple of four. A tile is 16 by 16 pixels. Reading as a
-scanout base address is inferred.
+Base of the window-ID and overlay buffer (the library's
+`DMA_ovlyWidBaseAddr`), in 16-byte units of board memory. The frame-buffer
+set-up rounds the region start up to a multiple of four 8 KB units and
+writes that count shifted left 9.
 
 ### Register `fb_base_a`
 
-Scanout base of the first buffer region, same encoding as the second.
+Base of the colour frame buffer (the library's `DMA_pixelBaseAddr`), same
+encoding as the window-ID and overlay base.
 
 ### Register `scan_width`
 
-Written 0 by the frame-buffer set-up, 0 or 1280 by start-up, and the
-timing load's active-width value (1280 in the built-in timings, twice
-that on one path) by the timing load. Active width in pixels is one
-reading; a pan offset fits the same writes (inferred).
+Scan-out width in pixels (the library's `DMA_widthPixels`; matched by the
+order of the set-up writes). The frame-buffer set-up writes 0, start-up 0 or
+1280, and the timing load the structure's width, doubled for a dual-head
+format with the dual-channel option. What the board shows while it is 0 is
+unknown; a video capture would settle it.
 
 ### Register `scan_height`
 
-Companion of the width register: 0, 1024 in the full-size form, or the
-timing load's active-height value. Active height in lines (inferred,
-same caveat).
+Scan-out height (the library's `DMA_heightPixels`): 0, 1024 at start-up, or
+the timing structure's frame-buffer height.
 
 ### Register `scan_cfg_a`
 
-Written from bits 1:0 of timing word 200 by the timing load. The display
-page reads it as the interlace mode (inferred from the order of the
-standalone library's writes); what the board does with it is unknown.
+Interlace mode (the library's `DMA_interlaceMode`): bits 1:0 of timing word
+200, written by the timing load. What the board does with it is unknown.
 
 ### Register `scan_cfg_b`
 
-Written by the timing load with the board record's second-channel flag
-(1 when bit 4 of timing word 200 is set and the dual-channel option is
-fitted, else 0; display README, step 8 of the order of one mode set).
-Established as the source; the display page reads it as dual-head mode
-(inferred); what the board does with it is unknown.
+Dual-head mode (the library's `DMA_dualHeadMode`). The kernel writes its
+second-channel flag, 1 when bit 4 of timing word 200 is set and the
+dual-channel option is fitted, else 0. What the board does with it is
+unknown.
 
 ### Register `scan_cfg_c`
 
-Written from bit 5 of timing word 200 by the timing load (the same flag
-the colour-map unit configuration takes). The display page reads it as field-sequential mode
-(inferred); what the board does with it is unknown.
+Field-sequential mode (the library's `DMA_fldSeqMode`): bit 5 of timing word
+200, so 0 or 0x20. What the board does with it is unknown.
 
 ### Register `fb_pitch`
 
-Scanout pitch: the frame-buffer width in 16-pixel tiles, rounded up to
-an even count. Reading as pitch is inferred from the arithmetic.
+Scan-out pitch (the library's `DMA_stride`): the frame-buffer width in
+16-pixel tiles, rounded up to an even count. Both buffers share it.
 
 ### Register `fb_depth`
 
-Scanout pixel size code. The codes the set-up writes are 2 for 8 bits a
-pixel, 3 for 16 and 4 for 32 (established as values). The field width is
-not known; three bits is the least that holds them, so the field range
-is inferred.
+Size of one frame-buffer pixel on the board (the library's `DMA_fb_depth`):
+code 2, 3 or 4 for 8, 16 or 32 bytes. The enum names count bytes, not bits.
+A board pixel holds colour, depth and stencil, so this is not the visual's
+depth. The field width is not known; three bits is the least that holds the
+codes, so the range is inferred.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -239,17 +298,21 @@ is inferred.
 
 ### Register `dcb_ctl`
 
-Back-end interface configuration. The timing load stores bits 2:0 of
-timing word 208 (the format file's display-bus clock speed) here; read as
-a clock divider code (inferred), 8 x 2^n by the format compiler's rule
-(i2c-controller.md). The field name is a placeholder.
-Start-up first writes 0 five times, which may
-be a reset or a flush of this register's function (unknown). Nothing
-reads it back.
+The library's `buzz_HIF_config`: BUZZ's control of the link to PB&J, reached
+through the display FIFO. Bits 2:0 are the display control bus clock code;
+the timing load writes bits 2:0 of timing word 208, and the format compiler's
+rule is a divisor of 8 x 2^n. A further bit holds PB&J in reset: the
+library's board reset sets it with clock code 1, waits 1 us, clears it and
+waits 1 us. That bit's position is unknown: no shipped kernel or boot PROM
+write sets it, and the library's register header would settle it. Start-up
+writes 0 five times. The library writes reset released and divide by 8 in
+the same five places, so both encode as 0 (inferred). It repeats the write
+because the display chip takes writes only some board clocks after
+reset is released. Nothing reads it back.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 2:0 | `dcb_clock` | inferred |  | odsy binary analysis of the shipped display driver |  |
+| 2:0 | `dcb_clock` | established |  | odsy binary analysis of the shipped display driver | Clock divider code, the library's `dcb_clk_mod`. |
 
 ## Words
 

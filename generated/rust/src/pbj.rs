@@ -1,13 +1,13 @@
 // @generated from devices/pbj/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 758d0355a078a5197e81dc61159692a40c88f11ec359d7688e374c45b94913e0
+// input sha256 c05eb624f8b1d8d30b2c79e40bc2d1ed2fc84119256e30232263884553e746db
 // VPro (Odyssey) PB&J display back end (publish-safe subset)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-/// Host-interface control of the display chip. The timing load puts the first clock-select field of the timing load in bits 14:12 and the second in bits  (established)
+/// Host-interface control of the display chip (the library's `PBJ_HIF_control`). The timing load reads it, puts bits 2:0 of timing word 212 in bits 14:12 (established)
 pub mod hif_ctl {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2700;
@@ -52,7 +52,7 @@ pub mod hif_ctl {
         }
     }
 }
-/// Identification word. Bits 2:0 are the chip version the board information block reports. Bit 10 is tested at start-up: when it is clear, the driver pro (established)
+/// Identification and status word, the library's `PBJ_HIF_status` (inferred: the library takes the PB&J revision from that register, the kernel takes it  (established)
 pub mod id {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2701;
@@ -93,6 +93,26 @@ pub mod i2c_opt_ctl {
     }
     pub mod slave_en { // bits 17:17, established
         pub const SHIFT: u32 = 17;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod scl_out { // bits 16:16, inferred
+        pub const SHIFT: u32 = 16;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod sda_out { // bits 15:15, inferred
+        pub const SHIFT: u32 = 15;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
             (v >> SHIFT) & MASK
@@ -341,6 +361,26 @@ pub mod i2c_main_ctl {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
+    pub mod scl_out { // bits 16:16, inferred
+        pub const SHIFT: u32 = 16;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod sda_out { // bits 15:15, inferred
+        pub const SHIFT: u32 = 15;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
     pub mod force_idle { // bits 14:14, established
         pub const SHIFT: u32 = 14;
         pub const MASK: u32 = 0x1;
@@ -557,47 +597,47 @@ pub mod i2c_main_data {
         }
     }
 }
-/// Scanout base of the second buffer region, written by the frame-buffer set-up as a tile count shifted left 9, after rounding the region start up to a m (established)
+/// Base of the window-ID and overlay buffer (the library's `DMA_ovlyWidBaseAddr`), in 16-byte units of board memory. The frame-buffer set-up rounds the r (established)
 pub mod fb_base_b {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2800;
 }
-/// Scanout base of the first buffer region, same encoding as the second. (established)
+/// Base of the colour frame buffer (the library's `DMA_pixelBaseAddr`), same encoding as the window-ID and overlay base. (established)
 pub mod fb_base_a {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2801;
 }
-/// Written 0 by the frame-buffer set-up, 0 or 1280 by start-up, and the timing load's active-width value (1280 in the built-in timings, twice that on one (inferred)
+/// Scan-out width in pixels (the library's `DMA_widthPixels`; matched by the order of the set-up writes). The frame-buffer set-up writes 0, start-up 0 or (established)
 pub mod scan_width {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2802;
 }
-/// Companion of the width register: 0, 1024 in the full-size form, or the timing load's active-height value. Active height in lines (inferred, same cavea (inferred)
+/// Scan-out height (the library's `DMA_heightPixels`): 0, 1024 at start-up, or the timing structure's frame-buffer height. (established)
 pub mod scan_height {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2803;
 }
-/// Written from bits 1:0 of timing word 200 by the timing load. The display page reads it as the interlace mode (inferred from the order of the standalon (established)
+/// Interlace mode (the library's `DMA_interlaceMode`): bits 1:0 of timing word 200, written by the timing load. What the board does with it is unknown. (established)
 pub mod scan_cfg_a {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2804;
 }
-/// Written by the timing load with the board record's second-channel flag (1 when bit 4 of timing word 200 is set and the dual-channel option is fitted,  (inferred)
+/// Dual-head mode (the library's `DMA_dualHeadMode`). The kernel writes its second-channel flag, 1 when bit 4 of timing word 200 is set and the dual-chan (established)
 pub mod scan_cfg_b {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2805;
 }
-/// Written from bit 5 of timing word 200 by the timing load (the same flag the colour-map unit configuration takes). The display page reads it as field-s (established)
+/// Field-sequential mode (the library's `DMA_fldSeqMode`): bit 5 of timing word 200, so 0 or 0x20. What the board does with it is unknown. (established)
 pub mod scan_cfg_c {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2806;
 }
-/// Scanout pitch: the frame-buffer width in 16-pixel tiles, rounded up to an even count. Reading as pitch is inferred from the arithmetic. (inferred)
+/// Scan-out pitch (the library's `DMA_stride`): the frame-buffer width in 16-pixel tiles, rounded up to an even count. Both buffers share it. (established)
 pub mod fb_pitch {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2807;
 }
-/// Scanout pixel size code. The codes the set-up writes are 2 for 8 bits a pixel, 3 for 16 and 4 for 32 (established as values). The field width is not k (inferred)
+/// Size of one frame-buffer pixel on the board (the library's `DMA_fb_depth`): code 2, 3 or 4 for 8, 16 or 32 bytes. The enum names count bytes, not bits (established)
 pub mod fb_depth {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2809;
@@ -640,11 +680,11 @@ pub mod fb_depth {
         }
     }
 }
-/// Back-end interface configuration. The timing load stores bits 2:0 of timing word 208 (the format file's display-bus clock speed) here; read as a clock (inferred)
+/// The library's `buzz_HIF_config`: BUZZ's control of the link to PB&J, reached through the display FIFO. Bits 2:0 are the display control bus clock code (established)
 pub mod dcb_ctl {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x2b00;
-    pub mod dcb_clock { // bits 2:0, inferred
+    pub mod dcb_clock { // bits 2:0, established
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0x7;
         pub const fn get(v: u32) -> u32 {

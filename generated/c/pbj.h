@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 758d0355a078a5197e81dc61159692a40c88f11ec359d7688e374c45b94913e0 */
+/* input sha256 c05eb624f8b1d8d30b2c79e40bc2d1ed2fc84119256e30232263884553e746db */
 /* VPro (Odyssey) PB&J display back end (publish-safe subset) */
 #ifndef PBJ_GEN_H
 #define PBJ_GEN_H
@@ -11,15 +11,24 @@
 
 
 /*
- * Host-interface control of the display chip. The timing load puts the
- * first clock-select field of the timing load in bits 14:12 and the second
- * in bits 17:15 of the word read back from this register, then writes it
- * twice: with bit 18 clear before the clock is programmed and with bit 18
- * set after a 100 ms wait. Start-up first writes 0x0006d3e0 (both selects
- * 5, bit 18 set, low bits 0x3e0); that is a driver-written start value,
- * not a reset value. The format compiler names the two fields the DDC
- * speed (bits 14:12) and the I2C speed (bits 17:15); the code-to-divider
- * table is in [i2c-controller.md](i2c-controller.md).
+ * Host-interface control of the display chip (the library's
+ * `PBJ_HIF_control`). The timing load reads it, puts bits 2:0 of timing word
+ * 212 in bits 14:12 and of word 216 in bits 17:15, and writes it twice: with
+ * bit 18 clear before the clock is programmed, holding PB&J in soft reset,
+ * and with bit 18 set after a 100 ms wait. Start-up writes 0x0006d3e0 (both
+ * selects 5, bit 18 set, bits 9:5 set), a driver value and not a reset value.
+ *
+ * The library's start-up sets, besides the reset release and the two selects,
+ * five enables: oscillator, main I2C port power, main port, option port and
+ * swap on vertical interrupt. Five bits, 9:5, are left in the start value, so
+ * they are those five (inferred from the count). Bit 6 reads as the option
+ * port enable and bits 7 and 8 as the two main-port ones, from the monitor
+ * probe (inferred); which of 7 and 8 is power, and which of 5 and 9 is the
+ * oscillator, is unknown. The library's register header would settle it.
+ *
+ * The main port is clocked from bits 17:15 and the option port from bits 14:12
+ * (inferred; the reasoning and the code-to-divider table are in
+ * [i2c-controller.md](i2c-controller.md#clock-divider)).
  */
 /* hif_ctl: rw32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
@@ -38,11 +47,17 @@
 #define PBJ_HIF_CTL_LOW_BITS_INPLACE (PBJ_HIF_CTL_LOW_BITS_MASK << PBJ_HIF_CTL_LOW_BITS_SHIFT)
 
 /*
- * Identification word. Bits 2:0 are the chip version the board information
- * block reports. Bit 10 is tested at start-up: when it is clear, the
- * driver probes the option port on the second I2C controller for a dual-
- * channel display option, so a set bit 10 is read as "no option card"
- * (inferred).
+ * Identification and status word, the library's `PBJ_HIF_status` (inferred:
+ * the library takes the PB&J revision from that register, the kernel takes it
+ * from bits 2:0 here). Bits 2:0 are the chip version the board information
+ * block reports; published boards print 1 and one prints 0
+ * ([version register on real
+ * boards](README.md#version-register-on-real-boards)).
+ * The library also reads two active-low option-detect bits from it, option out
+ * and option in. The kernel skips its option-card probe when bit 10 is set, so
+ * bit 10 reads as option-out detect, set meaning no option board (inferred).
+ * The position of option-in detect is unknown; the library's register header,
+ * or a build that carries its two-BUZZ check, would settle it.
  */
 /* id: r32, space pbj_regs, reset unknown; odsy binary analysis of the shipped
  * display driver */
@@ -77,6 +92,12 @@
 #define PBJ_I2C_OPT_CTL_SLAVE_EN_SHIFT               17 /* established */
 #define PBJ_I2C_OPT_CTL_SLAVE_EN_MASK                0x1u
 #define PBJ_I2C_OPT_CTL_SLAVE_EN_INPLACE (PBJ_I2C_OPT_CTL_SLAVE_EN_MASK << PBJ_I2C_OPT_CTL_SLAVE_EN_SHIFT)
+#define PBJ_I2C_OPT_CTL_SCL_OUT_SHIFT                16 /* inferred */
+#define PBJ_I2C_OPT_CTL_SCL_OUT_MASK                 0x1u
+#define PBJ_I2C_OPT_CTL_SCL_OUT_INPLACE (PBJ_I2C_OPT_CTL_SCL_OUT_MASK << PBJ_I2C_OPT_CTL_SCL_OUT_SHIFT)
+#define PBJ_I2C_OPT_CTL_SDA_OUT_SHIFT                15 /* inferred */
+#define PBJ_I2C_OPT_CTL_SDA_OUT_MASK                 0x1u
+#define PBJ_I2C_OPT_CTL_SDA_OUT_INPLACE (PBJ_I2C_OPT_CTL_SDA_OUT_MASK << PBJ_I2C_OPT_CTL_SDA_OUT_SHIFT)
 #define PBJ_I2C_OPT_CTL_FORCE_IDLE_SHIFT             14 /* established */
 #define PBJ_I2C_OPT_CTL_FORCE_IDLE_MASK              0x1u
 #define PBJ_I2C_OPT_CTL_FORCE_IDLE_INPLACE (PBJ_I2C_OPT_CTL_FORCE_IDLE_MASK << PBJ_I2C_OPT_CTL_FORCE_IDLE_SHIFT)
@@ -107,8 +128,10 @@
  * driver copies it into a shadow word and tests bits of the shadow. Bit 9
  * (transfer done) is polled after every byte, bit 8 holds the acknowledge
  * bit of the last byte sent (set: not acknowledged), bit 22 is the bus
- * busy flag and bits 13:10 are a state field that reads 0 or 10 when the
- * controller is idle. Low byte: the byte last received. Sequence:
+ * busy flag, set after a start and clear after a stop, and bits 13:10 are a
+ * state field
+ * that reads 0 or 10 when the controller is idle. Low byte: the byte last
+ * received. Sequence:
  * [i2c-controller.md](i2c-controller.md).
  */
 /* i2c_opt_data: r32, space pbj_regs, reset unknown; odsy binary analysis of the
@@ -177,6 +200,12 @@
 #define PBJ_I2C_MAIN_CTL_SLAVE_EN_SHIFT              17 /* established */
 #define PBJ_I2C_MAIN_CTL_SLAVE_EN_MASK               0x1u
 #define PBJ_I2C_MAIN_CTL_SLAVE_EN_INPLACE (PBJ_I2C_MAIN_CTL_SLAVE_EN_MASK << PBJ_I2C_MAIN_CTL_SLAVE_EN_SHIFT)
+#define PBJ_I2C_MAIN_CTL_SCL_OUT_SHIFT               16 /* inferred */
+#define PBJ_I2C_MAIN_CTL_SCL_OUT_MASK                0x1u
+#define PBJ_I2C_MAIN_CTL_SCL_OUT_INPLACE (PBJ_I2C_MAIN_CTL_SCL_OUT_MASK << PBJ_I2C_MAIN_CTL_SCL_OUT_SHIFT)
+#define PBJ_I2C_MAIN_CTL_SDA_OUT_SHIFT               15 /* inferred */
+#define PBJ_I2C_MAIN_CTL_SDA_OUT_MASK                0x1u
+#define PBJ_I2C_MAIN_CTL_SDA_OUT_INPLACE (PBJ_I2C_MAIN_CTL_SDA_OUT_MASK << PBJ_I2C_MAIN_CTL_SDA_OUT_SHIFT)
 #define PBJ_I2C_MAIN_CTL_FORCE_IDLE_SHIFT            14 /* established */
 #define PBJ_I2C_MAIN_CTL_FORCE_IDLE_MASK             0x1u
 #define PBJ_I2C_MAIN_CTL_FORCE_IDLE_INPLACE (PBJ_I2C_MAIN_CTL_FORCE_IDLE_MASK << PBJ_I2C_MAIN_CTL_FORCE_IDLE_SHIFT)
@@ -207,8 +236,10 @@
  * driver copies it into a shadow word and tests bits of the shadow. Bit 9
  * (transfer done) is polled after every byte, bit 8 holds the acknowledge
  * bit of the last byte sent (set: not acknowledged), bit 22 is the bus
- * busy flag and bits 13:10 are a state field that reads 0 or 10 when the
- * controller is idle. Low byte: the byte last received. Sequence:
+ * busy flag, set after a start and clear after a stop, and bits 13:10 are a
+ * state field
+ * that reads 0 or 10 when the controller is idle. Low byte: the byte last
+ * received. Sequence:
  * [i2c-controller.md](i2c-controller.md).
  */
 /* i2c_main_data: r32, space pbj_regs, reset unknown; odsy binary analysis of
@@ -255,88 +286,86 @@
 #define PBJ_I2C_MAIN_DATA_RX_DATA_INPLACE (PBJ_I2C_MAIN_DATA_RX_DATA_MASK << PBJ_I2C_MAIN_DATA_RX_DATA_SHIFT)
 
 /*
- * Scanout base of the second buffer region, written by the frame-buffer
- * set-up as a tile count shifted left 9, after rounding the region start
- * up to a multiple of four. A tile is 16 by 16 pixels. Reading as a
- * scanout base address is inferred.
+ * Base of the window-ID and overlay buffer (the library's
+ * `DMA_ovlyWidBaseAddr`), in 16-byte units of board memory. The frame-buffer
+ * set-up rounds the region start up to a multiple of four 8 KB units and
+ * writes that count shifted left 9.
  */
 /* fb_base_b: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
 #define PBJ_FB_BASE_B_OFFSET                         0x2800u /* established */
 
 /*
- * Scanout base of the first buffer region, same encoding as the second.
+ * Base of the colour frame buffer (the library's `DMA_pixelBaseAddr`), same
+ * encoding as the window-ID and overlay base.
  */
 /* fb_base_a: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
 #define PBJ_FB_BASE_A_OFFSET                         0x2801u /* established */
 
 /*
- * Written 0 by the frame-buffer set-up, 0 or 1280 by start-up, and the
- * timing load's active-width value (1280 in the built-in timings, twice
- * that on one path) by the timing load. Active width in pixels is one
- * reading; a pan offset fits the same writes (inferred).
+ * Scan-out width in pixels (the library's `DMA_widthPixels`; matched by the
+ * order of the set-up writes). The frame-buffer set-up writes 0, start-up 0 or
+ * 1280, and the timing load the structure's width, doubled for a dual-head
+ * format with the dual-channel option. What the board shows while it is 0 is
+ * unknown; a video capture would settle it.
  */
 /* scan_width: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
-#define PBJ_SCAN_WIDTH_OFFSET                        0x2802u /* inferred */
+#define PBJ_SCAN_WIDTH_OFFSET                        0x2802u /* established */
 
 /*
- * Companion of the width register: 0, 1024 in the full-size form, or the
- * timing load's active-height value. Active height in lines (inferred,
- * same caveat).
+ * Scan-out height (the library's `DMA_heightPixels`): 0, 1024 at start-up, or
+ * the timing structure's frame-buffer height.
  */
 /* scan_height: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
-#define PBJ_SCAN_HEIGHT_OFFSET                       0x2803u /* inferred */
+#define PBJ_SCAN_HEIGHT_OFFSET                       0x2803u /* established */
 
 /*
- * Written from bits 1:0 of timing word 200 by the timing load. The display
- * page reads it as the interlace mode (inferred from the order of the
- * standalone library's writes); what the board does with it is unknown.
+ * Interlace mode (the library's `DMA_interlaceMode`): bits 1:0 of timing word
+ * 200, written by the timing load. What the board does with it is unknown.
  */
 /* scan_cfg_a: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
 #define PBJ_SCAN_CFG_A_OFFSET                        0x2804u /* established */
 
 /*
- * Written by the timing load with the board record's second-channel flag
- * (1 when bit 4 of timing word 200 is set and the dual-channel option is
- * fitted, else 0; display README, step 8 of the order of one mode set).
- * Established as the source; the display page reads it as dual-head mode
- * (inferred); what the board does with it is unknown.
+ * Dual-head mode (the library's `DMA_dualHeadMode`). The kernel writes its
+ * second-channel flag, 1 when bit 4 of timing word 200 is set and the
+ * dual-channel option is fitted, else 0. What the board does with it is
+ * unknown.
  */
 /* scan_cfg_b: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
-#define PBJ_SCAN_CFG_B_OFFSET                        0x2805u /* inferred */
+#define PBJ_SCAN_CFG_B_OFFSET                        0x2805u /* established */
 
 /*
- * Written from bit 5 of timing word 200 by the timing load (the same flag
- * the colour-map unit configuration takes). The display page reads it as
- * field-sequential mode
- * (inferred); what the board does with it is unknown.
+ * Field-sequential mode (the library's `DMA_fldSeqMode`): bit 5 of timing word
+ * 200, so 0 or 0x20. What the board does with it is unknown.
  */
 /* scan_cfg_c: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
 #define PBJ_SCAN_CFG_C_OFFSET                        0x2806u /* established */
 
 /*
- * Scanout pitch: the frame-buffer width in 16-pixel tiles, rounded up to
- * an even count. Reading as pitch is inferred from the arithmetic.
+ * Scan-out pitch (the library's `DMA_stride`): the frame-buffer width in
+ * 16-pixel tiles, rounded up to an even count. Both buffers share it.
  */
 /* fb_pitch: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
-#define PBJ_FB_PITCH_OFFSET                          0x2807u /* inferred */
+#define PBJ_FB_PITCH_OFFSET                          0x2807u /* established */
 
 /*
- * Scanout pixel size code. The codes the set-up writes are 2 for 8 bits a
- * pixel, 3 for 16 and 4 for 32 (established as values). The field width is
- * not known; three bits is the least that holds them, so the field range
- * is inferred.
+ * Size of one frame-buffer pixel on the board (the library's `DMA_fb_depth`):
+ * code 2, 3 or 4 for 8, 16 or 32 bytes. The enum names count bytes, not bits.
+ * A board pixel holds colour, depth and stencil, so this is not the visual's
+ * depth. The field width is not known; three bits is the least that holds the
+ * codes, so the range is inferred.
  */
 /* fb_depth: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
-#define PBJ_FB_DEPTH_OFFSET                          0x2809u /* inferred */
+#define PBJ_FB_DEPTH_OFFSET                          0x2809u /* established */
 #define PBJ_FB_DEPTH_CODE_SHIFT                      0 /* inferred */
 #define PBJ_FB_DEPTH_CODE_MASK                       0x7u
 #define PBJ_FB_DEPTH_CODE_INPLACE (PBJ_FB_DEPTH_CODE_MASK << PBJ_FB_DEPTH_CODE_SHIFT)
@@ -345,18 +374,22 @@
 #define PBJ_FB_DEPTH_CODE_BPP32                      4 /* established */
 
 /*
- * Back-end interface configuration. The timing load stores bits 2:0 of
- * timing word 208 (the format file's display-bus clock speed) here; read as
- * a clock divider code (inferred), 8 x 2^n by the format compiler's rule
- * (i2c-controller.md). The field name is a placeholder.
- * Start-up first writes 0 five times, which may
- * be a reset or a flush of this register's function (unknown). Nothing
- * reads it back.
+ * The library's `buzz_HIF_config`: BUZZ's control of the link to PB&J, reached
+ * through the display FIFO. Bits 2:0 are the display control bus clock code;
+ * the timing load writes bits 2:0 of timing word 208, and the format compiler's
+ * rule is a divisor of 8 x 2^n. A further bit holds PB&J in reset: the
+ * library's board reset sets it with clock code 1, waits 1 us, clears it and
+ * waits 1 us. That bit's position is unknown: no shipped kernel or boot PROM
+ * write sets it, and the library's register header would settle it. Start-up
+ * writes 0 five times. The library writes reset released and divide by 8 in
+ * the same five places, so both encode as 0 (inferred). It repeats the write
+ * because the display chip takes writes only some board clocks after
+ * reset is released. Nothing reads it back.
  */
 /* dcb_ctl: w32, space pbj_regs, reset unknown; odsy binary analysis of the
  * shipped display driver */
-#define PBJ_DCB_CTL_OFFSET                           0x2b00u /* inferred */
-#define PBJ_DCB_CTL_DCB_CLOCK_SHIFT                  0 /* inferred */
+#define PBJ_DCB_CTL_OFFSET                           0x2b00u /* established */
+#define PBJ_DCB_CTL_DCB_CLOCK_SHIFT                  0 /* established */
 #define PBJ_DCB_CTL_DCB_CLOCK_MASK                   0x7u
 #define PBJ_DCB_CTL_DCB_CLOCK_INPLACE (PBJ_DCB_CTL_DCB_CLOCK_MASK << PBJ_DCB_CTL_DCB_CLOCK_SHIFT)
 

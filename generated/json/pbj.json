@@ -1,7 +1,7 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "758d0355a078a5197e81dc61159692a40c88f11ec359d7688e374c45b94913e0",
+ "input_sha256": "c05eb624f8b1d8d30b2c79e40bc2d1ed2fc84119256e30232263884553e746db",
  "schema": "defs-flat/1",
  "source": "devices/pbj/registers.toml",
  "profile": "public",
@@ -118,6 +118,24 @@
    "hi": 17,
    "lo": 17,
    "grade": "established",
+   "from": "odsy binary analysis of the shipped display driver"
+  },
+  {
+   "unit": "pbj",
+   "kind": "field",
+   "name": "i2c_opt_ctl.scl_out",
+   "hi": 16,
+   "lo": 16,
+   "grade": "inferred",
+   "from": "odsy binary analysis of the shipped display driver"
+  },
+  {
+   "unit": "pbj",
+   "kind": "field",
+   "name": "i2c_opt_ctl.sda_out",
+   "hi": 15,
+   "lo": 15,
+   "grade": "inferred",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -353,6 +371,24 @@
    "hi": 17,
    "lo": 17,
    "grade": "established",
+   "from": "odsy binary analysis of the shipped display driver"
+  },
+  {
+   "unit": "pbj",
+   "kind": "field",
+   "name": "i2c_main_ctl.scl_out",
+   "hi": 16,
+   "lo": 16,
+   "grade": "inferred",
+   "from": "odsy binary analysis of the shipped display driver"
+  },
+  {
+   "unit": "pbj",
+   "kind": "field",
+   "name": "i2c_main_ctl.sda_out",
+   "hi": 15,
+   "lo": 15,
+   "grade": "inferred",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -597,7 +633,7 @@
    "stride": 1,
    "space": "pbj_regs",
    "reset": "unknown",
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -611,7 +647,7 @@
    "stride": 1,
    "space": "pbj_regs",
    "reset": "unknown",
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -639,7 +675,7 @@
    "stride": 1,
    "space": "pbj_regs",
    "reset": "unknown",
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -667,7 +703,7 @@
    "stride": 1,
    "space": "pbj_regs",
    "reset": "unknown",
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -681,7 +717,7 @@
    "stride": 1,
    "space": "pbj_regs",
    "reset": "unknown",
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -728,7 +764,7 @@
    "stride": 1,
    "space": "pbj_regs",
    "reset": "unknown",
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
@@ -737,7 +773,7 @@
    "name": "dcb_ctl.dcb_clock",
    "hi": 2,
    "lo": 0,
-   "grade": "inferred",
+   "grade": "established",
    "from": "odsy binary analysis of the shipped display driver"
   },
   {
