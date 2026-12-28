@@ -7651,7 +7651,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":7650,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"understood","row":7651,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"understood","row":7652,"section":"Flush, swap, draw-buffer select and clear","state":"Done"}
-{"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":7653,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":7653,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"understood","row":7654,"section":"Flush, swap, draw-buffer select and clear","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":7655,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#window-board-query-and-visibility-tests","grade":"understood","row":7656,"section":"Window, board query and visibility tests","state":"Done"}
@@ -19611,7 +19611,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19610,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-odyssey-builds.md#o32-vpro-patch-4103-routines-read-in-full","grade":"understood","row":19611,"section":"O32 vpro-patch-4103 routines read in full","state":"Done"}
 {"doc":"devices/display/README.md#host-software","grade":"named-only","row":19612,"section":"Host software","state":"To do"}
-{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"named-only","row":19613,"section":"Framing and synchronisation words stored to the FIFO","state":"To do"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":19613,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"named-only","row":19614,"section":"Flush, swap, draw-buffer select and clear","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19615,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":19616,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -25364,7 +25364,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25363,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":25364,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"devices/display/README.md#host-software","grade":"named-only","row":25365,"section":"Host software","state":"To do"}
-{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"named-only","row":25366,"section":"Framing and synchronisation words stored to the FIFO","state":"To do"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":25366,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"named-only","row":25367,"section":"Flush, swap, draw-buffer select and clear","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25368,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":25369,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -31169,7 +31169,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31168,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY64-libGLcore.so.md#buildsvpro-patch-4103usrgfxarchip30odsy64libglcoreso-at-0xb3999e0","grade":"understood","row":31169,"section":"`builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so` at 0xb3999e0","state":"Done"}
 {"doc":"devices/display/README.md#host-software","grade":"named-only","row":31170,"section":"Host software","state":"To do"}
-{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"named-only","row":31171,"section":"Framing and synchronisation words stored to the FIFO","state":"To do"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":31171,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"named-only","row":31172,"section":"Flush, swap, draw-buffer select and clear","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31173,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":31174,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -37187,7 +37187,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37186,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-odyssey-builds.md#o32-vpro-patch-4103-routines-read-in-full","grade":"understood","row":37187,"section":"O32 vpro-patch-4103 routines read in full","state":"Done"}
 {"doc":"devices/display/README.md#host-software","grade":"named-only","row":37188,"section":"Host software","state":"To do"}
-{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"named-only","row":37189,"section":"Framing and synchronisation words stored to the FIFO","state":"To do"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":37189,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"named-only","row":37190,"section":"Flush, swap, draw-buffer select and clear","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37191,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":37192,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -42940,7 +42940,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42939,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-buildsvpro-patch-4103usrgfxarchip30odsy32libglcoreso","grade":"understood","row":42940,"section":"Readings: `builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"devices/display/README.md#host-software","grade":"named-only","row":42941,"section":"Host software","state":"To do"}
-{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"named-only","row":42942,"section":"Framing and synchronisation words stored to the FIFO","state":"To do"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":42942,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"named-only","row":42943,"section":"Flush, swap, draw-buffer select and clear","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42944,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":42945,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -48745,7 +48745,7 @@
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48744,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/readings/builds-vpro-patch-4103-usr-gfx-arch-IP30ODSY64-libGLcore.so.md#buildsvpro-patch-4103usrgfxarchip30odsy64libglcoreso-at-0xb3999e0","grade":"understood","row":48745,"section":"`builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so` at 0xb3999e0","state":"Done"}
 {"doc":"devices/display/README.md#host-software","grade":"named-only","row":48746,"section":"Host software","state":"To do"}
-{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"named-only","row":48747,"section":"Framing and synchronisation words stored to the FIFO","state":"To do"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":48747,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"named-only","row":48748,"section":"Flush, swap, draw-buffer select and clear","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48749,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
 {"doc":"software/opengl/libglcore-functions.md#odyssey-odyssey-path","grade":"named-only","row":48750,"section":"`ODYSSEY` (Odyssey path)","state":"To do"}
@@ -74702,7 +74702,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":74701,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"understood","row":74702,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"understood","row":74703,"section":"Flush, swap, draw-buffer select and clear","state":"Done"}
-{"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":74704,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":74704,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"understood","row":74705,"section":"Flush, swap, draw-buffer select and clear","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":74706,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#window-board-query-and-visibility-tests","grade":"understood","row":74707,"section":"Window, board query and visibility tests","state":"Done"}
@@ -92241,7 +92241,7 @@
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":92240,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"understood","row":92241,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"understood","row":92242,"section":"Flush, swap, draw-buffer select and clear","state":"Done"}
-{"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":92243,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
+{"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":92243,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#flush-swap-draw-buffer-select-and-clear","grade":"understood","row":92244,"section":"Flush, swap, draw-buffer select and clear","state":"Done"}
 {"doc":"software/opengl/readings/builds-6.5.30-media-usr-gfx-arch-IP30ODSY32-libGLcore.so.md#readings-builds6530-mediausrgfxarchip30odsy32libglcoreso","grade":"located","row":92245,"section":"Readings: `builds/6.5.30-media/usr/gfx/arch/IP30ODSY32/libGLcore.so`","state":"Partial"}
 {"doc":"software/opengl/libglcore-odyssey-reads.md#window-board-query-and-visibility-tests","grade":"understood","row":92246,"section":"Window, board query and visibility tests","state":"Done"}

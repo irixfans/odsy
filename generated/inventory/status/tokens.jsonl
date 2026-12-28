@@ -95,7 +95,7 @@
 {"doc":"devices/buzz/words.md#validator-only-raster-blocks-stored-to-the-fifo","grade":"no-software-dependency","row":94,"section":"Validator-only raster blocks stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"no-software-dependency","row":95,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#framing-and-synchronisation-words-stored-to-the-fifo","grade":"understood","row":96,"section":"Framing and synchronisation words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#validator-only-raster-blocks-stored-to-the-fifo","grade":"no-software-dependency","row":97,"section":"Validator-only raster blocks stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/words.md#validator-only-raster-blocks-stored-to-the-fifo","grade":"understood","row":97,"section":"Validator-only raster blocks stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#words-re-read-against-the-shipped-code","grade":"understood","row":98,"section":"Words re-read against the shipped code","state":"Done"}
 {"doc":"devices/buzz/words.md#validator-only-raster-blocks-stored-to-the-fifo","grade":"understood","row":99,"section":"Validator-only raster blocks stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#validator-only-raster-blocks-stored-to-the-fifo","grade":"understood","row":100,"section":"Validator-only raster blocks stored to the FIFO","state":"Done"}
@@ -174,7 +174,7 @@
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":173,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":174,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#words-re-read-against-the-shipped-code","grade":"understood","row":175,"section":"Words re-read against the shipped code","state":"Done"}
-{"doc":"devices/buzz/words.md#edge-flag-words-stored-to-the-fifo","grade":"located","row":176,"section":"Edge-flag words stored to the FIFO","state":"Partial"}
+{"doc":"devices/buzz/words.md#edge-flag-words-stored-to-the-fifo","grade":"understood","row":176,"section":"Edge-flag words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#edge-flag-words-stored-to-the-fifo","grade":"understood","row":177,"section":"Edge-flag words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":178,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":179,"section":"Sequencer register words stored to the FIFO","state":"Done"}
