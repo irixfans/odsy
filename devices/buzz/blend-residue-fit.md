@@ -1,19 +1,27 @@
 # The blend frame's residue: measurements and fits
 
-`retools/tools/odsy/odydiags_blend_fit.py` takes apart the difference between the rebuilt
-and the stored `blend` frame of the VPro field diagnostics. The stored frame is
+How far the `blend` frame of the VPro (Odyssey, `odsy`, BUZZ) field diagnostics can be
+rebuilt, and what is left over. `retools/tools/odsy/odydiags_blend_fit.py` takes apart the
+difference between the rebuilt and the stored frame. The stored frame is
 the board simulator's output, not a capture from a board, so every result is a
 statement about that simulator's stream and frame. The rebuild is
 `retools/tools/odsy/odydiags_frame_check.py --test blend` under the rules of
 [raster.md](raster.md): 12,598 of 1,310,720 pixels differ.
 
+The nine panels draw two quads each. Panel 0 has blending off; panels 1 to 8 set
+block 0x004 bit 17 with blend equation 5, which the diagnostics use to select the
+logic operation, so none of them tests the blend arithmetic (**established** for
+the streams).
+
 ```
-uv run --with numpy python retools/tools/odsy/odydiags_blend_fit.py [panels|amplify|dither|fit|frame|all]
+uv run --with numpy python retools/tools/odsy/odydiags_blend_fit.py [panels|amplify|dither|fit|frame|iris|all]
 ```
 
-It needs numpy for `fit` and `frame` and the files under `root/` that the frame
-builder reads. `frame` rebuilds the whole frame six times and takes about two
-minutes. `all` output from the run behind these numbers is in
+It needs numpy for `fit`, `frame` and `iris`, and the Internal Support Tools 2.7
+diagnostics package under `root/builds/odydiags-6.5.15`
+([file list](../../references/irix-files.md)). The 128 x 64 frames also need
+`--program 214,224,234` when built with `odydiags_frame_check.py`. `frame`
+rebuilds the whole frame six times and takes about two minutes. `all` output from the run behind these numbers is in
 [software/ucode/runs/odydiags-blend-fit-candidates.txt](../../software/ucode/runs/odydiags-blend-fit-candidates.txt).
 
 ## What each part measures
@@ -25,13 +33,15 @@ minutes. `all` output from the run behind these numbers is in
 | `dither` | The primitives drawn under each value of block 0x004 and each logic operation, and every begin and end pair drawn with block 0x004 bit 18 set |
 | `fit` | Candidate colour arithmetic for panel 0, which draws no logic operation: pixels each candidate leaves different |
 | `frame` | A change to the colour packing, applied to the whole frame |
+| `iris` | The iris emulator's colour arithmetic on panel 0 and on every frame ([raster-reference.md](raster-reference.md#the-iris-vpro-colour-path)) |
 
 ## Short answer: the blend arithmetic and dither
 
 Also searched as: blend arithmetic, multiply-round mode, intermediate width, dither, vendor-frame blend mismatch, isolated large errors in the blend panels.
 
-- **Blend arithmetic: unknown.** The interpolated colour is floor(256 c) (**established** for the simulator's frames, **inferred** for the board). The rebuilt panel 0 is low by one step in red and blue at most of its differing pixels; no multiply-round mode, intermediate width, weight width or 1/w width tried reaches zero (table below). Would be settled by fitting the three-vertex triangles with a published rasteriser's interpolation form, or by reading the simulator's interpolation constants.
-- **Dither: unknown, and not exercised.** The enable is bit 18 of block 0x004 (**established**), and it is clear for every drawn primitive of the stored frames, so no frame shows dither either way. Would be settled by a low-intensity gradient into a narrow window with `GL_DITHER` on and off.
+- **Colour interpolation arithmetic: unknown.** An unblended fragment stores floor(256 c) (**established** for the simulator's frames, **inferred** for the board). Panel 0 is low by one step in red and blue at most of its differing pixels, and no tried multiply-round mode, intermediate width, weight width, 1/w width or published interpolation form reaches zero (table below). The closest is the fitted model of `odydiags_frame_check.py --blend-fit`, which is not a known arithmetic. Would be settled by the board simulator that drew the frames, which no held release ships ([routes tried](#routes-tried)); a 12-bit readback from a board would settle the board, not the simulator.
+- **Blend rounding: unknown.** No pixel of this frame is blended. The 12-bit width of the pipeline is published ([raster-reference.md](raster-reference.md#summary)). Would be settled by a blended readback with chosen source and destination values from a board.
+- **Dither: unknown, and not exercised.** The enable is bit 18 of block 0x004 (**established**), and it is clear for every drawn primitive of every stored stream, so no frame shows dither either way. No held software loads a dither matrix or computes the pattern. Would be settled by a low-intensity gradient into a narrow window on a board with `GL_DITHER` on and off.
 - **The isolated large errors are not coverage or order errors.** Applying each logic operation to the stored copy and no-op panels reproduces 1311 of the 1325 large errors, so they are the panel 0 one-step residue amplified by the bitwise operations (**established**, below).
 
 ## Results
@@ -73,6 +83,14 @@ differs in 10,051 pixels, 900 of them over 3 steps (baseline 12,598 and 1325).
 Converting the interpolated colour as round(4095 c) + 1 instead gives 10,044 and
 970 (panel 0: 571).
 
+`odydiags_frame_check.py --test blend --blend-fit` does better than any row above:
+332 pixels of panel 0, 5015 of the whole frame (502 of them over 3 steps) and 31
+of the 128 x 64 frame. It holds a value as a signed offset from 0.5 in sixteenths
+of a step, truncated toward zero, and moves 0.06/256 of weight from the third
+vertex of each triangle to the other vertex that is not the first
+([raster.md](raster.md#fitted-without-a-match); **inferred**, a fit with no known
+arithmetic behind it).
+
 One constant fits one triangle: in the 5981-pixel triangle of the second quad
 whose vertex colours are 0, 0.5 and 0.5, adding 1/16 of a step to red, green and
 blue leaves 3 pixels different per channel against 370, and any constant from
@@ -81,4 +99,29 @@ quad keeps 114 to 134 pixels per channel with the constant, and the first quad's
 green 33 to 86. The offsets the stored bytes allow (the last table of `fit`)
 change sign with the value, which no constant, weight width, 12-bit conversion
 or 1/w width tried explains. The form of the simulator's colour interpolation is
-**unknown**. **Test that settles it:** fit the stored frames of the three-vertex triangles with the interpolation forms of a published rasteriser description (the patents and white papers in `references/documents/`) and keep the form whose residue is zero in every channel; or read the interpolation routine's constants in the simulator binary that produced the frames. No candidate tried so far reaches zero.
+**unknown**.
+
+## Routes tried
+
+- Fits of the stored bytes: the table above, the `--blend-fit` model, and the
+  plane and edge-distance forms of US 6,259,460 in f32 and f64, which leave
+  1069 and 1070 pixels ([raster-reference.md](raster-reference.md#replay-results)).
+- The simulator's own constants: not available (**established** for what is
+  held). `odydiags` replays recorded register writes and compares CRCs; its
+  `.text` has only a few dozen floating-point arithmetic instructions, so it
+  holds no rasteriser, and the Internal Support Tools package ships only that
+  program, its frames, its microcode and a wrapper script. The IRIX 6.5.7
+  Odyssey driver source has a simulation build that passes register accesses to
+  a simulator whose code is not in the 6.5.5 or 6.5.7 source trees.
+
+## Cold read
+
+Last read at ffccaa18c375 on 2026-12-28: 5 gaps fixed, 3 hardware-only, 3 model approximations listed below.
+
+Read against the QEMU `sgi-origami` model at b9ee65669ee1 and its drawing engine (iris fork 2ae6ead2513c).
+Hardware-only: the board's colour interpolation arithmetic, its blend rounding and its dither pattern. The
+simulator's own interpolation arithmetic also stays open, since its code is not held.
+
+- Colour interpolation: the engine uses f32 barycentrics, 15-bit weights and 12.12 colour, which leaves 1073 pixels of panel 0 different from the simulator's frame.
+- Blend: the engine rounds each 12-bit product to 12 bits; no stored frame tests it.
+- Dither: the engine draws undithered and logs the first request.
