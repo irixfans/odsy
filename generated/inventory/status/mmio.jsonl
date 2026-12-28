@@ -9,7 +9,7 @@
 {"doc":"devices/board/board-registers.md#crossbar-widget-header-0x00-to-0x5c","grade":"understood","row":8,"section":"Crossbar widget header (0x00 to 0x5c)","state":"Done"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":9,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":10,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
-{"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":11,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
+{"doc":"devices/board/interrupts-fifo-reset.md#interrupt-and-routing-registers","grade":"understood","row":11,"section":"Interrupt and routing registers","state":"Done"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":12,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":13,"section":"System block (0x1000 to 0x10d4)","state":"Done"}
 {"doc":"devices/board/board-registers.md#system-block-0x1000-to-0x10d4","grade":"understood","row":14,"section":"System block (0x1000 to 0x10d4)","state":"Done"}

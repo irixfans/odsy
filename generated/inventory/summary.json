@@ -2128,18 +2128,18 @@
     },
     {
       "address_unknown": 0,
-      "done": 0,
+      "done": 1,
       "grades": {
-        "located": 3,
+        "located": 2,
         "named-only": 8,
         "no-software-dependency": 0,
-        "understood": 0,
+        "understood": 1,
         "undocumented": 0
       },
       "multi_unit": 0,
       "out_of_scope": 0,
-      "partial": 3,
-      "pct_done": "0.0",
+      "partial": 2,
+      "pct_done": "9.1",
       "pct_mentioned": "100.0",
       "pct_partial_or_done": "27.3",
       "reused": 0,
@@ -2148,7 +2148,7 @@
       "table": "functions in sbin/stand/ide.IP30",
       "templated": 0,
       "to_do": 8,
-      "understood_distinct": 0,
+      "understood_distinct": 1,
       "understood_with_open": 0
     },
     {
@@ -2178,18 +2178,18 @@
     },
     {
       "address_unknown": 0,
-      "done": 0,
+      "done": 1,
       "grades": {
-        "located": 3,
+        "located": 2,
         "named-only": 8,
         "no-software-dependency": 0,
-        "understood": 0,
+        "understood": 1,
         "undocumented": 0
       },
       "multi_unit": 0,
       "out_of_scope": 0,
-      "partial": 3,
-      "pct_done": "0.0",
+      "partial": 2,
+      "pct_done": "9.1",
       "pct_mentioned": "100.0",
       "pct_partial_or_done": "27.3",
       "reused": 0,
@@ -2198,7 +2198,7 @@
       "table": "functions in usr/cpu/firmware/IP30prom.bin",
       "templated": 0,
       "to_do": 8,
-      "understood_distinct": 0,
+      "understood_distinct": 1,
       "understood_with_open": 0
     },
     {
@@ -3945,18 +3945,18 @@
       "audited_real_pct": "100.0",
       "audited_sample": 15,
       "copies": 106592,
-      "copies_done": 19937,
-      "done": 6766,
+      "copies_done": 19939,
+      "done": 6768,
       "grades": {
-        "located": 30243,
+        "located": 30241,
         "named-only": 12742,
         "no-software-dependency": 0,
-        "understood": 6766,
+        "understood": 6768,
         "undocumented": 0
       },
       "multi_unit": 556,
       "out_of_scope": 0,
-      "partial": 30243,
+      "partial": 30241,
       "pct_done": "13.6",
       "pct_done_copies": "18.7",
       "pct_mentioned": "100.0",
@@ -3967,7 +3967,7 @@
       "table": "functions",
       "templated": 38887,
       "to_do": 12742,
-      "understood_distinct": 5703,
+      "understood_distinct": 5705,
       "understood_with_open": 569
     },
     {
