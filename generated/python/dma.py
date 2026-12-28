@@ -1,7 +1,7 @@
 """generated from devices/dma/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 bff0264823f4da752f02cc12a15c7b2db0846c3ccf9d0c258d34081969bc625d
+input sha256 a4fd7db7f7982dd5eabe0957fe602a622267cf962f07227bade395084a8f3243
 VPro (Odyssey) "Buzz" graphics ASIC: host DMA engine"""
 
 UNIT = 'dma'

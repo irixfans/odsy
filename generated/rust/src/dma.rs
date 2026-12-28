@@ -1,13 +1,13 @@
 // @generated from devices/dma/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 bff0264823f4da752f02cc12a15c7b2db0846c3ccf9d0c258d34081969bc625d
+// input sha256 a4fd7db7f7982dd5eabe0957fe602a622267cf962f07227bade395084a8f3243
 // VPro (Odyssey) "Buzz" graphics ASIC: host DMA engine
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-/// Header word 7 as the descriptor builder leaves it. The kernel forces the top byte before it builds descriptors: bits 29, 28 and 25 always set, bit 24  (inferred)
+/// Header word 7 as the descriptor builder leaves it. The kernel forces the top byte before it builds descriptors: bits 29, 28 and 25 always set (meaning (inferred)
 pub mod entry_w7 {
     pub const WIDTH: u32 = 32;
     pub mod irq_after { // bits 31:31, inferred
@@ -129,7 +129,7 @@ pub mod entry_w7 {
         }
     }
 }
-/// (established)
+/// First of the four kick words and a command word: bits 13:10 read as 3, the count of words that follow (KICK_A_LO, KICK_B_HI, KICK_B_LO). The driver se (established)
 pub mod kick_a_hi {
     pub const WIDTH: u32 = 32;
     pub mod id { // bits 11:0, established
@@ -229,7 +229,7 @@ pub mod kick_b_lo {
         }
     }
 }
-/// Page entry: 8 bytes, two words, one per run of host memory in order. established as the arithmetic the page-list builder performs. The count is bytes  (established)
+/// Page entry: 8 bytes, two words, one per run of host memory in order, the first at byte 32 of the 128-byte entry. Read as one big-endian doubleword, bi (established)
 pub mod page_w0 {
     pub const WIDTH: u32 = 32;
     pub mod addr { // bits 31:0, established
@@ -267,7 +267,7 @@ pub mod page_w1 {
         }
     }
 }
-/// (inferred)
+/// Operand 0 of the tag word (block 0x25a), sent after the last kick of a request. slot indexes 16-bit words in the software-sync buffer, whose physical  (inferred)
 pub mod tag_w0 {
     pub const WIDTH: u32 = 32;
     pub mod flag { // bits 15:15, established
@@ -311,7 +311,7 @@ pub mod tag_w0 {
         }
     }
 }
-/// (established)
+/// Operand 1 of the tag word. The tag counts requests modulo 128. The kernel initialises the halfword in memory to 0xffff and takes a high byte of 0x5a a (established)
 pub mod tag_w1 {
     pub const WIDTH: u32 = 32;
     pub mod marker { // bits 15:8, established
