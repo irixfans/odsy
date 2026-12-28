@@ -99,9 +99,9 @@ Done is a role written, graded and cited; Partial is located but not yet explain
 | Table | Rows | To do | Partial | Done | % Done | Copies |
 |---|---:|---:|---:|---:|---:|---:|
 | binaries | 276 | 2 | 6 | 268 | 97.1 | - |
-| functions | 49751 | 12742 | 30185 | 6824 | 13.7 | 106592 (20074) |
+| functions | 49751 | 12740 | 30185 | 6826 | 13.7 | 106592 (20078) |
 | mmio | 67 | 0 | 3 | 64 | 95.5 | - |
-| tokens | 271 | 1 | 2 | 268 | 98.9 | - |
+| tokens | 271 | 0 | 1 | 270 | 99.6 | - |
 | ioctls | 92 | 0 | 0 | 92 | 100.0 | - |
 | ucode | 247 | 0 | 0 | 247 | 100.0 | - |
 | spec-registers | 0 | 0 | 0 | 0 | 0.0 | - |

@@ -46,7 +46,7 @@
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":45,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":46,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":47,"section":"Block ids of the command words above","state":"Done"}
-{"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":48,"section":"Block ids of the command words above","state":"Done"}
+{"doc":"devices/buzz/tokens.md#raster-state-blocks-and-their-fields","grade":"understood","row":48,"section":"Raster state blocks and their fields","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":49,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":50,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":51,"section":"Block ids of the command words above","state":"Done"}
@@ -54,7 +54,7 @@
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"no-software-dependency","row":53,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"no-software-dependency","row":54,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":55,"section":"Block ids of the command words above","state":"Done"}
-{"doc":"devices/buzz/tokens.md#blocks-only-the-hardware-validator-sends","grade":"located","row":56,"section":"Blocks only the hardware validator sends","state":"Partial"}
+{"doc":"devices/buzz/tokens.md#blocks-only-the-hardware-validator-sends","grade":"no-software-dependency","row":56,"section":"Blocks only the hardware validator sends","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":57,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/tokens.md#raster-state-blocks-and-their-fields","grade":"understood","row":58,"section":"Raster state blocks and their fields","state":"Done"}
 {"doc":"devices/buzz/tokens.md#raster-state-blocks-and-their-fields","grade":"understood","row":59,"section":"Raster state blocks and their fields","state":"Done"}
@@ -68,7 +68,7 @@
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":67,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#blocks","grade":"understood","row":68,"section":"Blocks","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"understood","row":69,"section":"Block ids of the command words above","state":"Done"}
-{"doc":"devices/buzz/README.md#command-stream-register-blocks","grade":"named-only","row":70,"section":"Command-stream register blocks","state":"To do"}
+{"doc":"devices/buzz/tokens.md#class-1-words-replayed-after-a-lost-context","grade":"no-software-dependency","row":70,"section":"Class-1 words replayed after a lost context","state":"Done"}
 {"doc":"devices/buzz/BUZZ.h:1052","grade":"understood","row":71,"section":"6. Depth word and polygon offset","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"no-software-dependency","row":72,"section":"Block ids of the command words above","state":"Done"}
 {"doc":"devices/buzz/words.md#block-ids-of-the-command-words-above","grade":"no-software-dependency","row":73,"section":"Block ids of the command words above","state":"Done"}
@@ -142,7 +142,7 @@
 {"doc":"devices/buzz/words.md#texture-post-filter-and-level-descriptor-words-stored-to-the-fifo","grade":"no-software-dependency","row":141,"section":"Texture, post-filter and level-descriptor words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#texture-post-filter-and-level-descriptor-words-stored-to-the-fifo","grade":"understood","row":142,"section":"Texture, post-filter and level-descriptor words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#texture-post-filter-and-level-descriptor-words-stored-to-the-fifo","grade":"understood","row":143,"section":"Texture, post-filter and level-descriptor words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#texture-post-filter-and-level-descriptor-words-stored-to-the-fifo","grade":"understood","row":144,"section":"Texture, post-filter and level-descriptor words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/tokens.md#class-1-words-replayed-after-a-lost-context","grade":"understood","row":144,"section":"Class-1 words replayed after a lost context","state":"Done"}
 {"doc":"devices/buzz/words.md#texture-post-filter-and-level-descriptor-words-stored-to-the-fifo","grade":"understood","row":145,"section":"Texture, post-filter and level-descriptor words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#texture-post-filter-and-level-descriptor-words-stored-to-the-fifo","grade":"understood","row":146,"section":"Texture, post-filter and level-descriptor words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#texture-post-filter-and-level-descriptor-words-stored-to-the-fifo","grade":"understood","row":147,"section":"Texture, post-filter and level-descriptor words stored to the FIFO","state":"Done"}
@@ -166,7 +166,7 @@
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":165,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#words-re-read-against-the-shipped-code","grade":"understood","row":166,"section":"Words re-read against the shipped code","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":167,"section":"Sequencer register words stored to the FIFO","state":"Done"}
-{"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":168,"section":"Sequencer register words stored to the FIFO","state":"Done"}
+{"doc":"devices/buzz/tokens.md#sequencer-register-words","grade":"understood","row":168,"section":"Sequencer register words","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":169,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":170,"section":"Sequencer register words stored to the FIFO","state":"Done"}
 {"doc":"devices/buzz/words.md#sequencer-register-words-stored-to-the-fifo","grade":"understood","row":171,"section":"Sequencer register words stored to the FIFO","state":"Done"}

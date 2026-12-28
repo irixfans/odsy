@@ -2,13 +2,15 @@
 
 Release IRIX 6.5.30m (libGLcore in `usr/gfx/arch/IP30ODSY*`, kernel `odyssey.a`, `odyssey.so`), with the 4103 patch's libGLcore where named. Labels follow [AGENTS.md](../../AGENTS.md): established, inferred, unknown. This page gives the full 32-bit value of command words the inventory scan (`generated/inventory/tokens.tsv`) found in code and had no row for, grouped by what the word is. Word layouts are in `BUZZ.h` section 1; the block ids and shadow offsets are those of `buzz/README.md` section 4.
 
+Also searched as: attribute words, vertex, normal, colour and texture-coordinate words, scratch colour, material words, class-1 state blocks, raster state, alpha, depth, stencil, stipple, scissor, screen mask, line width, fog, level of detail, write masks, fragment light and fragment material blocks, block 0x042 lookup table, sequencer register words, GLX vendor-private codes, `0xdeadbabe`.
+
 ## Attribute words
 
 Which public entry point sends each word, with the address of the sender and of the instruction that forms the word, is in [gl-entry-points.md](../../software/opengl/gl-entry-points.md).
 
 An attribute word is `BUZZ_ATTR_WORD(slot, count, op)` (`BUZZ.h`): bits 31:24 are 0x80 for the position or `0xc0 | slot`, bits 13:10 the number of operand words that follow, bits 9:0 the opcode. The opcode names the data type the entry point sends (`BUZZ.h`, "Per-vertex words"): 0x00-0x05 Vertex2/3/4 integer then float, 0x06 and 0x07 Index integer and float, 0x08-0x0e Color3, 0x0f-0x15 Color4 (each unsigned byte, unsigned short, unsigned int, byte, short, int, float), 0x16-0x19 Normal3 byte, short, int, float, 0x1e-0x25 TexCoord1 to 4 integer then float. **established** that each row below is sent by the named entry point, with its slot, operand count and opcode; **inferred** that the data-type reading follows the opcode order, because the entry points read agree with it (`__glOdylc_Color3ui` 0x0a, `__glOdylc_Color4b` 0x12, `__glOdyim_TexCoord3d` 0x23). Double-precision entry points send the float form, converting on the host (`Color3d` 0x0e, `TexCoord1d` 0x1f, `Indexd` 0x07).
 
-Slot 14 (0xce in the top byte) is the scratch colour slot: the `__glOdyim_Scratch*` entry points send the same colour and index opcodes as slot 5 to it. What the board does with a scratch colour: **unknown**. **Test that settles it:** find a consumer of the slot, such as a shader program read of register 14 in the transform microcode ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md)) or a library path that depends on a scratch colour's effect.
+Slot 14 (0xce in the top byte) holds whichever current colour the visual does not draw with. **established** (N32 6.5.30m libGLcore): the RGB table, `__glOdyim_colorDispatchTable` (0x0daeaab0), pairs the 32 `glColor` entries, which use slot 5, with `__glOdyim_ScratchIndex*`; the colour-index table, `__glOdyim_indexDispatchTable` (0x0daeab58), pairs `__glOdyim_ScratchColor*` with `__glOdyim_Index*`, which use slot 5. The byte at context +0xc94 picks between them, and `__glOdysseyInitDefaultValues` sends the default colour and index 1 the same way. **inferred** that a scratch colour never affects drawing: in `buzz_xform.bin` and both kernel images only record 410 reads slot 14, and that record is the colour-memory load, which brings its own four operands in `0x8e809015` ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md)). The load shares the slot, so it overwrites a stored scratch colour.
 
 | Word | Slot | Operands | Opcode | Form | First sender by name | Grade |
 |---|---:|---:|---:|---|---|---|
@@ -54,12 +56,18 @@ Slot 14 (0xce in the top byte) is the scratch colour slot: the `__glOdyim_Scratc
 | `0xce80d014` | 14 | 4 | 0x14 | Color4 i | `__glOdyim_ScratchColor4i` | established word and sender; form inferred |
 | `0xce80d015` | 14 | 4 | 0x15 | Color4 f | `__glOdyim_ScratchColor4dv` | established word and sender; form inferred |
 
+### Display-list float colour index
+
+- `__glOdylc_Indexd` (`builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY/libGLcore.so`, 0xda42bcc, o32; the 4104 code is identical): **established.** Records a double-precision colour index into a list. It sets bit 17 of the context word at +0x13cc, rounds the argument to single precision and writes `0xc580c407` and that float at the cursor held in process word 0x1030, taking two from the room left (0x1028) and adding two to the word count (0x1034). When the count is zero and the cursor is off an 8-byte boundary it first skips one word. With too little room it calls `__glSPDlistSpace` with 0; on a zero return it moves the cursor back 4 bytes, adds 1 to the room and writes no command.
+- `__glOdylc_Indexd` (`builds/vpro-patch-4103/usr/gfx/arch/IP30ODSY64/libGLcore.so`, 0xb337770, 64-bit; the 4104 code is identical): **established.** This recorder keeps the room left at 0x1048, the cursor at 0x1058 and the word count at 0x1060, and its context flag is bit 17 at +0x15ec. The stored pair is `0xc580c407` then the single-precision index, with the same one-word alignment skip and the same fallback when room runs short.
+
 ### Material slots 6 to 13 and the lighting defaults
 
 - `__glOdysseyInitLighting` (the lighting module) sends one four-float attribute word per slot 6 to 13, with these values: slot 6 (op 0x2f) 0.2, 0.2, 0.2, 1.0; slot 7 (0x30) 0.8, 0.8, 0.8, 1.0; slot 8 (0x31) 0, 0, 0, 1; slot 9 (0x32) 0, 0, 0, 1; slot 10 (0x35) 0.2, 0.2, 0.2, 1.0; slot 11 (0x36) 0.8, 0.8, 0.8, 1.0; slot 12 (0x37) 0, 0, 0, 1; slot 13 (0x38) 0, 0, 0, 1. The words are `0xc680d02f`, `0xc780d030`, `0xc880d031`, `0xc980d032`, `0xca80d035`, `0xcb80d036`, `0xcc80d037`, `0xcd80d038`. Before them it sends `0xc18093ff` (slot 1, four operands 0, 0, 1, 1, bit 14 clear unlike the other attribute words) and `0xc180cc19` with 0, 0, 1.
-- **inferred.** Slots 6 to 9 are the front material's ambient, diffuse, specular and emission colours, and slots 10 to 13 the back material's, because the values are the OpenGL default material (ambient 0.2, diffuse 0.8, specular and emission black, alpha 1) and the order follows the opcode order of the senders. `0xc180cc19` with (0, 0, 1) is then the default normal. `buzz/README.md` calls the same words the clipped-vertex senders' forms (`CISendClipped*`, `RGBSendClipped*`); both readings can hold if the clip senders carry per-vertex material colour. Which one the board implements: **unknown**.
+- **inferred.** Slots 6 to 9 are the front material's ambient, diffuse, specular and emission colours, and slots 10 to 13 the back material's. The values are the OpenGL default material, and the lighting microcode uses the slots in those roles: it copies slot 9 as the emission term and multiplies ambient, diffuse and specular light colours by slots 6, 7 and 8 ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md), the colour unit). The clipped-vertex senders (`CISendClipped*`, `RGBSendClipped*`) use the same words, so they carry the material of a clipped vertex. `0xc180cc19` with (0, 0, 1) is the default normal.
 - **established.** `odsyResetHwShadow` (`odsy_ctxsw.o`) stores the default words `0xc780d030`, `0xc880d031`, `0xcb80d036` and `0xcc80d037` into the vertex shadow with the other slots (`buzz/README.md`, "Attribute word defaults").
-- **unknown: no shipped software or published source depends on it.** What opcode 0x3ff of `0xc18093ff` selects. It is sent once at the start of lighting set-up, and no other function in the scanned files sends it.
+- **inferred.** `0xc18093ff` loads (0, 0, 1, 1) into the normal slot and runs no routine: bit 30 of the word is set, and only a word with it clear dispatches ([`ucode/buzz_routines.md`](../../software/ucode/buzz_routines.md), "How a command word reaches a routine"), so 0x3ff is not a routine number. The three-operand `0xc180cc19` that follows writes (0, 0, 1) and leaves the fourth lane at 1, which the four-lane dot products of the normal matrix can read.
+- **unknown: no shipped software or published source depends on it.** Whether the board converts operands differently under opcode 0x3ff. Routes tried: the only sender is `__glOdysseyInitLighting`, the microcode never sees the opcode of a latch word, and the kernel replay does not send it.
 
 ## Class-1 words replayed after a lost context
 
@@ -70,21 +78,25 @@ Slot 14 (0xce in the top byte) is the scratch colour slot: the `__glOdyim_Scratc
 | `0x00010405` | 0x005 | 1 | 0x88 | the transform and texture path word, laid out under block 0x005 below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; layout as the library's setter, inferred for the kernel shadow |
 | `0x00010406` | 0x006 | 1 | 0x468 | the first texture level descriptor index, laid out under block 0x006 below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; layout as the library's setter, inferred for the kernel shadow |
 | `0x0001041f` | 0x01f | 1 | 0xb4 | with 0x01e, 0x020 and 0x058 at 0xb0, 0xb8 and 0xd8; stencil: reference 7:0, compare mask 15:8, function 27:25 and three operation codes at 24:22, 21:19 and 18:16 (**inferred**, from `__glOdyim_StencilFunc` and `__glOdyim_StencilOp`; [raster-reference.md](raster-reference.md#stencil)); the other three are the alpha test, the depth function and the polygon offset, laid out under their block ids below | established word and count; layouts as the library's setters |
-| `0x00010457` | 0x057 | 1 | 0x1cb4 | the library sends the operand 13 (0xd) from the context word at +0x982c, set to 13 at context set-up (`ody_context.c`, the routine that sends blocks 0x023, 0x056 and 0x057 in a row; `ody_context.s` near 0x0d96a780); what bits it holds: **unknown**; settled by a microcode routine that reads block 0x057 or a published description | established word, count and value 13; contents unknown |
+| `0x00010457` | 0x057 | 1 | 0x1cb4 | the library sends the operand 13 (0xd) from the context word at +0x982c, set to 13 at context set-up (`ody_context.c`, the routine that sends blocks 0x023, 0x056 and 0x057 in a row; `ody_context.s` near 0x0d96a780); see below | established word, count and value 13 |
 | `0x0001081d` | 0x01d | 2 | 0xa8 | the scissor box, laid out under block 0x01d below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; layout as the library's setter, inferred for the kernel shadow |
-| `0x00010842` | 0x042 | 2 | 0x1ca4 | contents **unknown** (test: find the stores to shadow +0x1ca4 in the state-update code and name the GL state each carries) | established word and count; contents unknown where stated |
+| `0x00010842` | 0x042 | 2 | 0x1ca4 | the second image object an image-chain pass reads, laid out below | established word, count and operands; role inferred |
 | `0x0001084a` | 0x04a | 2 | 0xdc | the line width and point size, laid out under block 0x04a below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; layout as the library's setter, inferred for the kernel shadow |
 | `0x00010c1c` | 0x01c | 3 | 0x1a04 | the fragment light model, laid out under block 0x01c below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; layout as the library's setter, inferred for the kernel shadow |
 | `0x00010c48` | 0x048 | 3 | 0xcc | the line stipple, laid out under block 0x048 below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; layout as the library's setter, inferred for the kernel shadow |
 | `0x0001181a` | 0x01a | 6 | 0x90 | the fog colour and function, laid out under block 0x01a below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; layout as the library's setter, inferred for the kernel shadow |
-| `0x00011847` | 0x047 | 6 | 0x1b94 | six zeros, see block 0x047 below; the kernel copies the operand from its shadow record to the FIFO unchanged, so the block carries what the library's setter builds (**inferred**) | established word and count; contents zero in every sender, effect unknown |
-| `0x00012031` | 0x031 | 8 | from 0x1174 | second of the four eight-operand post-filter blocks 0x030 to 0x033 | established word and count; contents unknown where stated |
-| `0x00012032` | 0x032 | 8 | from 0x1174 | third of those four | established word and count; contents unknown where stated |
-| `0x00013c29` | 0x029 | 16 | from 0x1070 | second of the four sixteen-operand blocks 0x028 to 0x02b | established word and count; contents unknown where stated |
-| `0x00013c2a` | 0x02a | 16 | from 0x1070 | third of those four | established word and count; contents unknown where stated |
-| `0x00013c4d` | 0x04d | 16 | 0xf8 | the third sixteen-word bitmap beside 0x04e and 0x04f | established word and count; contents unknown where stated |
+| `0x00011847` | 0x047 | 6 | 0x1b94 | six zeros, see block 0x047 below; the kernel copies the operands from its shadow record to the FIFO unchanged | established word and count; contents zero in every sender |
+| `0x00012031` | 0x031 | 8 | from 0x1174 | second of the four post-filter blocks 0x030 to 0x033, each one signed 3.12 scale and bias set (`BUZZ.h`) | established word, count and layout |
+| `0x00012032` | 0x032 | 8 | from 0x1174 | third of those four | established word, count and layout |
+| `0x00013c29` | 0x029 | 16 | from 0x1070 | second of the four sixteen-operand blocks 0x028 to 0x02b of the colour matrix region, below | established word and count; role inferred |
+| `0x00013c2a` | 0x02a | 16 | from 0x1070 | third of those four | established word and count; role inferred |
+| `0x00013c4d` | 0x04d | 16 | 0xf8 | the fragment material colours, laid out below | established word, count and layout |
 
-- **unknown: no shipped software or published source decodes them.** The field layout of block 0x057 and of block 0x042 (whose two operands the image-chain code loads from its own object words). The kernel replay routine only copies their operands from the shadow record to the FIFO and never decodes them. Test that would settle each block: find the libGLcore routine that builds its operands (`retools/tools/hostfacts.py`, callers of the sender) and the GL state that changes them, which names the field's role; then run that setter under `retools/tools/odsy/glcore_probe.py` with a few chosen arguments and read which bits of the shadow word move, as was done for the 0x004 enable bits above. The bit boundaries of fields the library never varies stay **unknown: no shipped software or published source depends on them**.
+- **0x057. unknown: no shipped software or published source depends on it.** What the bits of the value 13 select. Routes tried: libGLcore sends the block only at context set-up, `odyssey.a` only replays it, no microcode record reads an operand of a class-1 word, `BUZZ.h` has no entry, and the IP30 PROM holds only the header in a state record with a zero operand (flash 0xcd6bc).
+- **0x042**, two words: the reference `__glOdysseyOpenPMObjReference` returns for an image object, then that object's format code. **established** as stores in `RenderFunc_Lut` (0xd991404; the pixel-map table, code from the object at +0x808), `RenderFunc_AcceptSignedDataFromHost` (0xd99aaa0) and `RenderFunc_ColorMatrix` (0xd99bb68), the last two taking the code from context +0xf7b8. **inferred** that it names the second source the pass reads; the index lookup it drives with bit 6 of block 0x005 is in [pixel-paths.md](pixel-paths.md).
+- **0x028 to 0x02b, 0x038 and 0x03a**, the colour matrix region: the context words from +0x8be8, with a layout word at +0x8be4 that `__glOdysseyValidateHardware` reads when dirty bit 17 is set. Layout 1 sends four sixteen-word blocks 0x028 to 0x02b, 2 sends one block 0x038, and 3 sends four words as 0x03a. **established** for the three forms. `RenderFunc_ColorMatrix` and `LoadTextureFilter` copy sixteen words into the region and select 2, and the context defaults select 3; **inferred** that the sixteen words are a 4 by 4 matrix applied to colour.
+- **inferred.** The N32 library never selects layout 1 for a new draw: its stores to +0x8be4 give 3 or 2 or put a saved value back.
+- **unknown: no shipped software or published source depends on it.** What the four blocks of layout 1 hold, and whether 0x030 to 0x033 are four channels or four stages. Routes tried: the N32 stores to both layout words, `odsyRestoreRaster`, which only replays them, `BUZZ.h`, and the microcode, which reads no class-1 operand.
 
 ## Raster state blocks and their fields
 
@@ -128,7 +140,7 @@ after the settle group (`0x00010443`, 250, `0x00010046` twice) when a context fl
   a 50 percent pattern, so a pattern with period 2 cannot tell them apart. Operand 2 bit 9 is therefore the opaque-stipple flag (**established** as the stored value,
   from the context's fill style read in full at entry), and bit 8 is always 1 in this path. Neither is part of the GL
   form's factor field. That bit 9 makes the board paint the background colour for a clear stipple bit is **inferred**
-  from the fill style's name and block 0x03f's opaque flag; what bit 8 selects is **unknown**.
+  from the fill style's name and block 0x03f's opaque flag. **unknown: no shipped software or published source depends on it** what bit 8 selects; routes tried: the X module span and line routines, which always set it here, and `BUZZ.h`.
 - **0x058**, word `0x00010458`: the polygon offset. Bits 24:0 hold a
   signed depth offset in units of the depth buffer, clamped to plus or minus 2^24,
   and bits 31:25 are kept. `__glOdyim_PolygonOffsetEXT` (the attribute module, line 3445)
@@ -156,7 +168,7 @@ after the settle group (`0x00010443`, 250, `0x00010046` twice) when a context fl
   wider strings are cut into 64-column tiles). Bit 4 is a separate flag in the same operand: with it clear
   the values are the ones above, with it set 0x16, 0x14 and 0x15. `odsyPolyGlyphBltTE8` stores 5 (0x159a1e4)
   and `odsyImageGlyphBltTE8` stores 0x15 (0x16461b4), so **inferred** that bit 4 asks for the background to be
-  painted where a pattern bit is 0; which register supplies that colour is **unknown**. **inferred** that
+  painted where a pattern bit is 0. The colour is the constant colour of block 0x021, operands 2 and 3, which the X module sends with `0x0404` bit 17 ([opaque stipple](software-expectations.md)). **inferred** that
   the board reads the 32 words of blocks 0x04e and 0x04f with the shape the operand names: most significant
   bit leftmost, row 0 first, and the pattern's origin at the first vertex of the quad that follows
   and not on a screen grid. The routine sets bits 3 and 4 of its block 0x004 word (the line and polygon
@@ -164,7 +176,7 @@ after the settle group (`0x00010443`, 250, `0x00010046` twice) when a context fl
   polygon stipple enabled. The staging buffer is kept between loads and a short tile rewrites only the rows it needs,
   so the words for rows below the quad's height are left over from an earlier tile and unused.
 - **0x04b**, word `0x0001204b`, **inferred**: the screen mask, four rectangles as
-  eight operands, a minimum and a maximum word each, with x in bits 23:12 and y in bits 11:0.
+  eight operands, a minimum and a maximum word each, with x in bits 23:12 and y in bits 11:0. Both corners are inside the rectangle, and one whose minimum exceeds its maximum is empty ([the clip push](../../software/opengl/opengl.md#the-clip-push-odsyclippush)); a pixel is drawn when any of the four holds it (the model's rule, **inferred**).
   The kernel textport sends 0x4ff3ff as the first maximum, 1279 by 1023 for its 1280 by 1024
   screen, and 0xffffff as the other three (`buzz_init`, `odsy_tport.o`).
 - **0x04a**, word `0x0001084a`, **inferred**: the line width and point size, one
@@ -205,12 +217,16 @@ kernel's `odsyRestoreRaster` (`odsy_ctxsw.o`) replays them after a lost context.
 - **0x01a** operands 2 to 5: the fog function, rebuilt by
   `__glOdysseyValidateFog` (the fog module, source lines 526 to 532) for each GL fog mode it switches
   on at line 312 (GL_EXP, GL_EXP2, GL_LINEAR and GL_FOG_FUNC_SGIS). Five coefficients go out as
-  signed 12-bit values with eight fraction bits: bits 11:0 of operand 3 and both 12-bit halves of
-  operands 4 and 5. Bits 14:12 of operand 3 take a 3-bit code (7 on the paths read). Bits 23:0 of
+  signed 12-bit values with eight fraction bits: an offset in bits 11:0 of operand 3, then four
+  control values of a cubic, the first and second in bits 23:12 and 11:0 of operand 4 and the third
+  and fourth likewise in operand 5. Bits 14:12 of operand 3 hold a power of two that keeps the
+  offset in range (7 on the paths read). Bits 23:0 of
   operand 2 take a positive scale: the IEEE single with 96 taken from its exponent, then shifted
-  right five places, which leaves six exponent bits and an 18-bit mantissa. By inference, the board
-  evaluates the fog factor from eye depth with these; the depth range at context +1704 and +1712
-  enters the scale at source lines 471 to 475.
+  right five places, which leaves six exponent bits and an 18-bit mantissa. The depth range at
+  context +1704 and +1712 enters the scale at source lines 471 to 475. By inference, the board forms
+  t = (scale x depth + offset) x 2^power, clamps it to 0 to 1 and evaluates the cubic in Bernstein
+  form; its precision and rounding are unknown, and a readback of fogged geometry at several depths
+  would settle them.
 - **0x051**, word `0x00010451`, one operand from context +0x10000 - 26984, sent when dirty
   bit 24 is set (the context module, source line 2002). `__glOdysseyValidateMatrixComb`
   (the transform module, source lines 596 to 602) sets bit 0 when the vertex pre-clip class at
@@ -293,7 +309,7 @@ The Grade column is **inferred** from running `__glOdyim_Enable` (0xd956bc0, N32
 
 - Bits 13 and 25 of block 0x004 are set once by `__glOdysseyInitDefaultValues` (the Odyssey GL driver context assembly unit,
   source lines 2630 and 2631) and never cleared in libGLcore; `PopAttributes` restores bit 13
-  with the enable group. Their effect is unknown. Bits 24, 26 and 28 to 31 have no writer.
+  with the enable group. **unknown: no shipped software or published source depends on it** what they do; routes tried: every writer in libGLcore, which never reads the board's copy, `BUZZ.h` and the microcode, which reads no class-1 operand. Bits 24, 26 and 28 to 31 have no writer.
 - **0x005**, word `0x00010405`, one operand from context +31744, sent when dirty bit 2
   is set (the context module, source line 1852): the transform and texture path
   selection. Bit 25 is the perspective-texture flag `AddProgram` writes (the program module,
@@ -303,6 +319,8 @@ The Grade column is **inferred** from running `__glOdyim_Enable` (0xd956bc0, N32
   `__glOdysseyGetNumHWClipPlanes` returns one or more, bit 1 for two or more and bit 0 for three,
   after it has written each enabled plane's four coefficients into transform data memory from
   word 288 (0x120) up.
+- **0x005** bit 6: set around an index lookup through the table block 0x042 names
+  ([pixel-paths.md](pixel-paths.md), **established** as library stores).
 - **0x005** bits 5:3 and 10: the active texture target. `__glOdysseyValidateTextureState`
   (the texture module, source lines 2333 to 2401) sets bit 5 for a complete `GL_TEXTURE_3D`, else
   bit 4 for `GL_TEXTURE_2D`, else bit 3 for `GL_TEXTURE_1D`, sets bit 10 with any of them, and
@@ -327,7 +345,10 @@ The Grade column is **inferred** from running `__glOdyim_Enable` (0xd956bc0, N32
   when dirty bit 13 is set (the context module, source line 1877). 
   `__glOdysseyInitDefaultValues` (the context module, lines 2536 to 2541) zeroes all six and raises
   the bit, and no other store in libGLcore, the X module or the kernel writes them, so the board
-  only ever receives six zero words. What they set on the board is unknown.
+  only ever receives six zero words. **unknown: no shipped software or published source depends on
+  it** what the six words set; routes tried: those stores, the kernel replay, the microcode, which
+  reads no class-1 operand, `BUZZ.h`, and the IP30 PROM, which holds the header and six zeros
+  (flash 0xcbcf0).
 - **0x052**, word `0x00010452`, one operand from context +31836, sent when dirty bit 7 is
   set (the context module, source line 1976): the write masks. Bits 11:0 hold the
   colour-index write mask, limited to the visual's index bits (context +30792), from
@@ -343,8 +364,9 @@ The Grade column is **inferred** from running `__glOdyim_Enable` (0xd956bc0, N32
 
 ## Block 0x045, 0x250 and the level descriptors
 
-- **established.** The X module sends block 0x045 (`0x00010845`, two operands) in two places. `odsyGammaFit` (`odyssey.so`) sends the word, then an operand equal to a floating-point result truncated and clamped to 255, then the constant 30463 (0x76ff). `odsyInitDefaultHW` sends it with two words from the screen record at +56 and +60. **inferred**, from the first sender's name, that block 0x045 holds gamma-ramp fitting parameters; the field split is **unknown**.
-- `__glOdysseyValidateContext` (the context module, source line 2529) sends `0x00010407` with one zero operand, then block 0x250 (`0x00011a50`, count 6) with six operands, the context words at `0x10000 - 26796` to `0x10000 - 26776`. Just before, the routine rewrites those six words with and/or masks (visible constants `0xff000fff`, `0xfffff000`, -3073 and -769). The kernel replays eight blocks of this family, ids 0x250 to 0x257, one per index of block 0x007 with six operands each from the hardware shadow at +7132 plus 24 bytes an index (`odsyRestoreRaster`, [words.md](words.md)); the library's word is the index-0 member, so the family is context state. Its fields are **unknown**.
+- **established.** The X module sends block 0x045 (`0x00010845`, two operands) in two places. `odsyGammaFit` (`odyssey.so`) sends 292.0 divided by the fitted exponent, truncated, with anything above 255 unsigned (negative results included) sent as 255, then 30463 (0x76ff). `odsyInitDefaultHW` sends it with two words from the screen record at +56 and +60. **inferred**, from the routine that builds the default ramp, that the first operand is a display gain tied to the gamma exponent. **unknown: no shipped software or published source depends on it** what the board does with the two words; routes tried: the X module, the kernel objects, which only replay, and `BUZZ.h`.
+- **established.** Blocks 0x250 to 0x257 (`0x00011a50` for 0x250, six operands) hold the colours of fragment light n, and `0x00010407` with operand n goes just ahead. The six words are ambient, diffuse and specular, two each: red in bits 23:12 and green in 11:0 of the first, blue in bits 23:12 of the second, each channel 4096 times the value and 4095 for 1.0 or more. Bits 11:10 of the second ambient and diffuse words are 2, and bits 11:8 of the second specular word are 1010. `ValidateFragmentLightColor` (0xd9c3090, N32) packs them from the context words at +0x9754 + 24n; `__glOdysseyValidateFragment` rewrites light 0 as zero ambient and diffuse with full specular when the board is to form the separate specular colour. `__glOdysseyValidateContext` sends light 0 at source line 2529 and `odsyRestoreRaster` replays all eight from the hardware shadow at +7132 plus 24n ([words.md](words.md)).
+- **0x04d**, word `0x00013c4d`: the fragment material colours, eight words for the front face from context +0x7c70 and then eight for the back from +0x7c90. Each face holds ambient, diffuse, specular and emission, two words a colour, packed as the light colours above. Bits 11:0 of the second diffuse word carry alpha, and bits 11:0 of the second emission word the shininess times 32, saturating at 0xfff. **established** by running `ApplyMaterialF` (0xd983680, N32) under Unicorn: (0.25, 0.5, 0.75, 1.0) gives `0x00400800 0x00c00fff` as diffuse and `0x00400800 0x00c00000` as ambient, specular or emission; shininess 1, 10 and 128 give 0x20, 0x140 and 0xfff. `__glOdyim_FragmentMaterialfvSGIX` sends GL_FRONT to the first eight and GL_BACK to the second.
 - **established.** Block 0x2bc is level descriptor 60 of the texture level table (0x280 + 60, three operands, word `0x00010ebc`), one of the 64 level descriptors (`buzz/README.md`, "Level descriptor words").
 
 ## Sequencer register words
@@ -353,8 +375,8 @@ A sequencer word is `(reg << 24) | 0x8000 | enc(value)` with `enc(v) = (v & 0x3f
 
 | Word | Register | Value | Sender | Reading |
 |---|---|---:|---|---|
-| `0x278083ff` | 0x27, instruction write address | 2047 | `odsyRestartContext` (`odsy_ctxsw.o`), the last register writes before the final words of the restart | write address 2047, the last instruction RAM slot, which the loaders never write ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md), "Loading"); why the restart sets it: **unknown** |
-| `0x280080ff` | 0x28, list slot | 255 | the same place | the list slot pointer is parked at 255; **unknown** whether that is the last slot or a null value (test: compare 255 with the microcode's list-slot count and the largest slot index the transform program reads) |
+| `0x278083ff` | 0x27, instruction write address | 2047 | `odsyRestartContext` (`odsy_ctxsw.o`), the last register writes before the final words of the restart | write address 2047, the last instruction RAM slot, which the loaders never write ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md), "Loading"); **inferred** a parking value, so a stray instruction word lands where nothing runs |
+| `0x280080ff` | 0x28, list slot | 255 | the same place | **inferred** the program-list slot pointer parked past use: libGLcore refuses a list of 255 entries or more ([`README.md`](README.md)), so it never fills slot 255 |
 | `0x2900812f` | 0x29 | 303 | `__glOdysseyImageMovePixelsCopy` (the Odyssey GL driver image move assembly unit: the constant 303 goes to a context word, then into the word) | a routine entry: record 303 of `buzz_xform.bin` starts a 17-record routine ([`ucode/buzz_routines.md`](../../software/ucode/buzz_routines.md)) |
 | `0x298080c5` | 0x29 | 1221 | `__glOdysseyValidateProgram` and `__glOdysseySetProgram` (the Odyssey GL driver assembly unit 1, source line 1308) | routine 1221, a 1-record routine in `buzz_xform.bin` |
 | `0x29808062` | 0x29 | 1122 | `__glOdysseySetProgram` in the 4103 patch's libGLcore | **inferred** the same routine as 1221: the kernel's older copy of the program has records from 891 on 99 lower ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md), "Two copies"), and 1221 - 99 = 1122 |
@@ -365,11 +387,55 @@ A sequencer word is `(reg << 24) | 0x8000 | enc(value)` with `enc(v) = (v & 0x3f
 | `0x34008014` | 0x34, table index | 20 | `odsyRestoreXform` | the fifth block in the full replay |
 | `0x34008024` | 0x34, table index | 36 | `odsyRestoreXform` | the third block in the full replay |
 | `0x34008034` | 0x34, table index | 52 | `odsyRestoreXform` | the fourth block in the full replay |
-| `0x35008000` | 0x35 | 0 | `__glOdysseyValidateContext` | the context default ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md)); the library sends the colour-material enable mask in this word ([software-expectations.md](software-expectations.md#colour-material-word-class-0x35)); the microcode routine that reads it: **unknown** (test: find the routine that reads register 0x35 and what it branches on) |
+| `0x35008000` | 0x35 | 0 | `__glOdysseyValidateContext` | the context default ([`ucode/buzz_isa.md`](../../software/ucode/buzz_isa.md)); the library sends the colour-material enable mask in this word ([software-expectations.md](software-expectations.md#colour-material-word-class-0x35)); **inferred** that the board then lights with the current colour in place of the named material colours |
 
-- **unknown: no shipped software or published source depends on it.** What registers 0x28, 0x31 and 0x34 select on the board. The host sets them and never reads them back.
+- **inferred.** 0x28 is the slot pointer of the program list that the `0x60` entry words fill, 0x31 the parameter-memory index that routines 418 and 443 store from, and 0x34 the matrix register index of routines 456 and 479 ([`ucode/buzz_routines.md`](../../software/ucode/buzz_routines.md)). The host sets them and never reads them back.
+- **unknown: no shipped software or published source depends on it.** Which microcode routine reads register 0x35. Routes tried: the instruction fields decoded so far and both host libraries.
 
 ## Words that are not board commands
 
 - **established.** `0x00010001` to `0x00010011` in `libGL.so` are GLX vendor-private request codes, not FIFO words. The library stores each into byte +4 of an X protocol request after setting request byte +1 to 16 or 17 (`X_GLXVendorPrivate`, `X_GLXVendorPrivateWithReply`), as in the code of `glXGetCurrentReadDrawableSGI` and its neighbours (`libGL.so`, 6.5.30m). The numbers are the SGI codes of the public GLX protocol header (X.Org `glxproto.h`): 0x10001 make-current-read, 0x10002 and 0x10003 create and destroy video source, 0x10004 get framebuffer configs, 0x10005 create context with config, 0x10006 create pixmap with config, 0x10007 and 0x10008 create and destroy pbuffer, 0x10009 change drawable attributes, 0x1000a get drawable attributes, 0x1000b join swap group, 0x1000c bind swap barrier, 0x1000d query maximum swap barriers, 0x1000e query hyperpipe network, 0x1000f query hyperpipe config, 0x10010 hyperpipe config, 0x10011 destroy hyperpipe config. The block rows 0x009, 0x00b, 0x00d and 0x00e of the inventory are the low ten bits of 0x10009, 0x1000b, 0x1000d and 0x1000e, so they are these codes too, not board blocks.
-- **inferred.** `0xdeadbabe` in `odsy_fc_detach` (IP35 `odsy_init.o`) is a marker, not a command word. The routine stores the 64-bit literal at gp-30664 into a per-pipe slot (offset 768 plus 40 times bit 0 of the byte at record +1320), writes 1 to a record word at +0x85c8 and to board +0x107c, and stores 64 into a second slot (offset 776 plus the same 40 times bit 0). The scan finds the value only here, and it is an arbitrary 32-bit pattern outside every word family, which is why it reads as a marker; the slot's use by the board: **unknown**.
+- **established.** `0xdeadbabe` in `odsy_fc_detach` (IP35 `odsy_init.o`, 0x1f98) is not sent to BUZZ. The routine stores the 64-bit literal to the host's flow-control block, at 0x9200000001000000 + 768 + 40s (s is bit 0 of the per-processor byte at +1320), writes 1 to the board record word at +0x85c8 and to board register 0x107c, reads 0x106c back, and stores 64 to the block's + 776 + 40s, the credit counter ([`README.md`](README.md), section 1). **inferred** that the value is a marker: the scan finds it nowhere else. What the IP35 interconnect does with it belongs to that chip.
+
+## Behaviour checklist
+
+This page is the command-word values; most other answers live in the sibling pages.
+
+| Section | Answer |
+|---|---|
+| register map | [Attribute words](#attribute-words), [class-1 words](#class-1-words-replayed-after-a-lost-context), [sequencer register words](#sequencer-register-words) and the [BUZZ register map](README.md#8-register-map) |
+| reset values | [Raster state blocks](#raster-state-blocks-and-their-fields), [material defaults](#material-slots-6-to-13-and-the-lighting-defaults) and [reset values of drawing state](README.md#reset-values-of-drawing-state) |
+| bring-up sequence | [Bring-up sequence](README.md#bring-up-sequence) |
+| interrupts | Not applicable: no word here raises one; see [interrupt sources](README.md#6-interrupt-sources-routing-and-the-handlers) |
+| DMA and descriptor formats | [Pixel transfer headers](pixel-paths.md#the-header) |
+| byte order | [Byte order of 64-bit stores to the FIFO ports](README.md#12-byte-order-of-64-bit-stores-to-the-fifo-ports) |
+| error behaviour | [Error behaviour](README.md#error-behaviour) |
+| timing and ordering | [Blocks only the hardware validator sends](#blocks-only-the-hardware-validator-sends) and [timing and ordering](README.md#timing-and-ordering) |
+| revision differences | [V6 and V8 against V10 and V12](README.md#13-v6-and-v8-against-v10-and-v12); no word here differs by board in what was read |
+| software expectations | [software-expectations.md](software-expectations.md) and [words.md](words.md) |
+| pixel formats and arithmetic | [Raster state blocks](#raster-state-blocks-and-their-fields) and [numeric-formats.md](numeric-formats.md) |
+| algorithms | [Raster rules](raster.md#rules) and [the transform microcode](../../software/ucode/buzz_isa.md#summary) |
+| errata and driver workarounds | [Errata and driver workarounds](README.md#errata-and-driver-workarounds) |
+| board wiring | Not applicable: these are FIFO words; wiring is on the [BUZZ page](README.md#crossbar-widget-identity-referencescodelinux) |
+
+Checklist: complete
+
+## Cold read
+
+Last read at f5f5ae8b4916 on 2026-12-28: 13 gaps fixed, 8 hardware-only, 1 left open, the model approximations listed below. The model is `sgi-odyssey` (QEMU `sgi-origami` b9ee65669ee1, engine crate at iris fork 2ae6ead2513c).
+
+Fixed: what the scratch colour slot holds; the roles of material slots 6 to 13; what `0xc18093ff` does; the display-list colour-index senders; blocks 0x007, 0x250 to 0x257, 0x04d, 0x042 and the colour matrix region; the screen-mask edge rule; the fog cubic's control values; the opaque stipple colour; sequencer registers 0x27, 0x28, 0x31 and 0x34; and `0xdeadbabe`, which is not a BUZZ word.
+
+Hardware-only: what enable bits 13 and 25 of block 0x004 do; stipple control bit 8, and which value bit of the stipple pattern is painted first; what block 0x047's words and block 0x057's value set; the fog evaluator's precision; what the two words of block 0x045 do; operand conversion under opcode 0x3ff; which routine reads register 0x35; and whether the restart's writes to registers 0x27 and 0x28 are needed.
+
+Left open: what the four blocks of colour matrix layout 1 hold, and whether 0x030 to 0x033 are four channels or four stages. The 6.5.30m N32 library was not seen to select either for a new draw.
+
+The model departs from this page where it:
+
+- ignores the fragment lighting blocks 0x007, 0x250 to 0x257, 0x04d and 0x01c, so `GL_SGIX_fragment_lighting` draws unlit;
+- ignores block 0x042 and does no index-table lookup in draws;
+- ignores the colour matrix blocks 0x028 to 0x02b, 0x038 and 0x03a, and blocks 0x045, 0x047, 0x051 and 0x057;
+- reports the post-filter form 0x083d as unimplemented;
+- takes `0xce80c406` and `0xce80c407` as the current colour index whatever the visual, where this page has slot 14 as the colour that is not drawn;
+- does not handle `0xc18093ff`;
+- routes integer vertices by bit 13 of block 0x004, a rule of its own.
