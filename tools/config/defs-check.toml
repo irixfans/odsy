@@ -1825,7 +1825,7 @@ binds = [
 group = "board"
 label = "board register master_id_b"
 doc = "devices/board/board-registers.md"
-regex = '\| (0x[0-9a-f]+) \| [^|]+\| \*\*(?:established|inferred)\.\*\* Master-id word of the second control pair'
+regex = '\| (0x[0-9a-f]+) \| [^|]+\| \*\*(?:established|inferred)\.\*\* Software-sync mode, stored by'
 binds = [
   ["DEFN", "ODSY_BOARD_MASTER_ID_B", 1],
 ]
